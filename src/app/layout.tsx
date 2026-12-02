@@ -55,19 +55,19 @@ const lora = Lora({
 })
 
 const description =
-  'NextX is a design studio and software builder from Paramaribo, Suriname. Graphic design and branding, websites and webshops, and custom software, from one studio.'
+  'NextX is a creative agency from Paramaribo, Suriname. Graphic design and branding, marketing and social media, websites and webshops, and custom software, from one studio.'
 
 const socialImage = {
-  url: '/og/nextx-social-v8.png',
+  url: '/og/nextx-social-v9.png',
   width: 1200,
   height: 630,
-  alt: 'NextX Agency: design, websites and software from Paramaribo, Suriname',
+  alt: 'NextX Agency: design, marketing and websites from Paramaribo, Suriname',
 }
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: 'NextX Agency · Design, websites and software from Suriname',
+    default: 'NextX Agency · Design, marketing and websites from Suriname',
     template: '%s — NextX Agency',
   },
   description,
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
     apple: { url: '/apple-touch-icon-v3.png', sizes: '180x180', type: 'image/png' },
   },
   openGraph: {
-    title: 'NextX Agency · Design, websites and software from Suriname',
+    title: 'NextX Agency · Design, marketing and websites from Suriname',
     description,
     url: site.url,
     siteName: site.name,
@@ -129,7 +129,7 @@ const jsonLd = {
     longitude: site.location.lng,
   },
   areaServed: { '@type': 'Country', name: site.location.country },
-  knowsAbout: ['Graphic design', 'Branding', 'Web design', 'Web development', 'E-commerce', 'Custom software'],
+  knowsAbout: ['Graphic design', 'Branding', 'Marketing', 'Social media marketing', 'Event campaigns', 'Web design', 'Web development', 'E-commerce', 'Custom software'],
   sameAs: [site.sisterSite.href],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',

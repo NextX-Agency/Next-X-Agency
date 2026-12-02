@@ -208,6 +208,53 @@ export const serviceCategories: ServiceCategory[] = [
     ],
   },
   {
+    id: 'marketing-services',
+    index: '',
+    title: 'Marketing',
+    line: 'Social media, content and campaigns, planned around one clear message.',
+    discipline: true,
+    services: [
+      {
+        id: 'social-media-management',
+        name: 'Social media management',
+        summary: 'Your Instagram and Facebook, planned, designed and posted every month.',
+        price: { label: 'On request' },
+        includes: [
+          'Monthly content plan',
+          'Posts designed in your brand style',
+          'Captions, scheduling and posting',
+          'Monthly check-in on what worked',
+        ],
+      },
+      {
+        id: 'campaign',
+        name: 'Campaign',
+        summary: 'A launch, event or promotion, from first teaser to last reminder.',
+        price: { label: 'On request' },
+        includes: [
+          'Campaign idea and key message',
+          'Visuals for feed, stories and print',
+          'Rollout schedule',
+          'Quote before we start',
+        ],
+      },
+      {
+        id: 'ad-creatives',
+        name: 'Ad creatives',
+        summary: 'Designs for paid Instagram and Facebook ads, in every size they need.',
+        price: { label: 'On request' },
+        includes: ['Feed, story and reel cover formats', 'Variations to test', 'One revision round'],
+      },
+      {
+        id: 'content-creation',
+        name: 'Content creation',
+        summary: 'Photos, short videos and graphics made for your channels.',
+        price: { label: 'On request' },
+        includes: ['Shoot or design day planned with you', 'Edited for social formats', 'Delivery as agreed'],
+      },
+    ],
+  },
+  {
     id: 'ux-ui',
     index: '04',
     title: 'UX/UI',

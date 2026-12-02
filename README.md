@@ -1,6 +1,6 @@
 # NextX Agency
 
-Design studio and software builder in Paramaribo. Next.js App Router, React, Tailwind CSS, Motion and COBE. The original NextX identity, contact endpoint, package prices and standalone demos remain in use.
+Creative agency in Paramaribo: graphic design, marketing, websites and software. Next.js App Router, React, Tailwind CSS, Motion and COBE. The original NextX identity, contact endpoint, package prices and standalone demos remain in use.
 
 ```bash
 pnpm install
@@ -18,7 +18,7 @@ Playwright needs Chromium: `pnpm exec playwright install chromium`. Set `TEST_BA
 | Content                                      | Source                       |
 | -------------------------------------------- | ---------------------------- |
 | Contact details and navigation               | `src/content/site.ts`        |
-| Three specialties and supporting disciplines | `src/content/disciplines.ts` |
+| Four specialties and supporting disciplines  | `src/content/disciplines.ts` |
 | Kinds of custom software                     | `src/content/software.ts`    |
 | Services, package prices and enquiry options | `src/content/services.ts`    |
 | Portfolio catalogue                          | `src/content/projects.ts`    |

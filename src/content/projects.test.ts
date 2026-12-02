@@ -36,7 +36,7 @@ describe('portfolio publication and media', () => {
     expect(publishedProjects([creative])).toEqual([])
   })
   it('only publishes the genuine projects and existing media', () => {
-    expect(projects.map((p) => p.slug)).toEqual(['bhaggoes-car-palace', 'back-to-2k16', 'shop-nextx', 'indef-design'])
+    expect(projects.map((p) => p.slug)).toEqual(['back-to-2k16', 'bhaggoes-car-palace', 'shop-nextx', 'indef-design'])
     for (const project of projects) {
       for (const image of [
         project.cover,

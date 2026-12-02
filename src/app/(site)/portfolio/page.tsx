@@ -17,8 +17,9 @@ export default function WorkPage() {
   return (
     <>
       <header data-theme="dark">
-        <div className="wrap pb-14 pt-[calc(var(--nav-h)+4rem)] md:pb-20 md:pt-[calc(var(--nav-h)+7rem)]">
-          <h1 className="t-display max-w-[10ch]">Made and in use<span className="text-accent">.</span></h1>
+        <div className="wrap pb-10 pt-[calc(var(--nav-h)+4rem)] md:pb-14 md:pt-[calc(var(--nav-h)+7rem)]">
+          <h1 className="t-display max-w-[11ch]">Made for real brands<span className="text-accent">.</span></h1>
+          <p className="t-lead mt-6 max-w-[34ch] text-fg">Campaigns, websites and software for our clients, and for our own shop.</p>
         </div>
       </header>
 
@@ -27,7 +28,7 @@ export default function WorkPage() {
       <section data-theme="dark" className="section" aria-labelledby="concepts-title">
         <div className="wrap mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 md:mb-14">
           <div>
-            <h2 id="concepts-title" className="t-h1">Concept Lab</h2>
+            <h2 id="concepts-title" className="t-h1">Concept Lab<span className="text-accent">.</span></h2>
             <p className="t-lead mt-4 max-w-[30ch]">Working demos for made-up brands. No clients, just ideas.</p>
           </div>
           <Link href="/examples" className="btn btn-quiet">All concepts <Arrow /></Link>

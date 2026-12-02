@@ -179,7 +179,7 @@ export function ContactForm() {
       <div
         ref={doneRef}
         tabIndex={-1}
-        className="scroll-mt-28 bg-bg-2 p-8 outline-none"
+        className="scroll-mt-28 rounded-[var(--r-lg)] bg-bg-2 p-8 outline-none"
         role="status"
       >
         <p className="meta mb-5 text-ok">Sent</p>
@@ -285,7 +285,7 @@ export function ContactForm() {
               <optgroup label="Disciplines">
                 {disciplines.map((discipline) => (
                   <option key={discipline.id} value={discipline.name}>
-                    {discipline.name}
+                    {discipline.label}
                   </option>
                 ))}
               </optgroup>

@@ -1,7 +1,10 @@
 /**
- * What NextX does. The three core specialties lead every overview; the
+ * What NextX does. The four core specialties lead every overview, design and
+ * marketing first; the
  * supporting disciplines stay available for enquiries but never get equal
- * billing. `word` is the one-word name used on tiles and big headings. Ids double as anchors on /services and as ?service= values.
+ * billing. `word` is the one-word name used on tiles and big headings; `label`
+ * is the sentence-case name shown in lists. `name` is the value the contact
+ * form sends and validates, so it stays as it was for existing links. Ids double as anchors on /services and as ?service= values.
  */
 export const disciplines = [
   {
@@ -9,10 +12,11 @@ export const disciplines = [
     index: '01',
     core: true,
     name: 'Graphic Design & Branding',
+    label: 'Graphic design & branding',
     word: 'Design',
     line: 'Logos, campaigns and print',
     short: 'A recognisable brand, in every detail.',
-    description: 'A brand people recognise everywhere, from logo to social media.',
+    description: 'Logos, posts, flyers and full campaigns that people stop scrolling for.',
     services: [
       'Logo and visual identity',
       'Social media and campaign visuals',
@@ -21,10 +25,28 @@ export const disciplines = [
     ],
   },
   {
-    id: 'web',
+    id: 'marketing',
     index: '02',
     core: true,
+    name: 'Marketing',
+    label: 'Marketing & social media',
+    word: 'Marketing',
+    line: 'Social media, content and campaigns',
+    short: 'Get your brand seen, and talked about.',
+    description: 'Campaigns and content that get people talking and get them to the door.',
+    services: [
+      'Social media management',
+      'Content creation and campaign visuals',
+      'Event and launch campaigns',
+      'Ad creatives for Instagram and Facebook',
+    ],
+  },
+  {
+    id: 'web',
+    index: '03',
+    core: true,
     name: 'Webdesign & Development',
+    label: 'Web design & development',
     word: 'Websites',
     line: 'Business sites and webshops',
     short: 'Websites and webshops that work.',
@@ -37,9 +59,10 @@ export const disciplines = [
   },
   {
     id: 'software',
-    index: '03',
+    index: '04',
     core: true,
     name: 'Custom software',
+    label: 'Custom software',
     word: 'Software',
     line: 'Web apps, dashboards and systems',
     short: 'Systems built around the way you work.',
@@ -52,9 +75,10 @@ export const disciplines = [
   },
   {
     id: 'photography-media',
-    index: '04',
+    index: '05',
     core: false,
     name: 'Photography & Media',
+    label: 'Photography & media',
     word: 'Photography',
     line: 'Photo and video for your brand',
     short: 'Imagery for your brand or website.',
@@ -65,26 +89,11 @@ export const disciplines = [
       'Video and promotional media',
     ],
   },
-  {
-    id: 'marketing',
-    index: '05',
-    core: false,
-    name: 'Marketing',
-    word: 'Marketing',
-    line: 'Content and campaigns',
-    short: 'Content and campaigns.',
-    description: 'Content and campaigns built around one clear message.',
-    services: [
-      'Content creation',
-      'Social media marketing',
-      'Campaigns and brand communication',
-    ],
-  },
 ] as const
 
 export type Discipline = (typeof disciplines)[number]['id']
 
-/** Graphic design, web and software: the identity of the studio. */
+/** Design, marketing, web and software: the identity of the studio. */
 export const specialties = disciplines.filter((discipline) => discipline.core)
 
 /** Offered alongside a project, quoted per job. */

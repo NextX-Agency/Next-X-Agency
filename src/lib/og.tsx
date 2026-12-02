@@ -15,7 +15,7 @@ export async function socialFonts() {
   }
 }
 
-/** Mirrors the homepage: ink ground, the three-word headline, and real work beside it. */
+/** Mirrors the homepage: ink ground, the three-word headline, and real work beside it (a site and a campaign post). */
 export function SocialImage({ origin }: { origin: string }) {
   return (
     <div
@@ -52,26 +52,25 @@ export function SocialImage({ origin }: { origin: string }) {
         style={{
           display: 'flex',
           position: 'absolute',
-          right: 330,
-          top: 300,
-          width: 150,
-          height: 325,
-          borderRadius: 22,
-          border: '6px solid #0e0d0c',
+          right: 290,
+          top: 236,
+          width: 236,
+          height: 295,
+          borderRadius: 18,
           overflow: 'hidden',
-          transform: 'rotate(4deg)',
+          transform: 'rotate(6deg)',
           boxShadow: '0 30px 60px rgba(0,0,0,0.6)',
         }}
       >
-        <img src={`${origin}/work/shop-nextx-mobile.jpg`} alt="" width={150} height={325} />
+        <img src={`${origin}/work/back-to-2k16-save-the-date.jpg`} alt="" width={236} height={295} />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%' }}>
         <img src={`${origin}/logo-agency-white-v2.svg`} alt="NextX Agency" width={155} height={65} />
         <div style={{ display: 'flex', flexDirection: 'column', fontSize: 104, fontWeight: 800, letterSpacing: '-0.055em', lineHeight: 0.9 }}>
           <span>Design,</span>
-          <span>websites</span>
+          <span>marketing</span>
           <span style={{ display: 'flex' }}>
-            and software<span style={{ color: '#ed5f0f' }}>.</span>
+            and websites<span style={{ color: '#ed5f0f' }}>.</span>
           </span>
         </div>
         <span style={{ color: '#b3ada5', fontSize: 24, fontWeight: 800, letterSpacing: '-0.01em' }}>NextX Agency · Paramaribo, Suriname</span>

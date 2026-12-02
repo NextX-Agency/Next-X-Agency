@@ -8,8 +8,9 @@ import { SpecialtyTiles } from '@/components/SpecialtyTiles'
 import { ProjectMini } from '@/components/work/ProjectShowcase'
 import { BrowserFrame } from '@/components/work/DeviceFrames'
 import { findExample } from '@/content/examples'
-import { featuredProjects, projects } from '@/content/projects'
+import { designPosts, featuredProjects, projects } from '@/content/projects'
 import { PosterStrip } from '@/components/work/PosterStrip'
+import { SocialPost } from '@/components/work/SocialPost'
 import {
   formatAmount,
   includedEverywhere,
@@ -20,7 +21,7 @@ import {
 
 export const metadata: Metadata = {
   title: 'Services and pricing',
-  description: 'Graphic design and branding, websites and webshops, and custom software. See what NextX Agency makes, with packages and prices in USD.',
+  description: 'Graphic design, marketing and social media, websites and webshops, and custom software. See what NextX Agency makes, with packages and prices in USD.',
   alternates: { canonical: '/services' },
   openGraph: { title: 'Services and pricing — NextX Agency', url: '/services' },
 }
@@ -30,16 +31,12 @@ const subscriptions = category('website-subscriptions')
 const graphicDesign = category('graphic-design')
 const websites = category('websites')
 const webshops = category('e-commerce')
-const extraPackages = serviceCategories.filter((item) => !['websites', 'e-commerce', 'website-subscriptions', 'creative-production', 'graphic-design'].includes(item.id))
-const [design, web, software] = specialties
+const marketingServices = category('marketing-services')
+const extraPackages = serviceCategories.filter((item) => !['websites', 'e-commerce', 'website-subscriptions', 'creative-production', 'graphic-design', 'marketing-services'].includes(item.id))
+const [design, marketing, web, software] = specialties
 
 /** Published design work: its posts feed the strip, the projects link below it. */
 const designProjects = projects.filter((project) => project.discipline === 'branding-design')
-const designPosts = designProjects.flatMap((project) =>
-  (project.sets ?? [])
-    .filter((set) => set.layout === 'posters')
-    .flatMap((set) => set.images.map((image) => ({ image, href: `/portfolio/${project.slug}`, project: project.name }))),
-)
 const designKinds = ['Logos', 'Brand identities', 'Social posts', 'Event campaigns', 'Flyers & posters', 'Tickets', 'Merch']
 
 /** A service as a filled tile: name and price up front, the details one tap away. */
@@ -143,6 +140,38 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {/* Marketing */}
+      <section id={marketing.id} data-theme="dark" className="nx-campaigns scroll-mt-20" aria-labelledby="marketing-title">
+        <div className="wrap">
+          <h2 id="marketing-title" className="nx-section-word">{marketing.word}<span className="text-accent">.</span></h2>
+          <div className="grid-12 mt-6 items-center gap-y-12">
+            <div className="col-span-4 md:col-span-5">
+              <p className="t-lead max-w-[30ch] text-fg">{marketing.description}</p>
+              <ul className="nx-dots mt-8 max-w-[30rem] text-fg">
+                {marketing.services.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
+            {designProjects[0]?.fan && (
+              <div className="col-span-4 md:col-span-7">
+                <div className="nx-feed" aria-hidden="true">
+                  <SocialPost image={designProjects[0].fan[1]} className="nx-feed-a" sizes="(min-width: 48rem) 18vw, 44vw" />
+                  <SocialPost image={designProjects[0].fan[2]} className="nx-feed-b" sizes="(min-width: 48rem) 20vw, 48vw" />
+                  <SocialPost image={designProjects[0].fan[3]} className="nx-feed-c" sizes="(min-width: 48rem) 18vw, 44vw" />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-16 md:mt-24" style={{ '--card': 'var(--ink-3)' } as React.CSSProperties}>
+            <PriceGroup group={marketingServices} columns={4} titled={false} />
+          </div>
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <Link href={`/contact?service=${marketing.id}`} className="btn btn-primary">Plan your marketing <Arrow /></Link>
+            <p className="t-body">Quoted per month or per campaign. The price is fixed before we start.</p>
+          </div>
+        </div>
+      </section>
+
       {/* Websites */}
       <section id={web.id} className="scroll-mt-20 bg-bg-2 py-[var(--section)]" style={{ '--card': 'var(--paper)' } as React.CSSProperties} aria-labelledby="web-title">
         <div className="wrap">
@@ -194,7 +223,7 @@ export default function ServicesPage() {
       <section id="more-services" className="section scroll-mt-20" aria-labelledby="supporting-title">
         <div className="wrap">
           <h2 id="supporting-title" className="t-h1 mb-10 md:mb-14">Also available<span className="text-accent">.</span></h2>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className={supportingDisciplines.length > 1 ? 'grid gap-3 md:grid-cols-2' : 'grid gap-3'}>
             {supportingDisciplines.map((discipline) => (
               <Link id={discipline.id} key={discipline.id} href={`/contact?service=${discipline.id}`} className="nx-action scroll-mt-28" aria-label={`Request ${discipline.name}`}>
                 <span><strong>{discipline.word}</strong><span className="mt-2 block max-w-[34ch] text-fg-2">{discipline.description}</span></span>

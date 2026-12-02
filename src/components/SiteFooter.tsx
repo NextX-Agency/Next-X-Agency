@@ -16,7 +16,7 @@ export function SiteFooter() {
             <Link href="/" className="inline-block" aria-label="NextX, to the home page">
               <Image src="/logo-agency-white-v2.svg" alt="" width={620} height={260} className="h-auto w-[11rem]" />
             </Link>
-            <p className="t-small mt-5 max-w-[30ch]">Design, websites and software from {site.location.city}.</p>
+            <p className="t-small mt-5 max-w-[30ch]">Design, marketing, websites and software from {site.location.city}.</p>
           </div>
 
           <nav aria-label="Footer" className="col-span-2 md:col-span-3 lg:col-span-2 lg:col-start-6">
@@ -38,7 +38,7 @@ export function SiteFooter() {
               {specialties.map((specialty) => (
                 <li key={specialty.id}>
                   <Link href={`/services#${specialty.id}`} className="link-line">
-                    {specialty.name}
+                    {specialty.label}
                   </Link>
                 </li>
               ))}

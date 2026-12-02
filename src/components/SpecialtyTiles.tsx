@@ -6,7 +6,8 @@ import { Reveal } from '@/components/Reveal'
 import { BrowserFrame } from '@/components/work/DeviceFrames'
 import { PosterFan } from '@/components/work/PosterFan'
 import { pickMiddle } from '@/components/work/ProjectShowcase'
-import { projects } from '@/content/projects'
+import { designPosts, projects } from '@/content/projects'
+import { SocialPost } from '@/components/work/SocialPost'
 
 /** Posts from the first published design project; the NextX identity until there is one. */
 const designProject = projects.find((project) => project.discipline === 'branding-design' && project.fan?.length)
@@ -15,11 +16,12 @@ const designFan = designProject?.fan
 type Tone = { bg: string; fg: string }
 const tones: Record<string, Tone> = {
   'branding-design': { bg: '#ed5f0f', fg: '#0e0d0c' },
+  marketing: { bg: '#ed5f0f', fg: '#0e0d0c' },
   web: { bg: '#0e0d0c', fg: '#f2f0eb' },
   software: { bg: '#dcd7cc', fg: '#0e0d0c' },
 }
 
-/** Each tile is illustrated with something that exists: real campaign work and two live projects. */
+/** Each tile is illustrated with something that exists: real campaign posts and two live projects. */
 function Visual({ id }: { id: string }) {
   if (id === 'branding-design' && designFan)
     return <PosterFan images={pickMiddle(designFan, 3)} className="nx-tile-fan" sizes="(min-width: 64rem) 14vw, (min-width: 40rem) 22vw, 42vw" />
@@ -28,6 +30,15 @@ function Visual({ id }: { id: string }) {
       <>
         <span className="nx-tile-brand-a"><Image src="/logo-agency-white-v2.svg" alt="" width={620} height={260} className="h-auto w-full" /></span>
         <span className="nx-tile-brand-b"><Image src="/logo-agency-black-v2.svg" alt="" width={620} height={260} className="h-auto w-full" /></span>
+      </>
+    )
+  // Posts from the wall that the design fan does not already show.
+  const feed = designPosts.map((post) => post.image).filter((image) => !designFan?.some((piece) => piece.src === image.src))
+  if (id === 'marketing' && feed.length >= 2)
+    return (
+      <>
+        <SocialPost image={feed[0]} className="nx-tile-post nx-tile-post-a" sizes="(min-width: 64rem) 12vw, 40vw" />
+        <SocialPost image={feed[feed.length - 1]} className="nx-tile-post nx-tile-post-b" sizes="(min-width: 64rem) 13vw, 44vw" />
       </>
     )
   if (id === 'web')
@@ -44,7 +55,7 @@ function Visual({ id }: { id: string }) {
   )
 }
 
-/** The three specialties as large visual tiles. `base` turns them into in-page anchors on /services. */
+/** The four specialties as large visual tiles. `base` turns them into in-page anchors on /services. */
 export function SpecialtyTiles({ base = '/services' }: { base?: string }) {
   return (
     <div className="nx-tiles">

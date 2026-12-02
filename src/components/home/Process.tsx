@@ -9,7 +9,7 @@ export function Process() {
   return (
     <section className="section" aria-labelledby="process-title">
       <Reveal className="wrap">
-        <h2 id="process-title" className="mb-8 text-[0.9375rem] font-semibold text-fg-2 md:mb-10">How we work</h2>
+        <h2 id="process-title" className="nx-eyebrow mb-8 md:mb-10">How we work</h2>
         <p className="nx-flow">
           {steps.map((step, i) => (
             <Fragment key={step}>

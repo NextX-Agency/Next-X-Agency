@@ -2,7 +2,7 @@
 
 ## Direction
 
-NextX is a design studio and software builder in Paramaribo. The site says three things, in this order: graphic design and branding, web design and development, custom software. Real, live projects carry the proof; experiments are kept visibly separate.
+NextX is a creative agency in Paramaribo. The site says four things, in this order: graphic design and branding, marketing and social media, web design and development, custom software. Design and marketing lead: the homepage opens with the campaign work and a dedicated design and marketing band, so the studio never reads as a web shop only. Real, live projects carry the proof; experiments are kept visibly separate.
 
 The cleaned vector mark is in `public/logo-agency-white-v2.svg` and `public/logo-agency-black-v2.svg`. The favicon and app icons (`public/favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon-v3.png`, `icon-192.png`, `icon-512.png`) are a rounded X whose orange stroke crosses over the paper stroke. The NextX dashboard uses the same mark on orange, so the two tabs are told apart at a glance.
 
@@ -10,14 +10,14 @@ The visual language is near-black, warm paper and logo orange (`#ED5F0F`), overs
 
 Shapes are soft rather than blocky: pill buttons and chips, and 18–28px corners on tiles, cards, frames and price blocks (`--r-sm`, `--r-md`, `--r-lg`, `--r-pill`). Full-width project stages stay square-edged colour fields. On paper, small orange text uses `--accent-text` to meet AA contrast.
 
-The homepage hero keeps the interactive globe centred on Paramaribo. The headline names the three specialties ("Design, websites en software."). The headline and calls to action remain readable without JavaScript; the globe draws once under reduced motion.
+The homepage hero keeps the interactive globe centred on Paramaribo. The headline is "Design, marketing and websites."; the line under it names all four specialties. The headline and calls to action remain readable without JavaScript; the globe draws once under reduced motion.
 
 Recurring pieces: `ProjectShowcase` (a full-width stage in the project's own `tone` colour; design work shows a `PosterFan` of its posts instead of device frames, lit from below by the tone's `glow`), `ProjectMini` (the same as a small tile), `SpecialtyTiles` (Design, Websites, Software, each illustrated with real work), `ConceptBrowser` (concepts filtered by category, used on the homepage and `/examples`), `ConceptStrip` (all concept demos in one moving, pausable strip, on `/portfolio`) `PosterStrip` (the posts of published design work in one moving strip, on `/services`), `CampaignBoard` (a design project's pieces grouped into a poster wall and spreads, with one shared lightbox) and price tiles on `/services` (`<details>` blocks: name and price up front, inclusions one tap away).
 
 ## Content hierarchy
 
-- `src/content/disciplines.ts` holds the three core specialties (`core: true`) and the supporting disciplines (photography and media, marketing). Only the core three appear in the hero, homepage, footer and at the top of `/services`. Supporting disciplines are listed once on `/services` as "Ook mogelijk" and remain selectable in the contact form.
-- `/services` follows the specialties: graphic design (fixed prices plus identity on quote), web (subscription or one-time project, with the full price list), software (what we build, how a project runs, quoted per project), then supporting and additional services. `src/content/services.ts` is the single source for prices and inclusions, and the contact form uses the same catalogue.
+- `src/content/disciplines.ts` holds the four core specialties (`core: true`: design, marketing, websites, software) and the supporting discipline (photography and media). Only the core four appear in the hero, homepage, footer and at the top of `/services`. Supporting disciplines are listed once on `/services` as "Also available" and remain selectable in the contact form.
+- `/services` follows the specialties: graphic design (fixed prices, event campaigns and identity on quote), marketing (social media management, campaigns, ad creatives and content, all on request), web (subscription or one-time project, with the full price list), software (what we build, how a project runs, quoted per project), then supporting and additional services. `src/content/services.ts` is the single source for prices and inclusions, and the contact form uses the same catalogue.
 - `src/content/software.ts` describes custom software and points to behaviour that can be checked in live projects. Add a line there only when the behaviour is visible on the live site.
 - Do not invent outcomes, clients, testimonials, team members or statistics. NextX is the single point of contact and may bring in a specialist for a project.
 

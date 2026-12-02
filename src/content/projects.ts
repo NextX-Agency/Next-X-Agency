@@ -88,67 +88,8 @@ const phoneHd = { width: 860, height: 1864 }
 
 export const projectCatalog: Project[] = [
   {
-    slug: 'bhaggoes-car-palace',
-    index: '01',
-    name: 'Bhaggoes Car Palace',
-    type: 'Dealer website',
-    discipline: 'web',
-    presentation: 'website',
-    status: 'published',
-    origin: 'client',
-    featured: true,
-    tagline: 'A car dealer with its whole stock online.',
-    tone: { bg: '#1146c2', fg: '#ffffff', dark: true },
-    contribution: 'Design and development of the website.',
-    client: 'Bhaggoes Car Palace',
-    summary:
-      'Website for a car dealer in Suriname, with searchable stock and a direct line to WhatsApp.',
-    intro:
-      'Bhaggoes Car Palace sells cars from two locations in Suriname. The website puts the stock first: visitors search by make, model, price and year, see the photos and prices for each car, and ask their question straight on WhatsApp.',
-    url: 'https://www.bhaggoescarpalace.com/',
-    host: 'bhaggoescarpalace.com',
-    stack: 'Next.js',
-    features: [
-      'Search and filter stock by make, model, price, year, body type, fuel and transmission',
-      'A page for every car with photo gallery, specifications and prices',
-      'Save cars as favourites, on your own device',
-      'Financing and trade-in explained on their own page',
-      'WhatsApp, phone and directions to both locations',
-    ],
-    cover: {
-      src: '/work/bhaggoes-home.jpg',
-      alt: 'Bhaggoes Car Palace home page with a stock search bar',
-      ...desktopHd,
-    },
-    gallery: [
-      {
-        src: '/work/bhaggoes-inventory.jpg',
-        alt: 'Bhaggoes Car Palace stock overview with filters',
-        caption: 'The stock, with filters for make, price, year and more',
-        ...desktopHd,
-      },
-      {
-        src: '/work/bhaggoes-car.jpg',
-        alt: 'Car detail page with photo gallery, prices and WhatsApp button',
-        caption: 'A page for every car, with gallery, prices and direct contact',
-        ...desktopHd,
-      },
-      {
-        src: '/work/bhaggoes-financing.jpg',
-        alt: 'Bhaggoes Car Palace financing page',
-        caption: 'Financing and trade-in on their own page',
-        ...desktopHd,
-      },
-    ],
-    mobile: {
-      src: '/work/bhaggoes-mobile.jpg',
-      alt: 'Bhaggoes Car Palace on a phone',
-      ...phoneHd,
-    },
-  },
-  {
     slug: 'back-to-2k16',
-    index: '02',
+    index: '01',
     name: 'Back to 2K16',
     type: 'Event campaign',
     discipline: 'branding-design',
@@ -262,6 +203,65 @@ export const projectCatalog: Project[] = [
         ],
       },
     ],
+  },
+  {
+    slug: 'bhaggoes-car-palace',
+    index: '02',
+    name: 'Bhaggoes Car Palace',
+    type: 'Dealer website',
+    discipline: 'web',
+    presentation: 'website',
+    status: 'published',
+    origin: 'client',
+    featured: true,
+    tagline: 'A car dealer with its whole stock online.',
+    tone: { bg: '#1146c2', fg: '#ffffff', dark: true },
+    contribution: 'Design and development of the website.',
+    client: 'Bhaggoes Car Palace',
+    summary:
+      'Website for a car dealer in Suriname, with searchable stock and a direct line to WhatsApp.',
+    intro:
+      'Bhaggoes Car Palace sells cars from two locations in Suriname. The website puts the stock first: visitors search by make, model, price and year, see the photos and prices for each car, and ask their question straight on WhatsApp.',
+    url: 'https://www.bhaggoescarpalace.com/',
+    host: 'bhaggoescarpalace.com',
+    stack: 'Next.js',
+    features: [
+      'Search and filter stock by make, model, price, year, body type, fuel and transmission',
+      'A page for every car with photo gallery, specifications and prices',
+      'Save cars as favourites, on your own device',
+      'Financing and trade-in explained on their own page',
+      'WhatsApp, phone and directions to both locations',
+    ],
+    cover: {
+      src: '/work/bhaggoes-home.jpg',
+      alt: 'Bhaggoes Car Palace home page with a stock search bar',
+      ...desktopHd,
+    },
+    gallery: [
+      {
+        src: '/work/bhaggoes-inventory.jpg',
+        alt: 'Bhaggoes Car Palace stock overview with filters',
+        caption: 'The stock, with filters for make, price, year and more',
+        ...desktopHd,
+      },
+      {
+        src: '/work/bhaggoes-car.jpg',
+        alt: 'Car detail page with photo gallery, prices and WhatsApp button',
+        caption: 'A page for every car, with gallery, prices and direct contact',
+        ...desktopHd,
+      },
+      {
+        src: '/work/bhaggoes-financing.jpg',
+        alt: 'Bhaggoes Car Palace financing page',
+        caption: 'Financing and trade-in on their own page',
+        ...desktopHd,
+      },
+    ],
+    mobile: {
+      src: '/work/bhaggoes-mobile.jpg',
+      alt: 'Bhaggoes Car Palace on a phone',
+      ...phoneHd,
+    },
   },
   {
     slug: 'shop-nextx',
@@ -389,6 +389,15 @@ export function publishedProjects(catalog: readonly Project[]) {
 }
 export const projects = publishedProjects(projectCatalog)
 export const featuredProjects = projects.filter((project) => project.featured)
+
+/** The posts of published design work, each linked to its project: for poster strips. */
+export const designPosts = projects
+  .filter((project) => project.discipline === 'branding-design')
+  .flatMap((project) =>
+    (project.sets ?? [])
+      .filter((set) => set.layout === 'posters')
+      .flatMap((set) => set.images.map((image) => ({ image, href: `/portfolio/${project.slug}`, project: project.name }))),
+  )
 
 export function findProject(slug: string) {
   return projects.find((project) => project.slug === slug)
