@@ -36,18 +36,21 @@ describe('portfolio publication and media', () => {
     expect(publishedProjects([creative])).toEqual([])
   })
   it('only publishes the genuine projects and existing media', () => {
-    expect(projects.map((p) => p.slug)).toEqual(['bhaggoes-car-palace', 'shop-nextx', 'indef-design'])
+    expect(projects.map((p) => p.slug)).toEqual(['bhaggoes-car-palace', 'back-to-2k16', 'shop-nextx', 'indef-design'])
     for (const project of projects) {
       for (const image of [
         project.cover,
         ...(project.gallery ?? []),
         ...(project.mobile ? [project.mobile] : []),
+        ...(project.fan ?? []),
+        ...(project.sets ?? []).flatMap((set) => set.images),
       ]) {
         expect(existsSync('public' + image.src), image.src).toBe(true)
         expect(image.alt.length).toBeGreaterThan(0)
         expect(image.width).toBeGreaterThan(0)
         expect(image.height).toBeGreaterThan(0)
       }
+      for (const set of project.sets ?? []) expect(set.images.length, set.title).toBeGreaterThan(0)
     }
   })
 })

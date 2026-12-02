@@ -6,11 +6,24 @@ import { findProject, projects } from '@/content/projects'
 import { ArrowOut } from '@/components/Arrow'
 import { Parallax } from '@/components/Parallax'
 import { ProjectGallery } from '@/components/work/ProjectGallery'
-import { ProjectMini, projectRelation, toneStyle, toneTheme } from '@/components/work/ProjectShowcase'
+import { ProjectMini, isPrintWork, projectRelation, toneStyle, toneTheme } from '@/components/work/ProjectShowcase'
+import { PosterFan } from '@/components/work/PosterFan'
+import { CampaignBoard } from '@/components/work/CampaignBoard'
+import { Arrow } from '@/components/Arrow'
 import { BrowserFrame, PhoneFrame } from '@/components/work/DeviceFrames'
 import { site } from '@/content/site'
 
 type Props = { params: Promise<{ slug: string }> }
+
+/** A design project's page takes its accent from the work instead of the NextX orange. */
+function projectAccent(project: { tone: { accent?: string; accentText?: string } }) {
+  if (!project.tone.accent) return undefined
+  return {
+    '--accent': project.tone.accent,
+    '--accent-text': project.tone.accentText ?? project.tone.accent,
+    '--accent-fg': '#ffffff',
+  } as React.CSSProperties
+}
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }))
@@ -45,6 +58,7 @@ export default async function ProjectPage({ params }: Props) {
 
   const others = projects.filter((item) => item.slug !== project.slug)
   const screens = project.presentation === 'website' || project.presentation === 'software'
+  const print = isPrintWork(project)
 
   const facts = [
     projectRelation(project),
@@ -91,6 +105,11 @@ export default async function ProjectPage({ params }: Props) {
               )}
             </div>
           </div>
+          {print ? (
+            <div className="nx-stage-posters nx-stage-posters-lg">
+              <PosterFan images={project.fan!} priority depth={120} decorative={false} sizes="(min-width: 48rem) 28vw, 44vw" />
+            </div>
+          ) : (
           <div className="nx-stage-devices">
             <Parallax className="nx-stage-browser" distance={50}>
               <BrowserFrame label={project.host}>
@@ -105,21 +124,36 @@ export default async function ProjectPage({ params }: Props) {
               </Parallax>
             )}
           </div>
+          )}
         </div>
       </header>
 
-      <div className="wrap">
+      <div className="wrap" style={projectAccent(project)}>
         <div className="grid-12 gap-y-12 py-[var(--section)]">
           <div className="col-span-4 md:col-span-6">
             <p className="text-[1.0625rem] leading-relaxed md:text-[1.375rem] md:leading-snug md:tracking-[-0.015em]">{project.intro}</p>
             <ul className="mt-8 flex flex-wrap gap-2">
-              {facts.map((fact) => <li key={fact} className="bg-bg-2 px-3 py-2 text-[0.875rem] font-semibold">{fact}</li>)}
+              {facts.map((fact) => <li key={fact} className="rounded-full bg-bg-2 px-4 py-2 text-[0.875rem] font-semibold">{fact}</li>)}
             </ul>
+            {project.palette && (
+              <div className="mt-10">
+                <h2 className="t-small mb-3 font-semibold">Palette</h2>
+                <ul className="nx-swatches">
+                  {project.palette.map((colour) => (
+                    <li key={colour.hex}>
+                      <span className="nx-swatch" style={{ background: colour.hex }} aria-hidden="true" />
+                      <span className="text-[0.8125rem] font-semibold">{colour.name}</span>
+                      <span className="num text-[0.75rem] uppercase text-fg-3">{colour.hex}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           {project.features && project.features.length > 0 && (
             <div className="col-span-4 md:col-span-5 md:col-start-8">
-              <h2 className="t-h3 mb-5">{screens ? 'On the site' : 'In the project'}</h2>
+              <h2 className="t-h3 mb-5">{screens ? 'On the site' : print ? 'In the campaign' : 'In the project'}</h2>
               <ul className="nx-dots">
                 {project.features.map((feature) => <li key={feature}>{feature}</li>)}
               </ul>
@@ -142,6 +176,22 @@ export default async function ProjectPage({ params }: Props) {
               </video>
             </div>
           </section>
+        )}
+
+        {project.sets && project.sets.length > 0 && (
+          <div className="pb-[var(--section)]">
+            <CampaignBoard sets={project.sets} />
+          </div>
+        )}
+
+        {print && (
+          <div className="nx-cta-card mb-[var(--section)]">
+            <div>
+              <p className="t-h2 max-w-[16ch]">Planning an event or launch<span className="text-accent">?</span></p>
+              <p className="t-lead mt-4 max-w-[38ch]">We design the whole campaign: posts, tickets, flyers and merch in one look.</p>
+            </div>
+            <Link href={`/contact?service=${project.discipline}`} className="btn btn-accent">Start your campaign <Arrow /></Link>
+          </div>
         )}
 
         {images.length > 0 && (

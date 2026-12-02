@@ -165,7 +165,7 @@ export const serviceCategories: ServiceCategory[] = [
     id: 'graphic-design',
     index: '03',
     title: 'Graphic design',
-    line: 'Logos, social posts and print.',
+    line: 'Logos, social posts, print and event campaigns.',
     discipline: true,
     services: [
       {
@@ -192,6 +192,18 @@ export const serviceCategories: ServiceCategory[] = [
         summary: 'Print-ready design in A4 or A5, or a custom size.',
         price: { amount: 75, from: true },
         includes: ['Two revision rounds', 'Print-ready PDF'],
+      },
+      {
+        id: 'event-campaign',
+        name: 'Event campaign',
+        summary: 'Save-the-date, announcements, tickets, flyers and merch in one look.',
+        price: { label: 'On request' },
+        includes: [
+          'One visual system for the whole event',
+          'Feed posts for every announcement',
+          'Print-ready tickets, flyers and merch files',
+          'Quote before we start',
+        ],
       },
     ],
   },

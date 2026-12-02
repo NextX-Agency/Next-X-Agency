@@ -18,14 +18,14 @@ export function PortfolioIndex({ projects }: { projects: Project[] }) {
   return (
     <>
       {available.length > 1 && (
-        <div role="group" aria-label="Filter work by discipline" className="wrap flex flex-wrap gap-x-6 gap-y-3 py-8">
+        <div role="group" aria-label="Filter work by discipline" className="wrap flex flex-wrap gap-2 py-8">
           {[{ id: 'all' as const, name: 'All' }, ...available].map((d) => (
             <button
               key={d.id}
               type="button"
               aria-pressed={filter === d.id}
               onClick={() => setFilter(d.id)}
-              className={cn('min-h-11 px-4 text-[0.9375rem] font-semibold transition-colors', filter === d.id ? 'bg-fg text-bg' : 'bg-bg-2 hover:bg-fg hover:text-bg')}
+              className={cn('min-h-11 rounded-full px-5 text-[0.9375rem] font-semibold transition-colors', filter === d.id ? 'bg-fg text-bg' : 'bg-bg-2 hover:bg-fg hover:text-bg')}
             >
               {d.name}
             </button>

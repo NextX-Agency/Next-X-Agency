@@ -4,6 +4,13 @@ import { specialties } from '@/content/disciplines'
 import { Arrow } from '@/components/Arrow'
 import { Reveal } from '@/components/Reveal'
 import { BrowserFrame } from '@/components/work/DeviceFrames'
+import { PosterFan } from '@/components/work/PosterFan'
+import { pickMiddle } from '@/components/work/ProjectShowcase'
+import { projects } from '@/content/projects'
+
+/** Posts from the first published design project; the NextX identity until there is one. */
+const designProject = projects.find((project) => project.discipline === 'branding-design' && project.fan?.length)
+const designFan = designProject?.fan
 
 type Tone = { bg: string; fg: string }
 const tones: Record<string, Tone> = {
@@ -12,8 +19,10 @@ const tones: Record<string, Tone> = {
   software: { bg: '#dcd7cc', fg: '#0e0d0c' },
 }
 
-/** Each tile is illustrated with something that exists: our identity and two live projects. */
+/** Each tile is illustrated with something that exists: real campaign work and two live projects. */
 function Visual({ id }: { id: string }) {
+  if (id === 'branding-design' && designFan)
+    return <PosterFan images={pickMiddle(designFan, 3)} className="nx-tile-fan" sizes="(min-width: 64rem) 14vw, (min-width: 40rem) 22vw, 42vw" />
   if (id === 'branding-design')
     return (
       <>
@@ -40,13 +49,14 @@ export function SpecialtyTiles({ base = '/services' }: { base?: string }) {
   return (
     <div className="nx-tiles">
       {specialties.map((specialty, i) => {
-        const tone = tones[specialty.id]
+        // The design tile takes the colours of the work it shows, so the posts sit on their own backdrop.
+        const tone = specialty.id === 'branding-design' && designProject ? designProject.tone : tones[specialty.id]
         return (
           <Reveal key={specialty.id} delay={i * 0.08}>
           <Link
             href={`${base}#${specialty.id}`}
             className="nx-tile"
-            style={{ '--tile-bg': tone.bg, '--tile-fg': tone.fg } as React.CSSProperties}
+            style={{ '--tile-bg': tone.bg, '--tile-fg': tone.fg, ...('glow' in tone && tone.glow ? { '--tile-glow': tone.glow } : {}) } as React.CSSProperties}
             aria-label={`${specialty.name}: ${specialty.line}`}
           >
             <span className="nx-tile-visual" aria-hidden="true"><Visual id={specialty.id} /></span>

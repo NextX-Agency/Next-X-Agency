@@ -12,6 +12,7 @@ const routes = [
   '/contact',
   '/examples',
   '/portfolio/bhaggoes-car-palace',
+  '/portfolio/back-to-2k16',
   '/portfolio/shop-nextx',
   '/portfolio/indef-design',
 ]

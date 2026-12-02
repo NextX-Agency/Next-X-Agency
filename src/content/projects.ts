@@ -14,6 +14,18 @@ export type ProjectImage = {
   credit?: string
 }
 
+/**
+ * A group of pieces on a design project page. `posters` is a wall of portrait
+ * posts; `spread` puts the first piece large beside the line, with any others
+ * in an equal row below it.
+ */
+export type ProjectSet = {
+  title: string
+  line?: string
+  layout: 'posters' | 'spread'
+  images: ProjectImage[]
+}
+
 export type Project = {
   slug: string
   index: string
@@ -26,8 +38,13 @@ export type Project = {
   origin: 'client' | 'studio'
   /** A few words under the name on a project stage. */
   tagline: string
-  /** Stage colours taken from the project's own brand. */
-  tone: { bg: string; fg: string; dark: boolean }
+  /**
+   * Stage colours taken from the project's own brand; `glow` lights the stage
+   * from below. `accent` replaces the NextX orange on a design project's own
+   * page, so bullets, full stops and buttons match the work (`accentText` is
+   * the AA-safe shade for small text on paper).
+   */
+  tone: { bg: string; fg: string; dark: boolean; glow?: string; accent?: string; accentText?: string }
   /** Shown large on the homepage. Keep to two or three. */
   featured?: boolean
   contribution: string
@@ -53,9 +70,17 @@ export type Project = {
   cover: ProjectImage
   gallery?: ProjectImage[]
   mobile?: ProjectImage
+  /** Design projects: portrait pieces fanned out on the project stage, centre piece in the middle. */
+  fan?: ProjectImage[]
+  /** Design projects: the work, grouped by kind of piece. */
+  sets?: ProjectSet[]
+  /** Design projects: colours sampled from the work itself. */
+  palette?: { name: string; hex: string }[]
 }
 
 const desktop = { width: 1600, height: 1000 }
+/** Feed posts in Instagram's 4:5. */
+const post = { width: 1280, height: 1600 }
 const phone = { width: 430, height: 932 }
 /** Captures made at 1.5× and 2× for sharp device mockups. */
 const desktopHd = { width: 2400, height: 1500 }
@@ -122,8 +147,125 @@ export const projectCatalog: Project[] = [
     },
   },
   {
-    slug: 'shop-nextx',
+    slug: 'back-to-2k16',
     index: '02',
+    name: 'Back to 2K16',
+    type: 'Event campaign',
+    discipline: 'branding-design',
+    presentation: 'branding',
+    status: 'published',
+    origin: 'client',
+    featured: true,
+    tagline: '2026 is the new 2016. One look, from save-the-date to T-shirt.',
+    tone: { bg: '#4a003f', fg: '#ffffff', dark: true, glow: 'rgba(195, 19, 127, 0.6)', accent: '#c3137f', accentText: '#a00f68' },
+    contribution:
+      'Campaign design for the event: social posts, ticket designs, sales-point flyers and the event T-shirt.',
+    client: 'AFTR Events',
+    year: 2026,
+    summary:
+      'A throwback-party campaign for AFTR Events × Zsa Zsa Zsu: social posts, three ticket tiers, flyers and merch.',
+    intro:
+      'Back to 2K16 is a throwback party by AFTR Events at Zsa Zsa Zsu Club in Paramaribo, on 28 November 2026. The campaign carries one look across every piece: hot pink and violet, sunset palms and the icons of 2016, from the unicorn frappuccino to shutter shades and the old Instagram logo. It runs from the first save-the-date to the ticket at the door and the T-shirt.',
+    seo: {
+      title: 'Back to 2K16 — event campaign design',
+      description:
+        'Graphic design for the Back to 2K16 party by AFTR Events × Zsa Zsa Zsu in Paramaribo: social posts, ticket designs, flyers and the event T-shirt.',
+    },
+    features: [
+      'Save-the-date, line-up and DJ announcements',
+      'Tickets in three tiers: Early Bird, Regular and OG',
+      'Flyers for the ticket sales points across Paramaribo',
+      'Sponsor, partner and pop-up event posts',
+      'Event T-shirt with every sponsor on the back',
+      'Feed posts in Instagram’s 4:5 format',
+    ],
+    palette: [
+      { name: 'Hot pink', hex: '#e4027f' },
+      { name: 'Magenta', hex: '#c3137f' },
+      { name: 'Orchid', hex: '#c332b0' },
+      { name: 'Violet', hex: '#732977' },
+      { name: 'Night', hex: '#4a003f' },
+      { name: 'Sunset', hex: '#c4715b' },
+    ],
+    cover: {
+      src: '/work/back-to-2k16-feed.jpg',
+      alt: 'Three Back to 2K16 posts: a save-the-date, an Instagram post and the line-up poster',
+      width: 2000,
+      height: 1333,
+    },
+    fan: [
+      { src: '/work/back-to-2k16-hookah.jpg', alt: 'Back to 2K16 post announcing hookah by MO2 Shisha Rental', ...post },
+      { src: '/work/back-to-2k16-dj-jessy.jpg', alt: 'Back to 2K16 DJ announcement for Jessy, between two glowing speakers', ...post },
+      { src: '/work/back-to-2k16-save-the-date.jpg', alt: 'Back to 2K16 save-the-date note pinned to a calendar on 28 November', ...post },
+      { src: '/work/back-to-2k16-tickets-here.jpg', alt: 'Back to 2K16 “Tickets available here” post with the Early Bird and Regular tickets', ...post },
+      { src: '/work/back-to-2k16-sponsor.jpg', alt: 'Back to 2K16 official sponsor post for Micki’s Palace on a film strip', ...post },
+    ],
+    sets: [
+      {
+        title: 'In the feed',
+        line: 'Every post shares one system: the crowned logo, a pink-to-sunset sky and the same contact block at the foot.',
+        layout: 'spread',
+        images: [
+          {
+            src: '/work/back-to-2k16-feed.jpg',
+            alt: 'Three Back to 2K16 designs: a “Keep calm and save the date” card, an Instagram post with a postcard, and the line-up poster',
+            caption: 'Save-the-date, the postcard post and the line-up poster',
+            width: 2000,
+            height: 1333,
+          },
+        ],
+      },
+      {
+        title: 'Posts',
+        line: 'Announcements, ticket sales and partners, each with its own 2016 prop.',
+        layout: 'posters',
+        images: [
+          { src: '/work/back-to-2k16-save-the-date.jpg', alt: 'Save-the-date note pinned to a calendar on 28 November 2026', caption: 'Save the date', ...post },
+          { src: '/work/back-to-2k16-dj-jessy.jpg', alt: 'DJ announcement for Jessy, between two glowing speakers', caption: 'DJ announcement', ...post },
+          { src: '/work/back-to-2k16-tickets-here.jpg', alt: '“Tickets available here” post with the Early Bird and Regular tickets', caption: 'Tickets on sale', ...post },
+          { src: '/work/back-to-2k16-sales-points.jpg', alt: '“Grab your tickets now” post listing four sales points with their addresses', caption: 'Sales points', ...post },
+          { src: '/work/back-to-2k16-sponsor.jpg', alt: 'Official sponsor post for Micki’s Palace on a film strip', caption: 'Official sponsor', ...post },
+          { src: '/work/back-to-2k16-sales-mickis.jpg', alt: '“Grab your tickets now” post for the Micki’s Palace sales point in Noord', caption: 'Sales point spotlight', ...post },
+          { src: '/work/back-to-2k16-popup.jpg', alt: 'Pop-up event flyer with a pink and white shop awning, 14 November 2026', caption: 'Pop-up event', ...post },
+          { src: '/work/back-to-2k16-hookah.jpg', alt: 'Hookah post for MO2 Shisha Rental with gold lettering and smoke', caption: 'Partner post', ...post },
+        ],
+      },
+      {
+        title: 'Tickets',
+        line: 'Three tiers, each with its own icon: the macaw for Early Bird, shutter shades for Regular and the iPhone for OG. Line-up, venue and price breakdown on every ticket, with a numbered control stub.',
+        layout: 'spread',
+        images: [
+          {
+            src: '/work/back-to-2k16-tickets-set.jpg',
+            alt: 'The Regular, OG and Early Bird tickets laid out diagonally with their stubs',
+            caption: 'The three tiers side by side',
+            width: 1600,
+            height: 1280,
+          },
+          { src: '/work/back-to-2k16-ticket-early-bird.jpg', alt: 'Early Bird ticket with a blue macaw, SRD 400', caption: 'Early Bird · SRD 400', width: 2000, height: 1334 },
+          { src: '/work/back-to-2k16-ticket-regular.jpg', alt: 'Regular ticket with pink shutter shades and a cap, SRD 500', caption: 'Regular · SRD 500', width: 1600, height: 1068 },
+          { src: '/work/back-to-2k16-ticket-og.jpg', alt: 'OG ticket with an iPhone and earbuds, SRD 750', caption: 'OG · SRD 750', width: 1600, height: 1068 },
+        ],
+      },
+      {
+        title: 'Merch',
+        line: 'The event T-shirt: the logo and #SWAG on the front, every sponsor on the back.',
+        layout: 'spread',
+        images: [
+          {
+            src: '/work/back-to-2k16-tshirt.jpg',
+            alt: 'Magenta Back to 2K16 T-shirt, front with #SWAG and back with a wall of sponsor logos',
+            caption: 'Front and back',
+            width: 1800,
+            height: 1800,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'shop-nextx',
+    index: '03',
     name: 'Shop NextX',
     type: 'Webshop',
     discipline: 'web',
@@ -191,7 +333,7 @@ export const projectCatalog: Project[] = [
   },
   {
     slug: 'indef-design',
-    index: '03',
+    index: '04',
     name: 'Indef Design',
     type: 'Business website',
     discipline: 'web',

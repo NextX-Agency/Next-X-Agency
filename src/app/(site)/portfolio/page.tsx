@@ -8,7 +8,7 @@ import { projects } from '@/content/projects'
 export const metadata: Metadata = {
   title: 'Work',
   description:
-    'Websites and webshops NextX Agency designed and built, including Bhaggoes Car Palace and Shop NextX. Every project is live to see.',
+    'Graphic design, websites and webshops by NextX Agency: the Back to 2K16 event campaign, Bhaggoes Car Palace, Shop NextX and more.',
   alternates: { canonical: '/portfolio' },
   openGraph: { title: 'Work — NextX Agency', url: '/portfolio' },
 }

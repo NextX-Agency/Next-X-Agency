@@ -5,6 +5,7 @@ import { Arrow, ArrowOut } from '@/components/Arrow'
 import { Parallax } from '@/components/Parallax'
 import { Reveal } from '@/components/Reveal'
 import { BrowserFrame, PhoneFrame } from './DeviceFrames'
+import { PosterFan } from './PosterFan'
 import { cn } from '@/lib/utils'
 
 /** Our own product, or the client relation, for the small caption above a title. */
@@ -13,7 +14,16 @@ export function projectRelation(project: Project) {
 }
 
 export function toneStyle(project: Project) {
-  return { '--tone-bg': project.tone.bg, '--tone-fg': project.tone.fg } as React.CSSProperties
+  return {
+    '--tone-bg': project.tone.bg,
+    '--tone-fg': project.tone.fg,
+    ...(project.tone.glow ? { '--tone-glow': project.tone.glow } : {}),
+  } as React.CSSProperties
+}
+
+/** Design work is shown as printed pieces, not inside a browser. */
+export function isPrintWork(project: Project) {
+  return Boolean(project.fan?.length)
 }
 
 /** Lets the header and controls switch to light-on-dark over a dark project colour. */
@@ -67,6 +77,11 @@ export function ProjectShowcase({
           </div>
         </Reveal>
 
+        {isPrintWork(project) ? (
+          <Link href={href} className="nx-stage-posters" tabIndex={-1} aria-hidden="true">
+            <PosterFan images={project.fan!} priority={priority} depth={110} sizes="(min-width: 48rem) 26vw, 42vw" />
+          </Link>
+        ) : (
         <Link href={href} className="nx-stage-devices" tabIndex={-1} aria-hidden="true">
           <Parallax className="nx-stage-browser" distance={70}>
             <BrowserFrame label={project.host}>
@@ -81,9 +96,16 @@ export function ProjectShowcase({
             </Parallax>
           )}
         </Link>
+        )}
       </div>
     </article>
   )
+}
+
+/** The middle `count` pieces of a fan, so the centre piece stays in the centre. */
+export function pickMiddle<T>(items: T[], count: number) {
+  const start = Math.max(0, Math.floor((items.length - count) / 2))
+  return items.slice(start, start + count)
 }
 
 /** A project as a small coloured tile, for "next project" rows and overviews. */
@@ -94,9 +116,13 @@ export function ProjectMini({ project, className }: { project: Project; classNam
         <span className="mb-2 block text-[0.8125rem] font-semibold opacity-75">{project.type}</span>
         <strong>{project.name}</strong>
       </span>
-      <BrowserFrame label={project.host}>
-        <Image src={project.cover.src} alt="" fill sizes="(min-width: 48rem) 30vw, 90vw" className="object-cover object-top" />
-      </BrowserFrame>
+      {isPrintWork(project) ? (
+        <PosterFan images={pickMiddle(project.fan!, 3)} className="nx-fan-mini" sizes="(min-width: 48rem) 14vw, 36vw" />
+      ) : (
+        <BrowserFrame label={project.host}>
+          <Image src={project.cover.src} alt="" fill sizes="(min-width: 48rem) 30vw, 90vw" className="object-cover object-top" />
+        </BrowserFrame>
+      )}
     </Link>
   )
 }

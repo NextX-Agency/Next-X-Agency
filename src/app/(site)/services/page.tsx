@@ -8,7 +8,8 @@ import { SpecialtyTiles } from '@/components/SpecialtyTiles'
 import { ProjectMini } from '@/components/work/ProjectShowcase'
 import { BrowserFrame } from '@/components/work/DeviceFrames'
 import { findExample } from '@/content/examples'
-import { featuredProjects } from '@/content/projects'
+import { featuredProjects, projects } from '@/content/projects'
+import { PosterStrip } from '@/components/work/PosterStrip'
 import {
   formatAmount,
   includedEverywhere,
@@ -31,6 +32,15 @@ const websites = category('websites')
 const webshops = category('e-commerce')
 const extraPackages = serviceCategories.filter((item) => !['websites', 'e-commerce', 'website-subscriptions', 'creative-production', 'graphic-design'].includes(item.id))
 const [design, web, software] = specialties
+
+/** Published design work: its posts feed the strip, the projects link below it. */
+const designProjects = projects.filter((project) => project.discipline === 'branding-design')
+const designPosts = designProjects.flatMap((project) =>
+  (project.sets ?? [])
+    .filter((set) => set.layout === 'posters')
+    .flatMap((set) => set.images.map((image) => ({ image, href: `/portfolio/${project.slug}`, project: project.name }))),
+)
+const designKinds = ['Logos', 'Brand identities', 'Social posts', 'Event campaigns', 'Flyers & posters', 'Tickets', 'Merch']
 
 /** A service as a filled tile: name and price up front, the details one tap away. */
 function PriceTile({ service }: { service: Service }) {
@@ -90,13 +100,46 @@ export default function ServicesPage() {
       {/* Design */}
       <section id={design.id} className="section scroll-mt-20" aria-labelledby="design-title">
         <div className="wrap">
-          <h2 id="design-title" className="nx-section-word">{design.word}<span className="text-accent">.</span></h2>
-          <p className="t-lead mt-6 max-w-[30ch] text-fg">{design.description}</p>
-          <div className="mt-12 md:mt-16"><PriceGroup group={graphicDesign} titled={false} /></div>
-          <Link href={`/contact?service=${design.id}`} className="nx-action mt-3" style={{ '--card': 'var(--orange)', '--card-fg': 'var(--ink)' } as React.CSSProperties}>
-            <span><strong>Complete brand identity</strong><span className="mt-2 block font-medium">Logo, colour and typography as one system. Quoted per project.</span></span>
-            <Arrow className="mb-2 h-4 w-7" />
-          </Link>
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <div>
+              <h2 id="design-title" className="nx-section-word">{design.word}<span className="text-accent">.</span></h2>
+              <p className="t-lead mt-6 max-w-[30ch] text-fg">{design.description}</p>
+            </div>
+            {designProjects[0] && (
+              <Link href={`/portfolio/${designProjects[0].slug}`} className="btn btn-quiet">See {designProjects[0].name} <Arrow /></Link>
+            )}
+          </div>
+        </div>
+
+        {designPosts.length > 0 && (
+          <div className="mt-12 md:mt-16" aria-label="Recent design work">
+            <PosterStrip items={designPosts} />
+          </div>
+        )}
+
+        <div className="wrap">
+          <h3 className="sr-only">What we design</h3>
+          <p className="nx-bigwords mt-14 !justify-start md:mt-20">
+            {designKinds.map((kind) => <span key={kind}>{kind}</span>)}
+          </p>
+
+          {designProjects.length > 0 && (
+            <div className="mt-14 grid gap-3 md:mt-20 md:grid-cols-2">
+              {designProjects.slice(0, 1).map((project) => <ProjectMini key={project.slug} project={project} />)}
+              <Link href={`/contact?service=${design.id}`} className="nx-action min-h-[14rem]" style={{ '--card': 'var(--orange)', '--card-fg': 'var(--ink)' } as React.CSSProperties}>
+                <span><strong>Complete brand identity</strong><span className="mt-2 block max-w-[34ch] font-medium">Logo, colour and typography as one system. Quoted per project.</span></span>
+                <Arrow className="mb-2 h-4 w-7" />
+              </Link>
+            </div>
+          )}
+
+          <div className="mt-16 md:mt-24"><PriceGroup group={graphicDesign} columns={4} titled={false} /></div>
+          {designProjects.length === 0 && (
+            <Link href={`/contact?service=${design.id}`} className="nx-action mt-3" style={{ '--card': 'var(--orange)', '--card-fg': 'var(--ink)' } as React.CSSProperties}>
+              <span><strong>Complete brand identity</strong><span className="mt-2 block font-medium">Logo, colour and typography as one system. Quoted per project.</span></span>
+              <Arrow className="mb-2 h-4 w-7" />
+            </Link>
+          )}
         </div>
       </section>
 
@@ -138,7 +181,7 @@ export default function ServicesPage() {
             {softwareKinds.map((kind) => <span key={kind}>{kind}</span>)}
           </p>
           <div className="mt-14 grid gap-3 md:mt-20 md:grid-cols-2">
-            {featuredProjects.map((project) => <ProjectMini key={project.slug} project={project} />)}
+            {featuredProjects.filter((project) => project.discipline !== 'branding-design').slice(0, 2).map((project) => <ProjectMini key={project.slug} project={project} />)}
           </div>
           <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
             <Link href={`/contact?service=${software.id}`} className="btn btn-primary">Discuss your software <Arrow /></Link>
