@@ -847,7 +847,7 @@ textarea.field {
 .nx-software-signal { position: relative; isolation: isolate; display: grid; place-items: center; min-height: clamp(24rem, 46vw, 36rem); overflow: hidden; padding: 4rem var(--gutter); }
 .nx-software-core { position: relative; z-index: 1; width: min(100%, 50rem); padding: clamp(2rem, 5vw, 3.75rem); border: 1.5px solid var(--line-strong); border-radius: var(--r-lg); background: var(--bg); text-align: center; pointer-events: none; }
 .nx-bigwords { display: flex; flex-wrap: wrap; justify-content: center; gap: .1em .55em; font-size: clamp(1.75rem, 4.4vw, 4.25rem); font-weight: 760; font-variation-settings: 'wdth' 110; letter-spacing: -.045em; line-height: 1.05; }
-.nx-bigwords > span:nth-child(even) { color: var(--orange); }
+.nx-bigwords > span:nth-child(even) { color: var(--accent-text); }
 
 /* ---------- Conceptlab strip ---------- */
 .nx-marquee { overflow: hidden; }
