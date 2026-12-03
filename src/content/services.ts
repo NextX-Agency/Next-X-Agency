@@ -9,7 +9,9 @@ export type Price =
       amount: number
       /** "from" prices are a starting point; the exact figure follows the first call. */
       from: boolean
-      unit?: 'per post' | 'per month' | 'one-off' | 'per round' | 'per page' | 'per hour'
+      unit?: 'per post' | 'per ad' | 'per month' | 'one-off' | 'per round' | 'per page' | 'per hour'
+      /** Crossed-out earlier price, shown next to a limited offer. */
+      was?: number
     }
   | { label: string }
 
@@ -24,6 +26,10 @@ export type Service = {
   summary: string
   price: Price
   includes: string[]
+  /** Optional extras sold on top of the price. */
+  addOns?: string[]
+  /** Highlights shown on the tile, e.g. "Best value". */
+  badges?: string[]
   /** Slug of an interactive example under /examples. */
   example?: string
 }
@@ -172,18 +178,41 @@ export const serviceCategories: ServiceCategory[] = [
         id: 'logo',
         name: 'Logo design',
         aliases: ['Logo Design', 'Logo-ontwerp'],
-        summary: 'One logo concept, worked out into every file you need.',
-        price: { amount: 195, from: true },
-        includes: ['Two revision rounds', 'PNG and JPG, transparent and on white', 'Other formats on request'],
+        summary: 'One logo concept with a brand identity document, moodboard and mockups.',
+        price: { amount: 175, from: false, was: 195 },
+        badges: ['Limited offer'],
+        includes: [
+          'One logo concept, as PNG and SVG',
+          'Up to 3 revision rounds',
+          'Brand identity document',
+          'Moodboard of what the brand signifies',
+          'Mockups',
+        ],
         example: 'logo-branding',
       },
       {
         id: 'social-post',
-        name: 'Social media post',
-        aliases: ['Social Media Post Design'],
-        summary: 'One design for Instagram or Facebook.',
-        price: { amount: 25, from: false, unit: 'per post' },
-        includes: ['1080×1080 or 1080×1350', 'One revision round'],
+        name: 'Social media ad',
+        aliases: ['Social Media Post Design', 'Social media post'],
+        summary: 'One ad or post for Instagram or Facebook.',
+        price: { amount: 12.5, from: false, unit: 'per ad' },
+        includes: ['1080×1080 or 1080×1350', '2 revision rounds'],
+        addOns: ['A4 print-ready format: +$1.50', 'Story format 1080×1920: +$1.50'],
+        example: 'social-ads',
+      },
+      {
+        id: 'monthly-design',
+        name: 'Monthly package',
+        summary: 'A steady stream of ads and print, with your look kept consistent.',
+        price: { amount: 145.99, from: false, unit: 'per month' },
+        badges: ['Best value', 'Top in colour'],
+        includes: [
+          '8 social media ads per month (2 per week), story format optional',
+          '4 printable A4 flyers',
+          '1 profile photo and cover of your choice',
+          'Theme of your choice',
+        ],
+        example: 'social-ads',
       },
       {
         id: 'flyer',
@@ -537,7 +566,7 @@ export function findService(value: string | null | undefined) {
 }
 
 export function formatAmount(amount: number) {
-  return amount.toLocaleString('en-US')
+  return amount.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 })
 }
 
 export function formatPrice(price: Price) {

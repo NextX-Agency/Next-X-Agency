@@ -892,6 +892,8 @@ textarea.field {
 }
 .nx-price-amount { margin-top: 1.25rem; font-size: clamp(1.75rem, 2.6vw, 2.5rem); font-weight: 780; font-variation-settings: 'wdth' 108; letter-spacing: -.045em; line-height: 1; }
 .nx-price-amount small { margin-left: .35em; font-size: .8125rem; font-weight: 500; letter-spacing: 0; color: var(--fg-2); }
+.nx-was { margin-right: .4em; font-size: .55em; font-weight: 500; letter-spacing: 0; color: var(--fg-2); }
+.nx-badge { display: inline-block; margin: 0 0 0 .5rem; padding: .15rem .55rem; border-radius: 999px; background: var(--orange); color: var(--ink); font-size: .6875rem; font-style: normal; font-weight: 700; letter-spacing: .02em; vertical-align: middle; }
 .nx-price-more { display: inline-flex; align-items: center; gap: .5rem; margin-top: .75rem; font-size: .875rem; font-weight: 600; }
 .nx-price-more::after { content: '+'; font-size: 1.2em; line-height: 1; transition: transform var(--t-base) var(--ease); }
 .nx-price[open] .nx-price-more::after { transform: rotate(45deg); }

@@ -1,0 +1,17 @@
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Savana Coffee - Social Ads Demo',
+  description: 'Concept demo of a monthly design package: feed ads, story format, a print-ready flyer and a profile set, in a theme of your choice.',
+  openGraph: {
+    title: 'Savana Coffee - Social Ads Demo - NextX Agency',
+    description: 'Ads, stories, flyer and profile set for a fictional coffee brand.',
+    url: '/examples/social-ads',
+  },
+  alternates: { canonical: '/examples/social-ads' },
+  robots: { index: false, follow: true },
+}
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return children
+}

@@ -99,6 +99,16 @@ export const examples: Example[] = [
     image: '/demo-previews/logo-branding-en.webp',
   },
   {
+    slug: 'social-ads',
+    business: 'Savana Coffee',
+    group: 'branding',
+    kind: 'Social media design',
+    serviceId: 'social-post',
+    summary: 'Feed ads, stories, a print flyer and a profile set in one theme.',
+    image: '/demo-previews/social-ads-en.webp',
+    demonstrates: 'Switch the theme and the ad format.',
+  },
+  {
     slug: 'ux-ui-design',
     business: 'ShopPlaza',
     group: 'branding',

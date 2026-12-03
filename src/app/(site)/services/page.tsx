@@ -46,12 +46,13 @@ function PriceTile({ service }: { service: Service }) {
   return (
     <details className="nx-price">
       <summary>
-        <span className="t-h3">{service.name}</span>
+        <span className="t-h3">{service.name}{service.badges?.map((badge) => <em key={badge} className="nx-badge">{badge}</em>)}</span>
         <span className="t-small">{service.summary}</span>
         <span className="nx-price-amount">
           {'label' in price ? price.label : (
             <>
-              {price.from && <small className="!ml-0 mr-[.35em]">from</small>}${formatAmount(price.amount)}
+              {price.from && <small className="!ml-0 mr-[.35em]">from</small>}
+              {price.was && <s className="nx-was" aria-label={`was $${formatAmount(price.was)}`}>${formatAmount(price.was)}</s>}${formatAmount(price.amount)}
               {price.unit && <small>{price.unit}</small>}
             </>
           )}
@@ -60,6 +61,12 @@ function PriceTile({ service }: { service: Service }) {
       </summary>
       <div className="nx-price-body">
         <ul className="nx-dots">{service.includes.map((item) => <li key={item}>{item}</li>)}</ul>
+        {service.addOns && (
+          <>
+            <p className="t-small mt-5 font-semibold text-fg">Add-ons</p>
+            <ul className="nx-dots mt-2">{service.addOns.map((item) => <li key={item}>{item}</li>)}</ul>
+          </>
+        )}
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.9375rem]">
           <Link href={`/contact?service=${service.id}`} className="btn btn-primary !min-h-11" aria-label={`Request ${service.name}`}>Request <Arrow /></Link>
           {example && <Link href={`/examples/${example.slug}`} className="link-arrow link-line py-1">Demo · fictional brand</Link>}
