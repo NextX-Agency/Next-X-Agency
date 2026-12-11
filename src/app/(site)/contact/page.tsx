@@ -1,19 +1,21 @@
 import type { Metadata } from 'next'
+import { breadcrumbLd, pageMetadata } from '@/lib/seo'
+import { JsonLd } from '@/components/JsonLd'
 import { Suspense } from 'react'
 import { mailHref, site, whatsappHref } from '@/content/site'
 import { ContactForm } from '@/components/ContactForm'
 import { ArrowOut } from '@/components/Arrow'
 
-export const metadata: Metadata = {
-  title: 'Contact',
+export const metadata: Metadata = pageMetadata({
+  title: 'Contact: start a project in Suriname',
   description: `Start a project with NextX. Send a message or WhatsApp ${site.phone.display}. We reply within ${site.responseTime} on working days.`,
-  alternates: { canonical: '/contact' },
-  openGraph: { title: 'Contact — NextX Agency', url: '/contact' },
-}
+  path: '/contact',
+})
 
 export default function ContactPage() {
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: 'Contact', path: '/contact' }])} />
       <header data-theme="dark">
         <div className="wrap pb-12 pt-[calc(var(--nav-h)+4rem)] md:pb-16 md:pt-[calc(var(--nav-h)+6rem)]">
           <h1 className="t-display max-w-[10ch]">Tell us what you want to make<span className="text-accent">.</span></h1>

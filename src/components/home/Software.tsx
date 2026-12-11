@@ -12,7 +12,7 @@ const SignalField = dynamic(() => import('./SignalField').then((m) => m.SignalFi
  */
 export function Software() {
   return (
-    <section data-theme="dark" aria-labelledby="software-title">
+    <section data-theme="dark" aria-labelledby="software-title" className="nx-defer">
       <div className="nx-software-signal">
         <SignalField anchorId="software-core" logoInset={false} />
         <div id="software-core" className="nx-software-core">

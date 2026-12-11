@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { breadcrumbLd, pageMetadata } from '@/lib/seo'
+import { JsonLd } from '@/components/JsonLd'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Arrow } from '@/components/Arrow'
@@ -19,12 +21,11 @@ import {
   type ServiceCategory,
 } from '@/content/services'
 
-export const metadata: Metadata = {
-  title: 'Services and pricing',
+export const metadata: Metadata = pageMetadata({
+  title: 'Services and prices: design, web, marketing',
   description: 'Graphic design, marketing and social media, websites and webshops, and custom software. See what NextX Agency makes, with packages and prices in USD.',
-  alternates: { canonical: '/services' },
-  openGraph: { title: 'Services and pricing — NextX Agency', url: '/services' },
-}
+  path: '/services',
+})
 
 const category = (id: string) => serviceCategories.find((item) => item.id === id)!
 const subscriptions = category('website-subscriptions')
@@ -94,6 +95,7 @@ function PriceGroup({ group, columns = 3, titled = true }: { group: ServiceCateg
 export default function ServicesPage() {
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: 'Services', path: '/services' }])} />
       <header data-theme="dark">
         <div className="wrap pb-12 pt-[calc(var(--nav-h)+4rem)] md:pb-16 md:pt-[calc(var(--nav-h)+6rem)]">
           <h1 className="nx-services-hero-title">What do you <em>want made?</em></h1>
@@ -232,7 +234,7 @@ export default function ServicesPage() {
           <h2 id="supporting-title" className="t-h1 mb-10 md:mb-14">Also available<span className="text-accent">.</span></h2>
           <div className={supportingDisciplines.length > 1 ? 'grid gap-3 md:grid-cols-2' : 'grid gap-3'}>
             {supportingDisciplines.map((discipline) => (
-              <Link id={discipline.id} key={discipline.id} href={`/contact?service=${discipline.id}`} className="nx-action scroll-mt-28" aria-label={`Request ${discipline.name}`}>
+              <Link id={discipline.id} key={discipline.id} href={`/contact?service=${discipline.id}`} className="nx-action scroll-mt-28">
                 <span><strong>{discipline.word}</strong><span className="mt-2 block max-w-[34ch] text-fg-2">{discipline.description}</span></span>
                 <Arrow className="mb-2 h-4 w-7" />
               </Link>

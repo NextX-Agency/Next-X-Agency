@@ -14,6 +14,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Inlining the stylesheet removes the render-blocking request from the first paint.
+  experimental: { inlineCss: true },
   images: {
     formats: ['image/avif', 'image/webp'],
   },

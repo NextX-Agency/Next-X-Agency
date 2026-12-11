@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { Arrow } from '@/components/Arrow'
+import './hero-motion.css'
 
 const Globe = dynamic(() => import('./Globe').then((module) => module.Globe), { ssr: false })
 
@@ -18,7 +19,7 @@ export function Hero() {
         data-nx-motion="visual"
       >
         <div
-          className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgba(237,95,15,0.2),rgba(237,95,15,0.05)_60%,transparent)] blur-2xl"
+          className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgba(237,95,15,0.2),rgba(237,95,15,0.05)_60%,transparent)]"
           aria-hidden="true"
         />
         <Globe />

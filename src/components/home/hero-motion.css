@@ -1,52 +1,42 @@
-/* Only JavaScript-enhanced pages opt into the reveal. Without JS, every item is visible. */
+/*
+ * The hero enters with a CSS animation, so it needs no JavaScript and starts at
+ * first paint.
+ */
 @media (prefers-reduced-motion: no-preference) {
-  .nx-motion-ready .nx-hero [data-nx-motion],
-  .nx-motion-ready .nx-concept-showcase [data-nx-motion] {
-    opacity: 0;
-    translate: 0 1.35rem;
-    transition: opacity 700ms cubic-bezier(.22, 1, .36, 1),
-                translate 850ms cubic-bezier(.22, 1, .36, 1);
+  @keyframes nx-rise {
+    from { opacity: 0; translate: 0 var(--rise, 1.35rem); }
+    to { opacity: 1; translate: 0 0; }
   }
 
-  .nx-motion-ready .nx-hero [data-nx-motion="visual"] {
-    translate: 0 2rem;
-    transition-duration: 950ms;
+  @keyframes nx-slide {
+    from { translate: 0 var(--rise); }
+    to { translate: 0 0; }
   }
 
-  .nx-motion-ready .nx-hero [data-nx-motion="line"] {
-    translate: 0 .65em;
+  /* Text slides into place without fading, so it is painted from the first frame and the largest paint is not held back. */
+  .nx-hero [data-nx-motion] {
+    --rise: 1.35rem;
+    animation: nx-slide 850ms cubic-bezier(.22, 1, .36, 1) both;
   }
 
-  .nx-motion-ready .nx-hero [data-nx-motion="kicker"] { transition-delay: 80ms; }
-  .nx-motion-ready .nx-hero h1 > span:nth-child(1) [data-nx-motion="line"] { transition-delay: 130ms; }
-  .nx-motion-ready .nx-hero h1 > span:nth-child(2) [data-nx-motion="line"] { transition-delay: 210ms; }
-  .nx-motion-ready .nx-hero h1 > span:nth-child(3) [data-nx-motion="line"] { transition-delay: 290ms; }
-  .nx-motion-ready .nx-hero [data-nx-motion="copy"] { transition-delay: 350ms; }
-  .nx-motion-ready .nx-hero [data-nx-motion="action"] { transition-delay: 440ms; }
-  .nx-motion-ready .nx-hero [data-nx-motion="visual"] { transition-delay: 260ms; }
-  .nx-motion-ready .nx-hero [data-nx-motion="rail"] { transition-delay: 540ms; }
-
-  .nx-motion-ready .nx-hero [data-nx-motion].nx-motion-visible,
-  .nx-motion-ready .nx-concept-showcase [data-nx-motion].nx-motion-visible {
-    opacity: 1;
-    translate: 0 0;
-  }
-
-  .nx-motion-ready .nx-concept-showcase [data-nx-motion="card"]:nth-child(2) { transition-delay: 90ms; }
-  .nx-motion-ready .nx-concept-showcase [data-nx-motion="card"]:nth-child(3) { transition-delay: 180ms; }
+  .nx-hero [data-nx-motion="line"] { --rise: .65em; }
+  .nx-hero [data-nx-motion="visual"] { --rise: 2rem; animation-name: nx-rise; animation-duration: 950ms; animation-delay: 260ms; }
+  .nx-hero [data-nx-motion="kicker"] { animation-delay: 80ms; }
+  .nx-hero h1 > span:nth-child(1) [data-nx-motion="line"] { animation-delay: 60ms; }
+  .nx-hero h1 > span:nth-child(2) [data-nx-motion="line"] { animation-delay: 140ms; }
+  .nx-hero h1 > span:nth-child(3) [data-nx-motion="line"] { animation-delay: 220ms; }
+  .nx-hero [data-nx-motion="copy"] { animation-delay: 280ms; }
+  .nx-hero [data-nx-motion="action"] { animation-delay: 360ms; }
+  .nx-hero [data-nx-motion="rail"] { animation-delay: 460ms; }
 
   @media (max-width: 767px) {
-    .nx-motion-ready .nx-hero [data-nx-motion],
-    .nx-motion-ready .nx-concept-showcase [data-nx-motion] {
-      transition-duration: 560ms;
-      transition-delay: 0ms;
-    }
+    .nx-hero [data-nx-motion] { animation-duration: 560ms; }
+    .nx-hero [data-nx-motion="visual"] { animation-duration: 700ms; }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nx-hero [data-nx-motion],
-  .nx-concept-showcase [data-nx-motion] {
+  .nx-hero [data-nx-motion] {
     opacity: 1 !important;
     translate: none !important;
     transition: none !important;

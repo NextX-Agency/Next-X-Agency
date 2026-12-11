@@ -66,7 +66,11 @@ export function Globe({ className }: { className?: string }) {
     }
 
     // Phones get a lighter backing store: the globe is soft-lit, so 1.5x is enough.
-    const dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2)
+    const coarse = window.matchMedia('(pointer: coarse)').matches
+    const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 2)
+    // Phones draw every other frame: the globe turns slowly, so 30fps looks the same.
+    const minFrame = coarse ? 30 : 0
+    let lastDraw = 0
 
     const measure = () => {
       width = canvas.offsetWidth
@@ -76,6 +80,11 @@ export function Globe({ className }: { className?: string }) {
     const tick = (now: number) => {
       frame = 0
       if (!globe || !visible || disposed) return
+      if (now - lastDraw < minFrame) {
+        frame = requestAnimationFrame(tick)
+        return
+      }
+      lastDraw = now
       if (!dragging) {
         // Carry the flick a little, then spring back to Paramaribo.
         offset += velocity
@@ -112,7 +121,10 @@ export function Globe({ className }: { className?: string }) {
     const ro = new ResizeObserver(measure)
 
     measure()
-    import('cobe')
+    // The globe is decoration: wait until the page has settled so it never competes with the first paint.
+    let timer = 0
+    const boot = () =>
+      import('cobe')
       .then(({ default: createGlobe }) => {
         if (disposed) return
         try {
@@ -124,7 +136,7 @@ export function Globe({ className }: { className?: string }) {
             theta: HOME_THETA,
             dark: 1,
             diffuse: 1.1,
-            mapSamples: 24000,
+            mapSamples: coarse ? 14000 : 24000,
             mapBrightness: 3.4,
             mapBaseBrightness: 0.02,
             baseColor: [0.24, 0.225, 0.21],
@@ -143,6 +155,11 @@ export function Globe({ className }: { className?: string }) {
         run()
       })
       .catch(() => {})
+    const afterLoad = () => {
+      timer = window.setTimeout(boot, 800)
+    }
+    if (document.readyState === 'complete') afterLoad()
+    else window.addEventListener('load', afterLoad, { once: true })
 
     if (fine) window.addEventListener('pointermove', onLook, { passive: true })
     canvas.addEventListener('pointerdown', onDown)
@@ -152,6 +169,8 @@ export function Globe({ className }: { className?: string }) {
 
     return () => {
       disposed = true
+      window.removeEventListener('load', afterLoad)
+      window.clearTimeout(timer)
       cancelAnimationFrame(frame)
       io.disconnect()
       ro.disconnect()

@@ -19,11 +19,14 @@ export function ConceptBrowser({
   items,
   limit,
   priorityFirst = false,
+  headingLevel: Heading = 'h3',
 }: {
   items: Example[]
   /** Show at most this many per filter (homepage teaser). */
   limit?: number
   priorityFirst?: boolean
+  /** The cards sit one level under the page's own heading: h2 on /examples, h3 under a section heading. */
+  headingLevel?: 'h2' | 'h3'
 }) {
   const [filter, setFilter] = useState<ExampleGroup | 'all'>('all')
   const listId = useId()
@@ -73,7 +76,7 @@ export function ConceptBrowser({
               transition={{ duration: 0.55, ease, delay: index * 0.05 }}
               className="nx-concept"
             >
-              <Link href={`/examples/${example.slug}`} className="nx-concept-media group" aria-label={`Open de ${example.business} conceptdemo`}>
+              <Link href={`/examples/${example.slug}`} className="nx-concept-media group">
                 <Image
                   src={example.image}
                   alt={`Screenshot of the ${example.business} concept demo`}
@@ -88,9 +91,9 @@ export function ConceptBrowser({
                 </span>
               </Link>
               <div className="mt-5 flex items-baseline justify-between gap-4">
-                <h3 className="t-h3">
+                <Heading className="t-h3">
                   <Link href={`/examples/${example.slug}`} className="link-line">{example.business}</Link>
-                </h3>
+                </Heading>
                 <span className="shrink-0 text-[0.8125rem] font-semibold text-fg-2">{example.kind}</span>
               </div>
               <p className="t-small mt-2 max-w-[44ch]">{example.summary}</p>

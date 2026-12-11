@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { breadcrumbLd, pageMetadata } from '@/lib/seo'
+import { JsonLd } from '@/components/JsonLd'
 import Link from 'next/link'
 import { site } from '@/content/site'
 import { projects } from '@/content/projects'
@@ -9,13 +11,12 @@ import { Reveal } from '@/components/Reveal'
 import { SpecialtyTiles } from '@/components/SpecialtyTiles'
 import { ProjectMini } from '@/components/work/ProjectShowcase'
 
-export const metadata: Metadata = {
-  title: 'Studio',
+export const metadata: Metadata = pageMetadata({
+  title: 'About the studio in Paramaribo, Suriname',
   description:
     'NextX is a creative agency in Paramaribo. Graphic design, marketing, websites and custom software, with one point of contact and clear agreements up front.',
-  alternates: { canonical: '/about' },
-  openGraph: { title: 'Studio — NextX Agency', url: '/about' },
-}
+  path: '/about',
+})
 
 const principles = [
   { title: 'Agreed up front', text: 'What you get, what it costs and when it is ready.' },
@@ -27,6 +28,7 @@ const principles = [
 export default function AboutPage() {
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: 'About', path: '/about' }])} />
       <header data-theme="dark" className="overflow-hidden">
         <div className="wrap grid-12 items-center gap-y-12 pb-16 pt-[calc(var(--nav-h)+4rem)] md:pb-24 md:pt-[calc(var(--nav-h)+7rem)]">
           <div className="col-span-4 md:col-span-7">

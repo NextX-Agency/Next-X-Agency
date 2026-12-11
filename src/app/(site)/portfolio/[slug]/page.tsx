@@ -12,6 +12,8 @@ import { CampaignBoard } from '@/components/work/CampaignBoard'
 import { Arrow } from '@/components/Arrow'
 import { BrowserFrame, PhoneFrame } from '@/components/work/DeviceFrames'
 import { site } from '@/content/site'
+import { JsonLd } from '@/components/JsonLd'
+import { breadcrumbLd, pageMetadata } from '@/lib/seo'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -32,24 +34,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = findProject((await params).slug)
   if (!project) return {}
-  return {
+  return pageMetadata({
     title: project.seo?.title ?? project.name,
     description: project.seo?.description ?? project.summary,
-    alternates: { canonical: `/portfolio/${project.slug}` },
-    openGraph: {
-      title: `${project.name} — NextX Agency`,
-      description: project.summary,
-      url: `/portfolio/${project.slug}`,
-      images: [
-        {
-          url: project.cover.src,
-          width: project.cover.width,
-          height: project.cover.height,
-          alt: project.cover.alt,
-        },
-      ],
-    },
-  }
+    path: `/portfolio/${project.slug}`,
+    image: { url: project.cover.src, width: project.cover.width, height: project.cover.height, alt: project.cover.alt },
+  })
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -70,11 +60,13 @@ export default async function ProjectPage({ params }: Props) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
+    inLanguage: 'en',
+    ...(project.year ? { dateCreated: String(project.year) } : {}),
     name: project.name,
     description: project.summary,
     url: `${site.url}/portfolio/${project.slug}`,
     image: `${site.url}${project.cover.src}`,
-    creator: { '@type': 'Organization', name: site.name, url: site.url },
+    creator: { '@id': `${site.url}/#organization` },
     ...(project.url ? { sameAs: project.url } : {}),
   }
 
@@ -83,7 +75,8 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
+      <JsonLd data={breadcrumbLd([{ name: 'Portfolio', path: '/portfolio' }, { name: project.name, path: `/portfolio/${project.slug}` }])} />
       <header data-theme={toneTheme(project)} className="nx-stage" style={toneStyle(project)}>
         <div className="wrap">
           <div className="nx-stage-head !pt-[calc(var(--nav-h)+3.5rem)] md:!pt-[calc(var(--nav-h)+6rem)]">

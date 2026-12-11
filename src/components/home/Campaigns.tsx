@@ -14,7 +14,7 @@ const campaign = projects.find((project) => project.discipline === 'branding-des
 export function Campaigns() {
   if (!designPosts.length) return null
   return (
-    <section data-theme="dark" className="nx-campaigns" aria-labelledby="campaigns-title">
+    <section data-theme="dark" className="nx-campaigns nx-defer" aria-labelledby="campaigns-title">
       <div className="wrap">
         <Reveal className="grid-12 items-end gap-y-8">
           <div className="col-span-4 md:col-span-8">

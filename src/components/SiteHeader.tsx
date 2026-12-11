@@ -14,10 +14,11 @@ type Theme = 'light' | 'dark'
  * Reads the theme of whatever section sits under the bar, so the header
  * inverts over dark sections without each page having to configure it.
  */
-function useThemeBelow(ref: React.RefObject<HTMLElement | null>) {
-  const [theme, setTheme] = useState<Theme>('light')
-  const [scrolled, setScrolled] = useState(false)
+function useThemeBelow(ref: React.RefObject<HTMLElement | null>, darkPaths: readonly string[]) {
   const pathname = usePathname()
+  // The server already knows which pages open on a dark section, so the first paint is right instead of flashing light.
+  const [theme, setTheme] = useState<Theme>(darkPaths.includes(pathname) ? 'dark' : 'light')
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     let frame = 0
@@ -53,7 +54,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
-export function SiteHeader() {
+export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section is dark. */ darkPaths?: readonly string[] }) {
   const headerRef = useRef<HTMLElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -66,7 +67,7 @@ export function SiteHeader() {
     (next: boolean) => setOpenOn(next ? pathname : null),
     [pathname]
   )
-  const { theme, scrolled } = useThemeBelow(barRef)
+  const { theme, scrolled } = useThemeBelow(barRef, darkPaths)
   const shownTheme: Theme = open ? 'dark' : theme
 
   const close = useCallback(() => {
@@ -188,7 +189,7 @@ export function SiteHeader() {
           <button
             ref={menuButton}
             type="button"
-            className="meta -mr-2 flex h-11 items-center gap-2 px-2 text-fg md:hidden"
+            className="meta -mr-2 flex h-11 items-center gap-2 rounded-full bg-bg px-3 text-fg md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen(!open)}

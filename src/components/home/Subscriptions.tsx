@@ -8,7 +8,7 @@ const plans = serviceCategories.find((category) => category.id === 'website-subs
 
 export function Subscriptions() {
   return (
-    <section className="nx-subscriptions" aria-labelledby="subscription-teaser-title">
+    <section className="nx-subscriptions nx-defer" aria-labelledby="subscription-teaser-title">
       <div className="wrap nx-subscriptions-inner">
         <div className="nx-subscriptions-copy">
                     <h2 id="subscription-teaser-title" className="nx-subscriptions-title">A website that keeps moving.</h2>

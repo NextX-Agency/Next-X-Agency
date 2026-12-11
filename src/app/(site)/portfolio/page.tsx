@@ -1,21 +1,23 @@
 import type { Metadata } from 'next'
+import { breadcrumbLd, pageMetadata } from '@/lib/seo'
+import { JsonLd } from '@/components/JsonLd'
 import Link from 'next/link'
 import { Arrow } from '@/components/Arrow'
 import { ConceptStrip } from '@/components/ConceptStrip'
 import { PortfolioIndex } from '@/components/work/PortfolioIndex'
 import { projects } from '@/content/projects'
 
-export const metadata: Metadata = {
-  title: 'Work',
+export const metadata: Metadata = pageMetadata({
+  title: 'Portfolio: design, websites and campaigns',
   description:
     'Graphic design, websites and webshops by NextX Agency: the Back to 2K16 event campaign, Bhaggoes Car Palace, Shop NextX and more.',
-  alternates: { canonical: '/portfolio' },
-  openGraph: { title: 'Work — NextX Agency', url: '/portfolio' },
-}
+  path: '/portfolio',
+})
 
 export default function WorkPage() {
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: 'Portfolio', path: '/portfolio' }])} />
       <header data-theme="dark">
         <div className="wrap pb-10 pt-[calc(var(--nav-h)+4rem)] md:pb-14 md:pt-[calc(var(--nav-h)+7rem)]">
           <h1 className="t-display max-w-[11ch]">Made for real brands<span className="text-accent">.</span></h1>

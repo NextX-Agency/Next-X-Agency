@@ -68,7 +68,6 @@ export function SpecialtyTiles({ base = '/services' }: { base?: string }) {
             href={`${base}#${specialty.id}`}
             className="nx-tile"
             style={{ '--tile-bg': tone.bg, '--tile-fg': tone.fg, ...('glow' in tone && tone.glow ? { '--tile-glow': tone.glow } : {}) } as React.CSSProperties}
-            aria-label={`${specialty.name}: ${specialty.line}`}
           >
             <span className="nx-tile-visual" aria-hidden="true"><Visual id={specialty.id} /></span>
             <span className="nx-tile-copy">

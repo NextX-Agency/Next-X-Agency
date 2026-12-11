@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { breadcrumbLd, pageMetadata } from '@/lib/seo'
+import { JsonLd } from '@/components/JsonLd'
 import Link from 'next/link'
 import { examples } from '@/content/examples'
 import { whatsappHref } from '@/content/site'
@@ -6,17 +8,17 @@ import { Arrow } from '@/components/Arrow'
 import { ConceptBrowser } from '@/components/concepts/ConceptBrowser'
 import { WhatsAppIcon } from '@/components/concepts/WantThis'
 
-export const metadata: Metadata = {
-  title: 'Concept Lab',
+export const metadata: Metadata = pageMetadata({
+  title: 'Concept Lab: website and design demos',
   description:
     'Explore interactive concept demos from NextX Agency by category: e-commerce, websites, SaaS dashboards and branding. All brands are fictional.',
-  alternates: { canonical: '/examples' },
-  openGraph: { title: 'Concept Lab — NextX Agency', url: '/examples' },
-}
+  path: '/examples',
+})
 
 export default function ExamplesPage() {
   return (
     <div data-theme="dark" className="min-h-screen pb-[var(--section)]">
+      <JsonLd data={breadcrumbLd([{ name: 'Concept Lab', path: '/examples' }])} />
       <header className="wrap pb-14 pt-[calc(var(--nav-h)+4rem)] md:pb-20 md:pt-[calc(var(--nav-h)+7rem)]">
         <h1 className="t-display">Concept Lab<span className="text-accent">.</span></h1>
         <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
@@ -28,7 +30,7 @@ export default function ExamplesPage() {
       </header>
 
       <div className="wrap">
-        <ConceptBrowser items={examples} priorityFirst />
+        <ConceptBrowser items={examples} priorityFirst headingLevel="h2" />
 
         <aside className="nx-cta-card mt-20 md:mt-28" aria-labelledby="custom-title">
           <h2 id="custom-title" className="t-h2 max-w-[18ch]">Nothing quite right? We will design it with you.</h2>

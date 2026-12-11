@@ -7,7 +7,7 @@ const steps = ['Talk', 'Direction', 'Production', 'Launch']
 
 export function Process() {
   return (
-    <section className="section" aria-labelledby="process-title">
+    <section className="section nx-defer" aria-labelledby="process-title">
       <Reveal className="wrap">
         <h2 id="process-title" className="nx-eyebrow mb-8 md:mb-10">How we work</h2>
         <p className="nx-flow">
