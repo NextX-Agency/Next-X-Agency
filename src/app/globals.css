@@ -700,7 +700,9 @@ textarea.field {
 /* ---------- Project stage: one project, one colour, full width ---------- */
 /* Sections below the first screen skip layout and paint until they near the viewport. Their content stays in the page. */
 .nx-defer { content-visibility: auto; contain-intrinsic-size: auto 48rem; }
-.nx-stage { position: relative; isolation: isolate; overflow: hidden; background-color: var(--tone-bg, var(--bg-2)); color: var(--tone-fg, var(--fg)); }
+.nx-stage { position: relative; isolation: isolate; overflow: hidden; background-color: var(--tone-bg, var(--bg-2)); color: var(--tone-fg, var(--fg)); box-shadow: 0 1px 0 var(--tone-bg, var(--bg-2)); }
+/* Stacked colour blocks can end on half a pixel, which lets the page colour through as a hairline. One pixel of their own colour closes the seam. */
+main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1px 0 var(--bg); }
 /* The glow is a layer of its own so the stage keeps one solid colour that contrast checkers can read. */
 .nx-stage::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(75% 65% at 50% 100%, var(--tone-glow, transparent), transparent 72%); }
 .nx-stage-head { display: grid; gap: 1.5rem; padding-top: clamp(3.5rem, 8vw, 8rem); }
@@ -1082,3 +1084,4 @@ textarea.field {
     .nx-tile-visual, .nx-subscriptions-price { animation: nx-near linear both; animation-timeline: view(); }
   }
 }
+
