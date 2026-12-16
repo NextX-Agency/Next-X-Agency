@@ -47,10 +47,10 @@ export function ContactConfirmation({
           {/* ── Logo ── */}
           <Section style={s.logoSection}>
             <Img
-              src={`${CONTACT.siteUrl}/logo-agency-black.png`}
+              src={`${CONTACT.siteUrl}/brand/nextx-logo-black.png`}
               alt="NextX Agency"
               width="120"
-              height="48"
+              height="52"
               style={s.logo}
             />
           </Section>

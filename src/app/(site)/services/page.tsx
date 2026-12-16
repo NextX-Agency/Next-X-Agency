@@ -37,7 +37,7 @@ const extraPackages = serviceCategories.filter((item) => !['websites', 'e-commer
 const [design, marketing, web, software] = specialties
 
 /** Published design work: its posts feed the strip, the projects link below it. */
-const designProjects = projects.filter((project) => project.discipline === 'branding-design')
+const designProjects = projects.filter((project) => project.fan?.length)
 const designKinds = ['Logos', 'Brand identities', 'Social posts', 'Event campaigns', 'Flyers & posters', 'Tickets', 'Merch']
 
 /** A service as a filled tile: name and price up front, the details one tap away. */
@@ -49,7 +49,7 @@ function PriceTile({ service }: { service: Service }) {
       <summary>
         <span className="t-h3">{service.name}{service.badges?.map((badge) => <em key={badge} className="nx-badge">{badge}</em>)}</span>
         <span className="t-small">{service.summary}</span>
-        <span className="nx-price-amount">
+        <span className={'label' in price ? 'nx-price-amount nx-price-quote' : 'nx-price-amount'}>
           {'label' in price ? price.label : (
             <>
               {price.from && <small className="!ml-0 mr-[.35em]">from</small>}
@@ -97,8 +97,8 @@ export default function ServicesPage() {
     <>
       <JsonLd data={breadcrumbLd([{ name: 'Services', path: '/services' }])} />
       <header data-theme="dark">
-        <div className="wrap pb-12 pt-[calc(var(--nav-h)+4rem)] md:pb-16 md:pt-[calc(var(--nav-h)+6rem)]">
-          <h1 className="nx-services-hero-title">What do you <em>want made?</em></h1>
+        <div className="wrap nx-page-hero">
+          <h1 className="t-display max-w-[11ch]">What do you want made<span className="text-accent">?</span></h1>
           <div className="mt-12 md:mt-16"><SpecialtyTiles base="" /></div>
         </div>
       </header>
@@ -125,13 +125,13 @@ export default function ServicesPage() {
 
         <div className="wrap">
           <h3 className="sr-only">What we design</h3>
-          <p className="nx-bigwords mt-14 !justify-start md:mt-20">
-            {designKinds.map((kind) => <span key={kind}>{kind}</span>)}
+          <p className="nx-bigwords mt-16 !justify-start md:mt-24">
+            {designKinds.map((kind) => <span key={kind}>{kind}<span className="sr-only">, </span></span>)}
           </p>
 
           {designProjects.length > 0 && (
-            <div className="mt-14 grid gap-3 md:mt-20 md:grid-cols-2">
-              {designProjects.slice(0, 1).map((project) => <ProjectMini key={project.slug} project={project} />)}
+            <div className="mt-16 grid gap-3 md:mt-24 md:grid-cols-2">
+              {designProjects.slice(0, 3).map((project) => <ProjectMini key={project.slug} project={project} />)}
               <Link href={`/contact?service=${design.id}`} className="nx-action min-h-[14rem]" style={{ '--card': 'var(--orange)', '--card-fg': 'var(--ink)' } as React.CSSProperties}>
                 <span><strong>Complete brand identity</strong><span className="mt-2 block max-w-[34ch] font-medium">Logo, colour and typography as one system. Quoted per project.</span></span>
                 <Arrow className="mb-2 h-4 w-7" />
@@ -182,7 +182,7 @@ export default function ServicesPage() {
       </section>
 
       {/* Websites */}
-      <section id={web.id} className="scroll-mt-20 bg-bg-2 py-[var(--section)]" style={{ '--card': 'var(--paper)' } as React.CSSProperties} aria-labelledby="web-title">
+      <section id={web.id} className="section scroll-mt-20 bg-bg-2" style={{ '--card': 'var(--paper)' } as React.CSSProperties} aria-labelledby="web-title">
         <div className="wrap">
           <div className="grid-12 items-end gap-y-10">
             <div className="col-span-4 md:col-span-6">
@@ -215,10 +215,10 @@ export default function ServicesPage() {
         <div className="wrap">
           <h2 id="software-title" className="nx-section-word">{software.word}<span className="text-accent">.</span></h2>
           <p className="t-lead mt-6 max-w-[30ch] text-fg">{software.description}</p>
-          <p className="nx-bigwords mt-14 !justify-start md:mt-20">
-            {softwareKinds.map((kind) => <span key={kind}>{kind}</span>)}
+          <p className="nx-bigwords mt-16 !justify-start md:mt-24">
+            {softwareKinds.map((kind) => <span key={kind}>{kind}<span className="sr-only">, </span></span>)}
           </p>
-          <div className="mt-14 grid gap-3 md:mt-20 md:grid-cols-2">
+          <div className="mt-16 grid gap-3 md:mt-24 md:grid-cols-2">
             {featuredProjects.filter((project) => project.discipline !== 'branding-design').slice(0, 2).map((project) => <ProjectMini key={project.slug} project={project} />)}
           </div>
           <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -241,12 +241,12 @@ export default function ServicesPage() {
             ))}
           </div>
 
-          <h2 className="t-h2 mb-8 mt-20 md:mt-28">Add-ons</h2>
+          <h3 className="t-h2 mb-8 mt-16 md:mt-24">Add-ons</h3>
           <div className="grid gap-3">
             {extraPackages.map((group) => (
               <details id={group.id} key={group.id} className="nx-price scroll-mt-28">
-                <summary className="!flex items-center justify-between gap-5">
-                  <span><span className="t-h3 block">{group.title}</span><span className="t-small mt-1 block">{group.line}</span></span>
+                <summary className="!flex !flex-row items-center justify-between gap-5">
+                  <span><span className="t-h3 block" role="heading" aria-level={4}>{group.title}</span><span className="t-small mt-1 block">{group.line}</span></span>
                   <span className="nx-price-more !mt-0" aria-hidden="true" />
                 </summary>
                 <div className="nx-price-body" style={{ '--card': 'var(--paper)' } as React.CSSProperties}>

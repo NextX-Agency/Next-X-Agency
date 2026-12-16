@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('', 1, 'weekly'),
     page('/services', 0.9, 'weekly'),
     page('/portfolio', 0.9),
+    page('/projects', 0.9),
     ...projects.map((project) => page(`/portfolio/${project.slug}`, 0.7)),
     page('/examples', 0.8),
     page('/about', 0.7),

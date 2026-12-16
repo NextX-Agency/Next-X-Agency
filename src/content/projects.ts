@@ -85,8 +85,312 @@ const phone = { width: 430, height: 932 }
 /** Captures made at 1.5× and 2× for sharp device mockups. */
 const desktopHd = { width: 2400, height: 1500 }
 const phoneHd = { width: 860, height: 1864 }
+/** A feed post from `public/work`, in 4:5. */
+const piece = (file: string, alt: string, caption?: string): ProjectImage => ({ src: `/work/${file}.jpg`, alt, ...(caption ? { caption } : {}), ...post })
 
-export const projectCatalog: Project[] = [
+/** Social media work for clients: feed posts, menus and holiday greetings. */
+const socialProjects: Project[] = [
+  {
+    slug: 'mighty-racks',
+    index: '03',
+    name: 'Mighty Racks',
+    type: 'Social media',
+    discipline: 'marketing',
+    presentation: 'marketing',
+    status: 'published',
+    origin: 'client',
+    tagline: 'Meat, fire and gold. A feed you can almost smell.',
+    tone: { bg: '#17130b', fg: '#ffffff', dark: true, glow: 'rgba(245, 183, 18, 0.5)', accent: '#9c6400', accentText: '#8a6200' },
+    contribution: 'Social media design: weekly deals, menus, event posts and holiday greetings.',
+    client: 'Mighty Racks',
+    year: 2026,
+    summary: 'Feed posts for a grill restaurant in Paramaribo: Wednesday deals, a Christmas menu and holiday greetings.',
+    intro:
+      'Mighty Racks is a grill restaurant on Van Sommelsdijckstraat in Paramaribo. Every post shares one look: black and gold, glowing line art, the meat up close and the address at the foot. Wednesday deals, a party platter, the Christmas menu, the Pakiras Bike Fest stand and greetings for every holiday.',
+    seo: {
+      title: 'Mighty Racks — social media design',
+      description: 'Social media design for Mighty Racks in Paramaribo: Wednesday deals, a Christmas menu, event posts and holiday greetings.',
+    },
+    features: [
+      'Weekly “Thank God it’s Wednesday” deals',
+      'A Christmas menu with three dishes and prices',
+      'Event post for the Pakiras Bike Fest stand',
+      'Greetings for Diwali, Mannendag and Srefidensi',
+      'Holiday opening hours',
+      'Feed posts in Instagram’s 4:5 format',
+    ],
+    cover: piece('mighty-racks-meat-party', 'Mighty Racks “Mighty Meat Party” post with a full platter for five to seven people'),
+    fan: [
+      piece('mighty-racks-srefidensi', 'Mighty Racks Srefidensi post: a steak with the Surinamese flag'),
+      piece('mighty-racks-chop-em-up', 'Mighty Racks “Chop Em Up!” Wednesday deal with pork chop and baby back ribs'),
+      piece('mighty-racks-meat-party', 'Mighty Racks “Mighty Meat Party” post with a full platter'),
+      piece('mighty-racks-christmas', 'Mighty Racks Christmas special menu with three dishes'),
+      piece('mighty-racks-pakiras', 'Mighty Racks at the Pakiras Bike Fest street party'),
+    ],
+    sets: [
+      {
+        title: 'Deals and menus',
+        line: 'Prices big, food bigger. Every deal says what, when and how much at a glance.',
+        layout: 'posters',
+        images: [
+          piece('mighty-racks-meat-party', 'Mighty Meat Party, Wednesday 11 November: a platter for five to seven people for $130', 'Mighty Meat Party'),
+          piece('mighty-racks-chop-em-up', '“Chop Em Up!” on 18 November: pork chop and baby back ribs at Wednesday prices', 'Wednesday deal'),
+          piece('mighty-racks-christmas', 'Christmas special menu, 14 to 26 December, with chicken, fish and surf-and-turf dishes', 'Christmas menu'),
+          piece('mighty-racks-pakiras', 'Mighty Racks at the Pakiras Bike Fest, 21 November 2026, with time, place and entertainment', 'Pakiras Bike Fest'),
+        ],
+      },
+      {
+        title: 'Holidays',
+        line: 'Greetings in the same black and gold, so the feed stays one brand all year.',
+        layout: 'posters',
+        images: [
+          piece('mighty-racks-diwali', 'Shubh Diwali greeting with a glowing oil lamp', 'Diwali'),
+          piece('mighty-racks-mannendag', 'Fijne Mannendag greeting with two cocktails raised over the grill', 'Mannendag'),
+          piece('mighty-racks-srefidensi', '“Wan switi Srefidensi” with a steak and the Surinamese flag', 'Srefidensi'),
+          piece('mighty-racks-holidays', '“Fijne Feestdagen” post with the opening days around Christmas and New Year', 'Holiday hours'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'alegria',
+    index: '05',
+    name: 'Alegria',
+    type: 'Social media',
+    discipline: 'marketing',
+    presentation: 'marketing',
+    status: 'published',
+    origin: 'client',
+    tagline: 'Serving happiness since 1983, in red and green.',
+    tone: { bg: '#9e0f16', fg: '#ffffff', dark: true, glow: 'rgba(64, 196, 92, 0.45)', accent: '#d9201f', accentText: '#c41d1d' },
+    contribution: 'Social media design: anniversary, events, opening hours, vouchers and holiday greetings.',
+    client: 'Alegria',
+    year: 2026,
+    summary: 'Feed posts for Alegria in Paramaribo: a 43rd anniversary, a Kinderdag weekend, ice-cream vouchers and holiday greetings.',
+    intro:
+      'Alegria has served happiness since 1983, from Keizerstraat and Johannes Mungrastraat in Paramaribo. The feed runs on the brand’s own red and green: a 43rd anniversary, a Kinderdag weekend with a DJ and a clown, the December hours, ice-cream vouchers to give at Christmas and greetings for Divali and Mannendag.',
+    seo: {
+      title: 'Alegria — social media design',
+      description: 'Social media design for Alegria in Paramaribo: a 43rd anniversary post, a Kinderdag weekend, December hours, vouchers and holiday greetings.',
+    },
+    features: [
+      'The 43rd anniversary',
+      'A Kinderdag weekend with package and prices',
+      'December opening hours on a calendar',
+      'Ice-cream vouchers as a Christmas gift',
+      'Greetings for Divali and Mannendag',
+      'Feed posts in Instagram’s 4:5 format',
+    ],
+    cover: piece('alegria-anniversary', 'Alegria 43rd anniversary post with a birthday cake and candles'),
+    fan: [
+      piece('alegria-divali', 'Alegria Subh Divali post with sweets and oil lamps'),
+      piece('alegria-kinderdag', 'Alegria Kinderdag weekend post with Santa and Stitch'),
+      piece('alegria-anniversary', 'Alegria 43rd anniversary post with a birthday cake'),
+      piece('alegria-voucher', 'Alegria ice-cream voucher post'),
+      piece('alegria-mannendag', 'Alegria Fijne Mannendag post'),
+    ],
+    sets: [
+      {
+        title: 'In the feed',
+        line: 'Red, green and the crowned A in every post, with both addresses at the foot.',
+        layout: 'posters',
+        images: [
+          piece('alegria-anniversary', '“43rd Anniversary”: a birthday cake with candles and green balloons', '43rd anniversary'),
+          piece('alegria-kinderdag', 'Kinderdag weekend, 4 to 6 December, with DJ, clown and a package for SRD 750', 'Kinderdag weekend'),
+          piece('alegria-december', 'December calendar with the days Alegria is closed and the New Year’s Eve hours', 'December hours'),
+          piece('alegria-voucher', '“Klein cadeau, grote glimlach”: an ice-cream cone and the Alegria ice-cream voucher', 'Ice-cream voucher'),
+          piece('alegria-divali', 'Subh Divali greeting with a tray of sweets ringed by oil lamps', 'Divali'),
+          piece('alegria-mannendag', 'Fijne Mannendag: a man biting into fried chicken from an Alegria bucket', 'Mannendag'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'pannekoek-poffertjes-cafe',
+    index: '07',
+    name: 'Pannekoek & Poffertjes Café',
+    type: 'Social media',
+    discipline: 'marketing',
+    presentation: 'marketing',
+    status: 'published',
+    origin: 'client',
+    tagline: 'Pancakes, pasta and every holiday in between.',
+    tone: { bg: '#1d2d78', fg: '#ffffff', dark: true, glow: 'rgba(236, 74, 44, 0.5)', accent: '#c8361b', accentText: '#c8361b' },
+    contribution: 'Social media design: menus, weekend deals, Kinderdag and holiday greetings.',
+    client: 'Het Pannekoek & Poffertjes Café',
+    year: 2026,
+    summary: 'Feed posts for Het Pannekoek & Poffertjes Café in Paramaribo: menus, weekend deals, Kinderdag and holiday greetings.',
+    intro:
+      'Het Pannekoek & Poffertjes Café serves pancakes, poffertjes and more on Van Sommelsdijckstraat in Paramaribo. The posts are bright and warm: a pasta weekend, Srefidensi specials, a Christmas menu, Kinderdag deals and a wall of children’s drawings, and greetings for Diwali and Mannendag.',
+    seo: {
+      title: 'Pannekoek & Poffertjes Café social posts',
+      description: 'Social media design for Het Pannekoek & Poffertjes Café in Paramaribo: menus, weekend deals, Kinderdag posts and holiday greetings.',
+    },
+    features: [
+      'A pasta weekend with the full menu and prices',
+      'Srefidensi and Kinderdag specials',
+      'A Christmas specials menu',
+      'Kinderdag post with drawings by young guests',
+      'Greetings for Diwali and Mannendag, and the December hours',
+      'Feed posts in Instagram’s 4:5 format',
+    ],
+    cover: piece('pannekoek-pasta', 'Pasta Extravaganza post with the pasta menu and prices'),
+    fan: [
+      piece('pannekoek-diwali', 'Pannekoek & Poffertjes Café Shubh Diwali post'),
+      piece('pannekoek-kinderdag', 'Kinderdag Special post with three kids’ plates'),
+      piece('pannekoek-mannendag', 'Fijne Mannendag post with a stack of pancakes'),
+      piece('pannekoek-pasta', 'Pasta Extravaganza post with the menu'),
+      piece('pannekoek-christmas', 'Christmas specials menu post'),
+    ],
+    sets: [
+      {
+        title: 'Menus and deals',
+        line: 'Clear prices on a warm table, and the address on every post.',
+        layout: 'posters',
+        images: [
+          piece('pannekoek-pasta', '“Pasta Extravaganza”, 13 to 15 November, with five pasta dishes and their prices', 'Pasta weekend'),
+          piece('pannekoek-srefidensi', 'Srefi Densi specials for 24 and 25 November with Surinamese dishes and prices', 'Srefidensi specials'),
+          piece('pannekoek-kinderdag', 'Kinderdag Special with three kids’ plates for 4 and 5 December', 'Kinderdag deal'),
+          piece('pannekoek-christmas', 'Christmas specials menu, 14 to 26 December, on a green background with presents', 'Christmas menu'),
+        ],
+      },
+      {
+        title: 'Holidays',
+        line: 'From children’s drawings to a stack of pancakes for Mannendag.',
+        layout: 'posters',
+        images: [
+          piece('pannekoek-kinderdag-gallery', '“Trots op onze kleine picasso’s”: drawings by young guests around a pancake', 'Kinderdag gallery'),
+          piece('pannekoek-diwali', 'Shubh Diwali greeting with decorated oil lamps', 'Diwali'),
+          piece('pannekoek-mannendag', 'Fijne Mannendag, “ook hij heeft een zoete kant”, with pancakes and syrup', 'Mannendag'),
+          piece('pannekoek-december', 'December 2026 calendar with Christmas and New Year’s Eve crossed out', 'December hours'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'amirahs',
+    index: '08',
+    name: 'Amirah’s',
+    type: 'Social media',
+    discipline: 'marketing',
+    presentation: 'marketing',
+    status: 'published',
+    origin: 'client',
+    tagline: 'Warm light, good food, a calm feed.',
+    tone: { bg: '#24170f', fg: '#f6ead7', dark: true, glow: 'rgba(222, 170, 80, 0.45)', accent: '#9a6a1c', accentText: '#8f6114' },
+    contribution: 'Social media design: breakfast, drinks, reservations and opening hours.',
+    client: 'Amirah’s Café & Restaurant',
+    year: 2026,
+    summary: 'Feed posts for Amirah’s Café & Restaurant in Zorg en Hoop: breakfast, house-made drinks, reservations and opening hours.',
+    intro:
+      'Amirah’s is a halal café and restaurant on Goudenregenstraat in Zorg en Hoop. The feed lets the food lead: warm evening light, one dish or drink per post, the crest at the top and the hours and address at the foot. Breakfast, house-made drinks, December reservations and later weekend hours.',
+    seo: {
+      title: 'Amirah’s — social media design',
+      description: 'Social media design for Amirah’s Café & Restaurant in Zorg en Hoop, Paramaribo: breakfast, drinks, reservations and opening hours.',
+    },
+    features: [
+      'Breakfast posts with the opening hours',
+      'House-made drinks, including lactose-free',
+      'December reservations',
+      'New weekend opening hours',
+      'The crest and halal mark on every post',
+      'Feed posts in Instagram’s 4:5 format',
+    ],
+    cover: piece('amirahs-drinks', 'Amirah’s “Verfris je dag” post with three iced drinks'),
+    fan: [
+      piece('amirahs-bagel', 'Amirah’s “Bagel & Ei” breakfast post'),
+      piece('amirahs-december', 'Amirah’s December reservations post'),
+      piece('amirahs-drinks', 'Amirah’s “Verfris je dag” drinks post'),
+      piece('amirahs-breakfast', 'Amirah’s breakfast post with waffles'),
+      piece('amirahs-weekend', 'Amirah’s post with later weekend hours'),
+    ],
+    sets: [
+      {
+        title: 'Breakfast',
+        line: 'One plate, close up, with the hours beside it.',
+        layout: 'posters',
+        images: [
+          piece('amirahs-bagel', '“Bagel & Ei, zo hoort een ochtend te smaken”: a bagel with scrambled egg', 'Bagel & Ei'),
+          piece('amirahs-sandwich', '“Een mondvol voor de ochtend”: a filled sandwich with the opening hours', 'Breakfast sandwich'),
+          piece('amirahs-breakfast', '“Kom je lekker ontbijten?”: waffles with ice cream, from 8 AM to 12 PM', 'Waffles'),
+          piece('amirahs-toast', '“Switi & Fris”: toast with salad and an iced drink', 'Toast and salad'),
+        ],
+      },
+      {
+        title: 'Drinks and hours',
+        line: 'House-made drinks, reservations for the holidays and the new weekend hours.',
+        layout: 'posters',
+        images: [
+          piece('amirahs-drinks', '“Verfris je dag”: berry iced tea, raspberry soda and tiramisu latte', 'Three drinks'),
+          piece('amirahs-drinks-share', '“De lekkerste drankjes om te delen”: three iced drinks, all made in house', 'Drinks to share'),
+          piece('amirahs-december', '“December reserveringen zijn open”: lamb chops and a cocktail with the opening hours', 'December reservations'),
+          piece('amirahs-weekend', '“We zijn later open in het weekend!”: a plate of pasta with the new hours', 'Weekend hours'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'seven-brands',
+    index: '09',
+    name: 'Seven brands',
+    type: 'Posts and flyers',
+    discipline: 'marketing',
+    presentation: 'marketing',
+    status: 'published',
+    origin: 'client',
+    tagline: 'From laser tag to perfume, each in its own voice.',
+    tone: { bg: '#26103f', fg: '#ffffff', dark: true, glow: 'rgba(224, 54, 159, 0.5)', accent: '#c42a8a', accentText: '#b8237f' },
+    contribution: 'Event posts, ad creatives and print flyers for seven clients.',
+    year: 2026,
+    summary: 'Posts and flyers for seven brands: a club night, a car fest, laser tag, burgers, perfume, a restaurant and a car dealer.',
+    intro:
+      'Not every brand needs a full campaign. These are single pieces for seven clients, each in the brand’s own look: a club night by Influx Events, the Luxatic Motors Carfest with Hakrinbank, Red Dot Laser Games, Tapamofo Burgers, Vellour’s Black Friday, a thank-you from Micki’s Palace in Commewijne and two print flyers for Japan Motors.',
+    seo: {
+      title: 'Posts and flyers for seven brands',
+      description: 'Event posts, ad creatives and flyers for Influx Events, Luxatic Motors, Red Dot Laser Games, Tapamofo, Vellour, Micki’s Palace and Japan Motors.',
+    },
+    features: [
+      'A coming-soon post for a club night',
+      'A car fest with a bank, with every requirement listed',
+      'Ad creatives for laser tag, burgers and perfume',
+      'A thank-you post for a new location',
+      'Two print flyers for a car dealer',
+    ],
+    cover: piece('influx-lush', 'Influx Events “Lush, No Limits” coming-soon post for 26 December 2026'),
+    fan: [
+      piece('red-dot-lasertag', 'Red Dot Laser Games laser tag flyer'),
+      piece('luxatic-carfest', 'Luxatic Motors Carfest Christmas edition post'),
+      piece('influx-lush', 'Influx Events “Lush” coming-soon post'),
+      piece('vellour-black-friday', 'Vellour Black Friday post'),
+      piece('tapamofo-holidays', 'Tapamofo Burgers “We’re back for the holidays” post'),
+    ],
+    sets: [
+      {
+        title: 'Posts',
+        line: 'Every brand in its own look. What stays the same: the offer first, the details at a glance.',
+        layout: 'posters',
+        images: [
+          piece('influx-lush', '“Lush, No Limits”: a coming-soon post for a club night on 26 December 2026 by Influx Events and The Social Club', 'Influx Events'),
+          piece('luxatic-carfest', 'Carfest Christmas edition by Luxatic Motors and Hakrinbank, 12 December 2026, with the documents to bring', 'Luxatic Motors'),
+          piece('red-dot-lasertag', 'Laser tag flyer for Red Dot Laser Games: two kids with glowing blasters, booking number and minimum age', 'Red Dot Laser Games'),
+          piece('tapamofo-holidays', '“We’re back for the holidays”: hands holding three burgers, for Tapamofo Burgers', 'Tapamofo Burgers'),
+          piece('vellour-black-friday', 'Vellour Black Friday, 24 to 28 November: six Orientica perfumes on a pedestal, now $70 each', 'Vellour'),
+          piece('mickis-commewijne', '“Thank You Commewijne!”: loaded fries in front of the Micki’s Palace sign', 'Micki’s Palace'),
+        ],
+      },
+      {
+        title: 'Print',
+        line: 'Two flyers for Japan Motors: car financing and the documents it needs, and “Rijd weg in uw droomauto”.',
+        layout: 'spread',
+        images: [
+          { src: '/work/japan-motors-flyers.jpg', alt: 'Two Japan Motors flyers on a table: one on car financing, one with a red car and “Droom auto”', caption: 'Japan Motors flyers', width: 2000, height: 1500 },
+        ],
+      },
+    ],
+  },
+]
+
+export const projectCatalog: Project[] = ([] as Project[]).concat([
   {
     slug: 'back-to-2k16',
     index: '01',
@@ -265,7 +569,7 @@ export const projectCatalog: Project[] = [
   },
   {
     slug: 'shop-nextx',
-    index: '03',
+    index: '04',
     name: 'Shop NextX',
     type: 'Webshop',
     discipline: 'web',
@@ -333,8 +637,8 @@ export const projectCatalog: Project[] = [
   },
   {
     slug: 'indef-design',
-    index: '04',
-    name: 'Indef Design',
+    index: '06',
+    name: 'inDEF Design',
     type: 'Business website',
     discipline: 'web',
     presentation: 'website',
@@ -381,7 +685,7 @@ export const projectCatalog: Project[] = [
       ...phone,
     },
   },
-]
+], socialProjects).sort((a, b) => a.index.localeCompare(b.index))
 
 /** Only published work reaches routes, overviews and the sitemap. */
 export function publishedProjects(catalog: readonly Project[]) {
@@ -391,14 +695,18 @@ export const projects = publishedProjects(projectCatalog)
 export const featuredProjects = projects.filter((project) => project.featured)
 
 /** The posts of published design work, each linked to its project: for poster strips. */
-export const designPosts = projects
-  .filter((project) => project.discipline === 'branding-design')
-  .flatMap((project) =>
+/** Brands take turns, four posts each, so the strip shows the range of the work. */
+const postsPerProject = projects
+  .filter((project) => project.fan?.length)
+  .map((project) =>
     (project.sets ?? [])
       .filter((set) => set.layout === 'posters')
-      .flatMap((set) => set.images.map((image) => ({ image, href: `/portfolio/${project.slug}`, project: project.name }))),
+      .flatMap((set) => set.images.map((image) => ({ image, href: `/portfolio/${project.slug}`, project: project.name })))
+      .slice(0, 4),
   )
+export const designPosts = Array.from({ length: 4 }, (_, i) => postsPerProject.flatMap((posts) => posts[i] ?? [])).flat()
 
 export function findProject(slug: string) {
   return projects.find((project) => project.slug === slug)
 }
+

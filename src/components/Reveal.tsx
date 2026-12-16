@@ -1,11 +1,13 @@
 'use client'
 
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 
 /**
  * The one entrance used across the site: a short rise and fade when the
- * block scrolls into view. Content is never hidden from reduced-motion users.
+ * block scrolls into view. Server and browser render the same markup; CSS
+ * shows the content at once under reduced motion and without JavaScript
+ * (see [data-reveal] in globals.css and the noscript rule in the root layout).
  */
 export function Reveal({
   children,
@@ -18,16 +20,11 @@ export function Reveal({
   className?: string
   as?: 'div' | 'li' | 'section' | 'figure'
 }) {
-  const reduced = useReducedMotion()
   const Tag = motion[as]
-
-  if (reduced) {
-    const Plain = as
-    return <Plain className={className}>{children}</Plain>
-  }
 
   return (
     <Tag
+      data-reveal=""
       className={className}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}

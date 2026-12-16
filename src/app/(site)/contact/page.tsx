@@ -17,7 +17,7 @@ export default function ContactPage() {
     <>
       <JsonLd data={breadcrumbLd([{ name: 'Contact', path: '/contact' }])} />
       <header data-theme="dark">
-        <div className="wrap pb-12 pt-[calc(var(--nav-h)+4rem)] md:pb-16 md:pt-[calc(var(--nav-h)+6rem)]">
+        <div className="wrap nx-page-hero">
           <h1 className="t-display max-w-[10ch]">Tell us what you want to make<span className="text-accent">.</span></h1>
           <div className="mt-12 grid gap-3 md:mt-16 md:grid-cols-2">
             <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="nx-action" style={{ '--card': 'var(--orange)', '--card-fg': 'var(--ink)' } as React.CSSProperties}>
@@ -32,7 +32,7 @@ export default function ContactPage() {
         </div>
       </header>
 
-      <section aria-labelledby="form-title" className="wrap grid-12 gap-y-10 py-[var(--section)]">
+      <section aria-labelledby="form-title" className="wrap section grid-12 gap-y-10">
         <div className="col-span-4 md:col-span-4">
           <h2 id="form-title" className="t-h1">Or send a message<span className="text-accent">.</span></h2>
           <p className="t-lead mt-6 max-w-[24ch]">A reply within {site.responseTime}, on working days.</p>

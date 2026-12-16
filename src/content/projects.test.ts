@@ -36,7 +36,10 @@ describe('portfolio publication and media', () => {
     expect(publishedProjects([creative])).toEqual([])
   })
   it('only publishes the genuine projects and existing media', () => {
-    expect(projects.map((p) => p.slug)).toEqual(['back-to-2k16', 'bhaggoes-car-palace', 'shop-nextx', 'indef-design'])
+    expect(projects.map((p) => p.slug)).toEqual([
+      'back-to-2k16', 'bhaggoes-car-palace', 'mighty-racks', 'shop-nextx', 'alegria',
+      'indef-design', 'pannekoek-poffertjes-cafe', 'amirahs', 'seven-brands',
+    ])
     for (const project of projects) {
       for (const image of [
         project.cover,

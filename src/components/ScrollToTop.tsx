@@ -33,7 +33,7 @@ export function ScrollToTop() {
           exit={{ opacity: 0, y: 16, scale: 0.8 }}
           whileHover={{ y: -3 }}
           whileTap={{ scale: 0.92 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+          transition={{ type: 'spring', stiffness: 380, damping: 40 }}
         >
           <svg className="nx-to-top-ring" viewBox="0 0 48 48" aria-hidden="true">
             <circle cx="24" cy="24" r="22" className="nx-to-top-track" />

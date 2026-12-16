@@ -18,7 +18,6 @@ export function ConceptStrip() {
         key={`${copy}-${example.slug}`}
         href={`/examples/${example.slug}`}
         className="nx-marquee-item"
-        aria-label={`Open the ${example.business} concept demo`}
         aria-hidden={copy || undefined}
         tabIndex={copy ? -1 : undefined}
       >

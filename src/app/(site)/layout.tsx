@@ -8,7 +8,7 @@ import { projects } from '@/content/projects'
 const darkPaths = [
   '/',
   '/services',
-  '/portfolio',
+  '/projects',
   '/examples',
   '/about',
   '/contact',

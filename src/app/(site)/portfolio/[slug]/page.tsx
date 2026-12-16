@@ -46,7 +46,9 @@ export default async function ProjectPage({ params }: Props) {
   const project = findProject((await params).slug)
   if (!project) notFound()
 
-  const others = projects.filter((item) => item.slug !== project.slug)
+  // The next two projects, wrapping round, so every page points somewhere new.
+  const at = projects.indexOf(project)
+  const others = [1, 2].map((step) => projects[(at + step) % projects.length]).filter((item) => item !== project)
   const screens = project.presentation === 'website' || project.presentation === 'software'
   const print = isPrintWork(project)
 
@@ -76,18 +78,16 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <article>
       <JsonLd data={jsonLd} />
-      <JsonLd data={breadcrumbLd([{ name: 'Portfolio', path: '/portfolio' }, { name: project.name, path: `/portfolio/${project.slug}` }])} />
+      <JsonLd data={breadcrumbLd([{ name: 'Projects', path: '/projects' }, { name: project.name, path: `/portfolio/${project.slug}` }])} />
       <header data-theme={toneTheme(project)} className="nx-stage" style={toneStyle(project)}>
         <div className="wrap">
-          <div className="nx-stage-head !pt-[calc(var(--nav-h)+3.5rem)] md:!pt-[calc(var(--nav-h)+6rem)]">
-            <div>
-              <p className="nx-stage-kind">
-                <Link href="/portfolio" className="link-line">Work</Link> / {project.type}
-              </p>
-              <h1 className="nx-stage-name">{project.name}</h1>
-            </div>
+          <div className="nx-stage-head nx-page-hero !pb-0">
+            <h1 className="t-display">{project.name}</h1>
             <div>
               <p className="nx-stage-line">{project.tagline}</p>
+              <p className="nx-stage-kind">
+                <Link href="/projects" className="link-line">Projects</Link> / {project.type}
+              </p>
               {project.url && (
                 <div className="nx-stage-actions">
                   <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn nx-stage-btn">
@@ -122,7 +122,7 @@ export default async function ProjectPage({ params }: Props) {
       </header>
 
       <div className="wrap" style={projectAccent(project)}>
-        <div className="grid-12 gap-y-12 py-[var(--section)]">
+        <div className="section grid-12 gap-y-12">
           <div className="col-span-4 md:col-span-6">
             <p className="text-[1.0625rem] leading-relaxed md:text-[1.375rem] md:leading-snug md:tracking-[-0.015em]">{project.intro}</p>
             <ul className="mt-8 flex flex-wrap gap-2">
@@ -146,7 +146,7 @@ export default async function ProjectPage({ params }: Props) {
 
           {project.features && project.features.length > 0 && (
             <div className="col-span-4 md:col-span-5 md:col-start-8">
-              <h2 className="t-h3 mb-5">{screens ? 'On the site' : print ? 'In the campaign' : 'In the project'}</h2>
+              <h2 className="t-h3 mb-5">{screens ? 'On the site' : project.presentation === 'marketing' ? 'What we made' : print ? 'In the campaign' : 'In the project'}</h2>
               <ul className="nx-dots">
                 {project.features.map((feature) => <li key={feature}>{feature}</li>)}
               </ul>
@@ -155,7 +155,7 @@ export default async function ProjectPage({ params }: Props) {
         </div>
 
         {project.video && (
-          <section className="pb-20 md:pb-32" aria-labelledby="video-title">
+          <section className="pb-[var(--section)]" aria-labelledby="video-title">
             <h2 id="video-title" className="t-h3 mb-5">
               {project.video.title}
             </h2>
@@ -180,10 +180,19 @@ export default async function ProjectPage({ params }: Props) {
         {print && (
           <div className="nx-cta-card mb-[var(--section)]">
             <div>
-              <p className="t-h2 max-w-[16ch]">Planning an event or launch<span className="text-accent">?</span></p>
-              <p className="t-lead mt-4 max-w-[38ch]">We design the whole campaign: posts, tickets, flyers and merch in one look.</p>
+              {project.presentation === 'marketing' ? (
+                <>
+                  <h2 className="t-h2 max-w-[16ch]">Want posts like these<span className="text-accent">?</span></h2>
+                  <p className="t-lead mt-4 max-w-[38ch]">Posts, menus, deals and flyers, designed in your brand’s own look.</p>
+                </>
+              ) : (
+                <>
+                  <h2 className="t-h2 max-w-[16ch]">Planning an event or launch<span className="text-accent">?</span></h2>
+                  <p className="t-lead mt-4 max-w-[38ch]">We design the whole campaign: posts, tickets, flyers and merch in one look.</p>
+                </>
+              )}
             </div>
-            <Link href={`/contact?service=${project.discipline}`} className="btn btn-accent">Start your campaign <Arrow /></Link>
+            <Link href={`/contact?service=${project.discipline}`} className="btn btn-accent">{project.presentation === 'marketing' ? 'Start your posts' : 'Start your campaign'} <Arrow /></Link>
           </div>
         )}
 
@@ -199,7 +208,7 @@ export default async function ProjectPage({ params }: Props) {
           <div className="wrap">
             <h2 id="more-title" className="t-h1 mb-10 md:mb-14">More work<span className="text-accent">.</span></h2>
             <div className="grid gap-3 md:grid-cols-2">
-              {others.slice(0, 2).map((item) => <ProjectMini key={item.slug} project={item} />)}
+              {others.map((item) => <ProjectMini key={item.slug} project={item} />)}
             </div>
           </div>
         </section>

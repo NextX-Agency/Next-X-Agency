@@ -40,9 +40,10 @@ export function whatsappHref(message?: string) {
 export const mailHref = `mailto:${site.email}`
 
 export const navigation = [
-  { href: '/portfolio', label: 'Work' },
+  { href: '/portfolio', label: 'Portfolio' },
+  { href: '/projects', label: 'Projects' },
   { href: '/services', label: 'Services' },
   { href: '/examples', label: 'Concept Lab' },
-  { href: '/about', label: 'Studio' },
+  { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ] as const
