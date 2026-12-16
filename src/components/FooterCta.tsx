@@ -9,9 +9,9 @@ import { site, whatsappHref } from '@/content/site'
 export function FooterCta() {
   if (usePathname() === '/contact') return null
   return (
-    <section className="grid-12 gap-y-10 py-20 md:py-32" aria-labelledby="footer-cta-title">
+    <section className="section grid-12 gap-y-10" aria-labelledby="footer-cta-title">
       <div className="col-span-4 md:col-span-7">
-        <h2 id="footer-cta-title" className="t-display max-w-[9ch]">
+        <h2 id="footer-cta-title" className="t-h1 max-w-[9ch]">
           Got an idea<span className="text-accent">?</span>
         </h2>
       </div>
@@ -22,7 +22,7 @@ export function FooterCta() {
             Start a project
             <Arrow />
           </Link>
-          <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="link-arrow link-line py-1">
+          <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="link-arrow link-line">
             Or on WhatsApp
             <ArrowOut />
           </a>

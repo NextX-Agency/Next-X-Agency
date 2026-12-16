@@ -52,10 +52,10 @@ export function ContactNotification({
           {/* ── Logo ── */}
           <Section style={s.logoRow}>
             <Img
-              src={`${CONTACT.siteUrl}/logo-agency-black.png`}
+              src={`${CONTACT.siteUrl}/brand/nextx-logo-black.png`}
               alt="NextX Agency"
               width="120"
-              height="48"
+              height="52"
               style={s.logo}
             />
           </Section>

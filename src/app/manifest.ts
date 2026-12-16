@@ -5,17 +5,16 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: site.name,
     short_name: site.shortName,
-    description: 'Design studio and software builder in Paramaribo: design, websites and software.',
+    description: 'Creative agency in Paramaribo: design, marketing, websites and software.',
     lang: 'en',
     start_url: '/',
     display: 'standalone',
     background_color: '#0e0d0c',
     theme_color: '#0e0d0c',
     icons: [
-      { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   }
 }

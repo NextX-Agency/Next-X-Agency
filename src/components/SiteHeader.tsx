@@ -106,7 +106,7 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
     const onWide = () => desktop.matches && setOpen(false)
     document.addEventListener('keydown', onKey)
     desktop.addEventListener('change', onWide)
-    const behind = Array.from(document.querySelectorAll<HTMLElement>('#main, body > footer, main ~ footer'))
+    const behind = Array.from(document.querySelectorAll<HTMLElement>('#main, body > footer, main ~ footer, .nx-to-top'))
     behind.forEach((el) => (el.inert = true))
     const overflow = document.documentElement.style.overflow
     document.documentElement.style.overflow = 'hidden'
@@ -131,23 +131,23 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
         <div className="wrap flex h-[var(--nav-h)] items-center justify-between">
           <Link
             href="/"
-            className="relative block aspect-[620/260] w-[104px] shrink-0 sm:w-[116px]"
+            className="relative block aspect-[1745/749] w-[120px] shrink-0 sm:w-[140px]"
             aria-label="NextX Agency, to the home page"
           >
             <Image
-              src="/logo-agency-black-v2.svg"
+              src="/brand/nextx-logo-black.png"
               alt=""
               fill
               priority
-              sizes="116px"
+              sizes="140px"
               className={cn('object-contain transition-opacity duration-300', shownTheme === 'dark' && 'opacity-0')}
             />
             <Image
-              src="/logo-agency-white-v2.svg"
+              src="/brand/nextx-logo-colored.png"
               alt=""
               fill
               priority
-              sizes="116px"
+              sizes="140px"
               className={cn('object-contain transition-opacity duration-300', shownTheme === 'light' && 'opacity-0')}
             />
           </Link>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Archivo, IBM_Plex_Mono, Inter, Lora, Oswald, Playfair_Display } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import { site } from '@/content/site'
 import { formatPrice, serviceCategories } from '@/content/services'
@@ -13,6 +14,18 @@ const archivo = Archivo({
   axes: ['wdth'],
   variable: '--font-archivo',
   display: 'swap',
+})
+
+// The brand text face from the NextX type sheet. Titles keep Archivo, wide and
+// heavy, until Eurostile Extended (the brand title face) has a web licence.
+const alteHaas = localFont({
+  src: [
+    { path: './fonts/AlteHaasGroteskRegular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/AlteHaasGroteskBold.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-alte',
+  display: 'swap',
+  fallback: ['Helvetica Neue', 'Arial', 'sans-serif'],
 })
 
 const plexMono = IBM_Plex_Mono({
@@ -72,7 +85,6 @@ export const metadata: Metadata = {
   creator: site.name,
   icons: {
     icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
       { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
     ],
     apple: { url: '/apple-touch-icon-v3.png', sizes: '180x180', type: 'image/png' },
@@ -112,7 +124,7 @@ const organization = {
   name: site.name,
   description,
   url: site.url,
-  logo: `${site.url}/logo-agency-white-v2.svg`,
+  logo: `${site.url}/brand/nextx-logo-black.png`,
   image: `${site.url}${socialImage.url}`,
   email: site.email,
   telephone: site.phone.e164,
@@ -179,9 +191,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${plexMono.variable} ${oswald.variable} ${playfair.variable} ${inter.variable} ${lora.variable}`}
+      className={`${archivo.variable} ${alteHaas.variable} ${plexMono.variable} ${oswald.variable} ${playfair.variable} ${inter.variable} ${lora.variable}`}
     >
       <body>
+        {/* Without JavaScript the entrance animation never runs, so show everything. */}
+        <noscript><style>{'[data-reveal]{opacity:1!important;transform:none!important}'}</style></noscript>
         <JsonLd data={jsonLd} />
         <a href="#main" className="skip-link">
           Skip to content

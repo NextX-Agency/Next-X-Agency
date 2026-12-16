@@ -41,8 +41,9 @@ export const mailHref = `mailto:${site.email}`
 
 export const navigation = [
   { href: '/portfolio', label: 'Work' },
+  { href: '/canvas', label: 'Canvas' },
   { href: '/services', label: 'Services' },
   { href: '/examples', label: 'Concept Lab' },
-  { href: '/about', label: 'Studio' },
+  { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ] as const

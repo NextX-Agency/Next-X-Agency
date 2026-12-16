@@ -51,7 +51,7 @@ export function ConceptBrowser({
                 className={cn('nx-chip', pressed && 'is-active')}
               >
                 {pressed && (
-                  <motion.span layoutId={`${listId}-chip`} className="nx-chip-bg" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
+                  <motion.span layoutId={`${listId}-chip`} className="nx-chip-bg" transition={{ type: 'spring', stiffness: 420, damping: 42 }} />
                 )}
                 <span className="relative">{category.label}</span>
                 <span className="nx-chip-count relative">{count}</span>

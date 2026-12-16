@@ -17,7 +17,8 @@ export function Parallax({ children, className, distance = 80 }: { children: Rea
 
   if (reduced) return <div ref={ref} className={className}>{children}</div>
   return (
-    <motion.div ref={ref} className={className} style={{ y }}>
+    // The server cannot know the screen width, so its first offset differs on phones; motion corrects it at once.
+    <motion.div ref={ref} className={className} style={{ y }} suppressHydrationWarning>
       {children}
     </motion.div>
   )

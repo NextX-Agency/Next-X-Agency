@@ -28,7 +28,7 @@ export function PortfolioIndex({ projects }: { projects: Project[] }) {
               const count = d.id === 'all' ? projects.length : projects.filter((p) => p.discipline === d.id).length
               return (
                 <button key={d.id} type="button" aria-pressed={pressed} onClick={() => setFilter(d.id)} className={cn('nx-chip', pressed && 'is-active')}>
-                  {pressed && <motion.span layoutId={`${chipId}-chip`} className="nx-chip-bg" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                  {pressed && <motion.span layoutId={`${chipId}-chip`} className="nx-chip-bg" transition={{ type: 'spring', stiffness: 420, damping: 42 }} />}
                   <span className="relative">{d.word}</span>
                   <span className="nx-chip-count relative">{count}</span>
                 </button>

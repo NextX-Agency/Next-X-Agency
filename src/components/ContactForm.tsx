@@ -191,7 +191,7 @@ export function ContactForm() {
         </p>
         <p className="t-small mt-4 max-w-[44ch]">
           {confirmationAccepted
-            ? "The email provider accepted your confirmation. Please check your spam folder too; delivery to your inbox is not confirmed yet."
+            ? "We sent a confirmation to your email. If it is not in your inbox within a few minutes, check your spam folder."
             : "Your request was received, but the confirmation email could not be sent. You do not need to fill in the form again."}
         </p>
         <button

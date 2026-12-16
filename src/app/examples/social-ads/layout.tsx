@@ -1,9 +1,12 @@
 import type { Metadata } from 'next'
+import { socialImage } from '@/lib/seo'
 
 export const metadata: Metadata = {
   title: 'Savana Coffee - Social Ads Demo',
   description: 'Concept demo of a monthly design package: feed ads, story format, a print-ready flyer and a profile set, in a theme of your choice.',
   openGraph: {
+    siteName: 'NextX Agency',
+    images: [socialImage],
     title: 'Savana Coffee - Social Ads Demo - NextX Agency',
     description: 'Ads, stories, flyer and profile set for a fictional coffee brand.',
     url: '/examples/social-ads',

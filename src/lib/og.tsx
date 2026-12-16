@@ -65,12 +65,12 @@ export function SocialImage({ origin }: { origin: string }) {
         <img src={`${origin}/work/back-to-2k16-save-the-date.jpg`} alt="" width={236} height={295} />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%' }}>
-        <img src={`${origin}/logo-agency-white-v2.svg`} alt="NextX Agency" width={155} height={65} />
+        <img src={`${origin}/brand/nextx-logo-colored.png`} alt="NextX Agency" width={168} height={72} />
         <div style={{ display: 'flex', flexDirection: 'column', fontSize: 104, fontWeight: 800, letterSpacing: '-0.055em', lineHeight: 0.9 }}>
           <span>Design,</span>
           <span>marketing</span>
           <span style={{ display: 'flex' }}>
-            and websites<span style={{ color: '#ed5f0f' }}>.</span>
+            and websites<span style={{ color: '#ff5a00' }}>.</span>
           </span>
         </div>
         <span style={{ color: '#b3ada5', fontSize: 24, fontWeight: 800, letterSpacing: '-0.01em' }}>NextX Agency · Paramaribo, Suriname</span>

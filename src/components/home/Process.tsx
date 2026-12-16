@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { Arrow } from '@/components/Arrow'
 import { Reveal } from '@/components/Reveal'
 
@@ -9,16 +8,16 @@ export function Process() {
   return (
     <section className="section nx-defer" aria-labelledby="process-title">
       <Reveal className="wrap">
-        <h2 id="process-title" className="nx-eyebrow mb-8 md:mb-10">How we work</h2>
-        <p className="nx-flow">
+        <h2 id="process-title" className="nx-flow" aria-label="How we work: talk, direction, production, launch">
           {steps.map((step, i) => (
-            <Fragment key={step}>
+            // Each arrow stays on the line of the step it points to.
+            <span key={step} aria-hidden="true" className="inline-flex items-center gap-[.4em] whitespace-nowrap">
               {i > 0 && <Arrow />}
-              <span>{step}</span>
-            </Fragment>
+              {step}
+            </span>
           ))}
-        </p>
-        <p className="t-lead mt-8 max-w-[32ch] md:mt-10">Scope, price and schedule are fixed before we start.</p>
+        </h2>
+        <p className="t-lead mt-8 max-w-[36ch] md:mt-10">Scope, price and schedule are fixed before we start.</p>
       </Reveal>
     </section>
   )

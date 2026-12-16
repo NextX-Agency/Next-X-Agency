@@ -45,7 +45,8 @@ export function CampaignBoard({ sets }: { sets: ProjectSet[] }) {
                   <h2 id={id} className="nx-board-title">{set.title}<span className="text-accent">.</span></h2>
                   {set.line && <p className="t-lead max-w-[36ch]">{set.line}</p>}
                 </Reveal>
-                <div className="nx-wall">
+                {/* Rows of three or four, whichever leaves no gap in the last row. */}
+                <div className="nx-wall" data-cols={set.images.length % 4 === 0 ? 4 : 3}>
                   {set.images.map((image, i) => (
                     <Reveal key={image.src} delay={(i % 4) * 0.06}>
                       {piece(image, offsets[s] + i, '(min-width: 64rem) 22vw, (min-width: 40rem) 30vw, 46vw')}

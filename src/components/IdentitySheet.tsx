@@ -5,11 +5,11 @@ import { cn } from '@/lib/utils'
 export function IdentitySheet({ className }: { className?: string }) {
   return (
     <div className={cn('nx-identity', className)}>
-      <Image src="/logo-agency-white-v2.svg" alt="The NextX Agency logo" width={620} height={260} />
+      <Image src="/brand/nextx-logo-colored.png" alt="The NextX logo" width={1745} height={749} sizes="(min-width: 48rem) 26rem, 80vw" />
       <div className="nx-identity-chips" aria-hidden="true">
-        <span style={{ background: '#ed5f0f' }} />
-        <span style={{ background: '#f2f0eb' }} />
-        <span style={{ background: '#0e0d0c' }} />
+        <span style={{ background: 'var(--orange)' }} />
+        <span style={{ background: 'var(--paper)' }} />
+        <span style={{ background: 'var(--ink)' }} />
       </div>
     </div>
   )

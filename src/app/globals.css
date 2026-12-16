@@ -13,7 +13,7 @@
   --ink: #0e0d0c;
   --ink-2: #181614;
   --ink-3: #25221f;
-  --orange: #ed5f0f;
+  --orange: #ff5a00;
   /* Orange for small text on paper: the logo orange fails AA at 14px.
      Dark enough to pass AA on paper-2 as well. */
   --orange-text: #ad4306;
@@ -81,7 +81,8 @@
   --color-danger: var(--danger);
   --color-ok: var(--ok);
 
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-alte), var(--font-archivo), system-ui, sans-serif;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
   --radius-xs: 6px;
@@ -127,6 +128,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Titles and big words in the wide display face; running text in Alte Haas Grotesk. */
+:is(h1, h2, h3, h4, .t-display, .t-h1, .t-h2, .t-h3, .nx-stage-name, .nx-board-title, .nx-stage-mini strong, .nx-tile-word, .nx-campaigns-title, .nx-bigwords, .nx-subscriptions-title, .nx-flow, .nx-price-amount, .nx-section-word, .nx-action strong) {
+  font-family: var(--font-display);
+}
+
 [data-theme] {
   background: var(--bg);
   color: var(--fg);
@@ -142,8 +148,13 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  /* The text colour, not the accent: it stays visible on paper, ink, orange and every project colour. */
+  outline: 2px solid var(--fg);
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
 }
 
 }
@@ -162,6 +173,16 @@ p {
 
 .section {
   padding-block: var(--section);
+}
+
+/* How every page below the homepage opens: same distance under the bar, same close. */
+.nx-page-hero {
+  padding-top: calc(var(--nav-h) + clamp(4rem, 8vw, 7rem));
+  padding-bottom: clamp(3rem, 5vw, 4.5rem);
+}
+
+.nx-page-hero .t-lead {
+  margin-top: 2rem;
 }
 
 /* 12-column grid used by most compositions */
@@ -183,35 +204,47 @@ p {
    go wide and heavy like the wordmark while body stays normal.
    ============================================================ */
 
+/* Four steps. Every big title on the site is one of them: component
+   classes (.nx-*) join a step here and only add their own layout. */
 .t-display {
-  font-size: min(14vw, 4.5rem);
-  font-weight: 760;
+  font-size: min(13vw, 4.75rem);
+  font-weight: 780;
   font-variation-settings: 'wdth' 112;
-  line-height: 0.9;
-  letter-spacing: -0.045em;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 
-.t-h1 {
+.t-h1, .nx-stage-name, .nx-section-word, .nx-campaigns-title, .nx-subscriptions-title, .nx-board-title, .nx-flow {
   font-size: clamp(2.5rem, 6vw, 6rem);
-  font-weight: 740;
-  font-variation-settings: 'wdth' 110;
+  font-weight: 780;
+  font-variation-settings: 'wdth' 112;
   line-height: 0.94;
   letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 
-.t-h2 {
+.t-h2, .nx-bigwords {
   font-size: clamp(2rem, 4.2vw, 4rem);
-  font-weight: 720;
-  font-variation-settings: 'wdth' 108;
-  line-height: 0.98;
+  font-weight: 760;
+  font-variation-settings: 'wdth' 110;
+  line-height: 1;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
+/* Words inside tiles and cards: their size belongs to the component, the voice does not. */
+.nx-tile-word, .nx-action strong, .nx-price-amount, .nx-stage-mini strong {
+  font-weight: 760;
+  font-variation-settings: 'wdth' 110;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
 .t-h3 {
   font-size: clamp(1.25rem, 1.7vw, 1.625rem);
-  font-weight: 620;
-  font-variation-settings: 'wdth' 104;
+  font-weight: 640;
+  font-variation-settings: 'wdth' 106;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -230,33 +263,22 @@ p {
 }
 
 .t-small {
-  font-size: 0.875rem;
+  font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
   line-height: 1.5;
   color: var(--fg-2);
 }
 
 @media (min-width: 48rem) {
   .t-display {
-    font-size: clamp(4.5rem, 8.2vw, 8.75rem);
+    font-size: clamp(4.5rem, 8.2vw, 8rem);
   }
 }
 
-/* The one small label above a big heading, where a section needs one. */
-.nx-eyebrow {
-  font-size: 0.9375rem;
+/* Small print: copyright, form status, the menu button. */
+.meta {
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.3;
-  color: var(--fg-2);
-}
-
-/* Technical metadata: indexes, coordinates, prices, captions. */
-.meta {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  line-height: 1.3;
-  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   color: var(--fg-3);
 }
@@ -389,7 +411,10 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 2.75rem;
   font-weight: 600;
+  /* The underline sits under the words, not at the foot of the tap area. */
+  background-position: 0 calc(50% + 0.75em);
 }
 
 /* Form fields: filled blocks, no rules */
@@ -409,13 +434,13 @@ p {
   color: var(--fg-3);
 }
 
-.field:focus {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-
 .field[aria-invalid='true'] {
   box-shadow: inset 0 0 0 2px var(--danger);
+}
+
+.field:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fg);
 }
 
 select.field {
@@ -453,7 +478,7 @@ textarea.field {
   top: 1rem;
 }
 
-/* Image frames: flat, hairline, no rounding */
+/* Image frames */
 .frame {
   position: relative;
   overflow: hidden;
@@ -671,9 +696,6 @@ textarea.field {
 .nx-phone { position: relative; overflow: hidden; aspect-ratio: 430 / 932; border: .3rem solid #0e0d0c; border-radius: 13% / 6.2%; background: #0e0d0c; box-shadow: 0 2.5rem 4rem -1.6rem rgba(0, 0, 0, .6); }
 @media (min-width: 48rem) { .nx-browser-bar { height: 2rem; } .nx-browser-bar b { font-size: .64rem; } .nx-phone { border-width: .45rem; } }
 
-/* ---------- Hero ---------- */
-.nx-hero-title { font-size: min(13vw, 4.75rem); }
-@media (min-width: 48rem) { .nx-hero-title { font-size: clamp(4.5rem, 8.6vw, 9.5rem); } }
 
 /* ---------- Project stage: one project, one colour, full width ---------- */
 /* Sections below the first screen skip layout and paint until they near the viewport. Their content stays in the page. */
@@ -682,8 +704,8 @@ textarea.field {
 /* The glow is a layer of its own so the stage keeps one solid colour that contrast checkers can read. */
 .nx-stage::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(75% 65% at 50% 100%, var(--tone-glow, transparent), transparent 72%); }
 .nx-stage-head { display: grid; gap: 1.5rem; padding-top: clamp(3.5rem, 8vw, 8rem); }
-.nx-stage-name { font-size: clamp(2.9rem, 9vw, 9.5rem); font-weight: 800; font-variation-settings: 'wdth' 112; letter-spacing: -.055em; line-height: .88; text-wrap: balance; }
-.nx-stage-kind { margin-bottom: 1rem; font-size: .9375rem; font-weight: 600; opacity: .75; }
+.nx-stage-name { text-wrap: balance; }
+.nx-stage-kind { margin-top: .75rem; font-size: .9375rem; font-weight: 600; opacity: .75; }
 .nx-stage-line { max-width: 26ch; font-size: clamp(1.0625rem, 1.5vw, 1.375rem); line-height: 1.35; letter-spacing: -.01em; }
 .nx-stage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; margin-top: 1.5rem; }
 .nx-stage-btn { background: var(--tone-fg, var(--fg)); color: var(--tone-bg, var(--bg)); }
@@ -724,6 +746,32 @@ textarea.field {
 }
 .nx-stage-mini .nx-fan-mini { --card-w: 31%; --step: 64%; --fan-top: 6%; aspect-ratio: 16 / 9.5; margin-inline: -1.5rem; }
 
+/* ---------- Work canvas: the design work on a board without edges ---------- */
+.nx-canvas { --w: clamp(11rem, 15vw, 15rem); --g: clamp(.75rem, 1.2vw, 1.25rem); position: relative; overflow: hidden; height: max(30rem, calc(100svh - var(--nav-h) - 5.5rem)); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; 
+  /* No hard edge: the board fades into the page on all four sides. */
+  --fade: clamp(2rem, 6vw, 6rem);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.nx-canvas:active { cursor: grabbing; }
+.nx-canvas:focus-visible { outline-offset: -4px; }
+/* Trailing padding makes every copy exactly one period wide (and tall, in a column), so the wrap has no seam. */
+.nx-canvas-board { position: absolute; left: 0; top: 0; display: flex; gap: var(--g); padding-right: var(--g); width: max-content; will-change: transform; }
+.nx-canvas-col { display: flex; flex: none; flex-direction: column; gap: var(--g); width: var(--w); padding-bottom: var(--g); margin-top: calc(var(--shift) * -1 * var(--w)); will-change: transform; }
+.nx-canvas-piece { position: relative; display: block; flex: none; overflow: hidden; border-radius: var(--r-sm); background: var(--bg-2); transition: transform 500ms var(--ease); }
+.nx-canvas-piece img { pointer-events: none; }
+.nx-canvas-piece .nx-label { opacity: 0; transition: opacity var(--t-fast) var(--ease); }
+@media (hover: hover) {
+  .nx-canvas-piece:hover { z-index: 1; transform: scale(1.04); }
+  .nx-canvas-piece:hover .nx-label { opacity: 1; }
+}
+.nx-canvas-hint { position: absolute; left: 50%; bottom: 1.25rem; z-index: 2; translate: -50% 0; padding: .55rem 1rem; border-radius: var(--r-pill); background: var(--fg); color: var(--bg); font-size: .8125rem; font-weight: 600; pointer-events: none; transition: opacity var(--t-base) var(--ease); }
+.nx-canvas-hint[data-gone] { opacity: 0; }
+@media (max-width: 47.99rem) {
+  .nx-canvas { --w: 9.5rem; touch-action: pan-y; }
+}
+
 /* Swatches sampled from a project's own work */
 .nx-swatches { display: flex; flex-wrap: wrap; gap: 1rem; }
 .nx-swatches li { display: grid; justify-items: start; gap: .2rem; }
@@ -732,8 +780,8 @@ textarea.field {
 /* ---------- Campaign board: a design project's pieces, grouped ---------- */
 .nx-board { display: grid; gap: clamp(5rem, 10vw, 9rem); }
 .nx-board-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
-.nx-board-title { font-size: clamp(2.5rem, 6vw, 5.5rem); font-weight: 800; font-variation-settings: 'wdth' 112; letter-spacing: -.055em; line-height: .9; }
-.nx-piece figcaption { margin-top: .75rem; font-size: .875rem; font-weight: 600; color: var(--fg-2); }
+
+.nx-piece figcaption { margin-top: .75rem; font-size: 1rem; font-weight: 600; color: var(--fg); }
 .nx-piece-open { position: relative; display: block; width: 100%; overflow: hidden; border-radius: var(--r-md); background: var(--bg-2); box-shadow: 0 0 0 1px var(--line), 0 1.75rem 3rem -2rem rgba(14, 13, 12, .55); cursor: zoom-in; transition: transform 600ms var(--ease), box-shadow 600ms var(--ease); }
 .nx-piece-open img { display: block; width: 100%; height: auto; transition: transform 900ms var(--ease); }
 .nx-piece-open:hover { transform: translateY(-6px); box-shadow: 0 0 0 1px var(--line), var(--shadow-lift); }
@@ -741,11 +789,9 @@ textarea.field {
 .nx-piece-open .gallery-enlarge { opacity: 0; transform: scale(.7); transition: opacity var(--t-base) var(--ease), transform var(--t-base) var(--ease); }
 .nx-piece-open:hover .gallery-enlarge, .nx-piece-open:focus-visible .gallery-enlarge { opacity: .95; transform: none; }
 .nx-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(.75rem, 1.6vw, 1.25rem); }
-@media (min-width: 40rem) { .nx-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 40rem) { .nx-wall[data-cols='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 64rem) {
-  .nx-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  /* A gentle stagger, like posters pasted up on a wall. */
-  .nx-wall > :nth-child(4n + 2), .nx-wall > :nth-child(4n + 4) { margin-top: 3rem; }
+  .nx-wall[data-cols='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .nx-spread { display: grid; gap: 2rem; align-items: center; }
 .nx-spread-row { display: grid; gap: 2rem clamp(.75rem, 1.6vw, 1.25rem); margin-top: clamp(1.5rem, 3vw, 2.5rem); }
@@ -756,6 +802,10 @@ textarea.field {
   .nx-spread-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* Brand grain: the fine noise from the NextX identity sheet, over the big dark bands. */
+.nx-hero, .nx-campaigns { position: relative; isolation: isolate; }
+.nx-hero::after, .nx-campaigns::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 180px; opacity: .09; mix-blend-mode: overlay; }
+
 /* A strip of posts that keeps moving, used where design is introduced. */
 .nx-posters .nx-marquee-track { animation-duration: 60s; }
 .nx-posters .nx-marquee-item { width: clamp(11rem, 19vw, 17rem); }
@@ -765,7 +815,7 @@ textarea.field {
 
 /* Compact stage, used for "next project" and the studio page. */
 .nx-stage-mini { display: grid; align-content: space-between; gap: 1.5rem; overflow: hidden; border-radius: var(--r-lg); padding: 1.5rem 1.5rem 0; background: var(--tone-bg, var(--bg-2)); color: var(--tone-fg, var(--fg)); }
-.nx-stage-mini strong { font-size: clamp(1.5rem, 2.4vw, 2.25rem); font-weight: 760; font-variation-settings: 'wdth' 110; letter-spacing: -.04em; line-height: 1; }
+.nx-stage-mini strong { font-size: clamp(1.5rem, 2.4vw, 2.25rem); }
 .nx-stage-mini .nx-browser { margin-bottom: -18%; transition: transform 900ms var(--ease); }
 .nx-stage-mini:hover .nx-browser { transform: translateY(-.6rem); }
 
@@ -777,11 +827,13 @@ textarea.field {
   .nx-tiles .nx-tile-word { font-size: clamp(1.9rem, 10.2vw, 2.6rem); }
   .nx-tiles .nx-tile-go { width: 2.5rem; height: 2.5rem; }
 }
-.nx-tile { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; border-radius: var(--r-lg); isolation: isolate; min-height: 25rem; background: radial-gradient(80% 60% at 50% 70%, var(--tile-glow, transparent), transparent 75%), var(--tile-bg); color: var(--tile-fg); }
+.nx-tile { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: clip; border-radius: var(--r-lg); isolation: isolate; min-height: 25rem; background: var(--tile-bg); color: var(--tile-fg); }
 .nx-tile-visual { position: relative; min-height: 0; }
 .nx-tile-copy { position: relative; z-index: 1; background: var(--tile-bg); display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem 1.5rem; }
-.nx-tile-word { display: block; font-size: clamp(2.6rem, 4.7vw, 4.75rem); font-weight: 800; font-variation-settings: 'wdth' 112; letter-spacing: -.055em; line-height: .9; }
+.nx-tile-word { display: block; font-size: clamp(2.6rem, 4.7vw, 4.75rem); }
 .nx-tile-line { display: block; margin-top: .6rem; font-size: .9375rem; line-height: 1.35; opacity: .8; }
+/* Four tiles in a row: two description lines for each, so the big words share one baseline. */
+@media (min-width: 64rem) { .nx-tile-line { min-height: 2lh; } }
 .nx-tile-go { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: var(--tile-fg); color: var(--tile-bg); transition: transform var(--t-base) var(--ease); }
 .nx-tile:hover .nx-tile-go { transform: translateX(.35rem); }
 .nx-tile-visual > * { transition: transform 1000ms var(--ease); }
@@ -833,10 +885,12 @@ textarea.field {
 .nx-identity-chips span { height: clamp(2.25rem, 4.5vw, 3.75rem); border-radius: var(--r-pill); }
 
 /* ---------- Design & marketing band ---------- */
-.nx-campaigns { overflow: hidden; padding-block: var(--section); background: radial-gradient(60% 45% at 85% 0%, rgba(237, 95, 15, .2), transparent 70%), var(--bg); }
-.nx-campaigns-title { max-width: 12ch; font-size: clamp(3rem, 7.6vw, 8.25rem); font-weight: 860; font-variation-settings: 'wdth' 112; letter-spacing: -.06em; line-height: .9; }
-.nx-campaigns-kinds { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
-.nx-campaigns-kinds span { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.15rem; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: clamp(.9375rem, 1.2vw, 1.125rem); font-weight: 600; }
+.nx-campaigns { overflow: hidden; padding-block: var(--section); background: var(--bg); }
+.nx-campaigns-title { max-width: 12ch; }
+.nx-campaigns-kinds { display: flex; flex-wrap: wrap; gap: .35rem .75rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+/* A list of what we make, not controls: plain words, so they are not mistaken for the filter chips. */
+.nx-campaigns-kinds { color: var(--fg-2); font-size: clamp(1.0625rem, 1.35vw, 1.3125rem); font-weight: 600; }
+.nx-campaigns-kinds span:not(:last-child)::after { content: '·'; margin-left: .75rem; color: var(--accent); }
 
 /* Three posts in a row, as a feed seen at an angle. */
 .nx-feed { position: relative; height: clamp(22rem, 46vw, 34rem); }
@@ -850,7 +904,7 @@ textarea.field {
 /* ---------- Software ---------- */
 .nx-software-signal { position: relative; isolation: isolate; display: grid; place-items: center; min-height: clamp(24rem, 46vw, 36rem); overflow: hidden; padding: 4rem var(--gutter); }
 .nx-software-core { position: relative; z-index: 1; width: min(100%, 50rem); padding: clamp(2rem, 5vw, 3.75rem); border: 1.5px solid var(--line-strong); border-radius: var(--r-lg); background: var(--bg); text-align: center; pointer-events: none; }
-.nx-bigwords { display: flex; flex-wrap: wrap; justify-content: center; gap: .1em .55em; font-size: clamp(1.75rem, 4.4vw, 4.25rem); font-weight: 760; font-variation-settings: 'wdth' 110; letter-spacing: -.045em; line-height: 1.05; }
+.nx-bigwords { display: flex; flex-wrap: wrap; justify-content: center; gap: .1em .55em; line-height: 1.05; }
 .nx-bigwords > span:nth-child(even) { color: var(--accent-text); }
 
 /* ---------- Conceptlab strip ---------- */
@@ -864,22 +918,39 @@ textarea.field {
 @keyframes nx-marquee { to { transform: translateX(calc(-50% - .375rem)); } }
 
 /* ---------- Subscriptions band ---------- */
-.nx-subscriptions { overflow: hidden; padding: clamp(5rem, 9vw, 9rem) 0 clamp(3rem, 5vw, 5rem); background: var(--orange); color: var(--ink); }
+.nx-subscriptions { overflow: clip; padding-block: var(--section); background: var(--bg-2); }
 .nx-subscriptions-inner { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: clamp(2rem, 5vw, 6rem); }
-.nx-subscriptions-title { max-width: 11ch; font-size: clamp(3.25rem, 6.6vw, 7.5rem); font-weight: 860; font-variation-settings: 'wdth' 112; letter-spacing: -.06em; line-height: .9; }
+.nx-subscriptions-title { max-width: 11ch; }
 .nx-subscriptions-art { position: relative; padding: 1rem 0 4rem; }
-.nx-subscriptions-browser { border-radius: var(--r-md); box-shadow: 0 40px 80px -30px rgba(14,13,12,.55); animation: nx-float 7s ease-in-out infinite; }
-.nx-subscriptions-price { position: absolute; right: -1rem; bottom: 0; display: grid; gap: .25rem; padding: 1rem 1.25rem; border-radius: var(--r-md); background: var(--ink); color: var(--paper); font-size: .8rem; font-weight: 600; box-shadow: 0 24px 50px -20px rgba(14,13,12,.7); animation: nx-float 7s ease-in-out -3.5s infinite; }
+.nx-subscriptions-browser { border-radius: var(--r-md); box-shadow: 0 40px 80px -30px rgba(14,13,12,.55); }
+.nx-subscriptions-price { position: absolute; right: -1rem; bottom: 0; display: grid; gap: .25rem; padding: 1rem 1.25rem; border-radius: var(--r-md); background: var(--ink); color: var(--paper); font-size: .8rem; font-weight: 600; box-shadow: 0 24px 50px -20px rgba(14,13,12,.7); }
 .nx-subscriptions-price strong { font-size: clamp(1.5rem, 2.7vw, 2.5rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
 
 /* ---------- Process ---------- */
-.nx-flow { display: flex; flex-wrap: wrap; align-items: center; gap: .15em .4em; font-size: clamp(2rem, 6vw, 6rem); font-weight: 780; font-variation-settings: 'wdth' 110; letter-spacing: -.05em; line-height: 1; }
+.nx-flow { display: flex; flex-wrap: wrap; align-items: center; gap: .15em .4em; }
 .nx-flow svg { width: .55em; height: auto; color: var(--accent); }
 
 /* ---------- Prices as tiles ---------- */
-.nx-prices { display: grid; gap: .75rem; align-items: start; }
+.nx-prices { display: grid; gap: .75rem; align-items: stretch; }
 @media (min-width: 40rem) { .nx-prices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 64rem) { .nx-prices-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .nx-prices-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Every row ends full: a short last row shares the width instead of leaving empty slots. */
+@media (min-width: 40rem) and (max-width: 63.99rem) { .nx-prices > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 64rem) {
+  .nx-prices-3 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .nx-prices-3 > * { grid-column: span 2; }
+  .nx-prices-3 > :last-child:nth-child(3n + 2), .nx-prices-3 > :nth-last-child(2):nth-child(3n + 1) { grid-column: span 3; }
+  .nx-prices-4 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .nx-prices-4 > * { grid-column: span 3; }
+  .nx-prices-4 > :last-child:nth-child(4n + 2), .nx-prices-4 > :nth-last-child(2):nth-child(4n + 1) { grid-column: span 6; }
+  .nx-prices-4 > :last-child:nth-child(4n + 3), .nx-prices-4 > :nth-last-child(2):nth-child(4n + 2), .nx-prices-4 > :nth-last-child(3):nth-child(4n + 1) { grid-column: span 4; }
+  .nx-prices > :last-child:nth-child(3n + 1):is(.nx-prices-3 > *), .nx-prices-4 > :last-child:nth-child(4n + 1) { grid-column: 1 / -1; }
+}
+/* Equal tiles: the details link sits at the foot of each tile, whatever the copy above it. */
+@media (min-width: 40rem) {
+  .nx-price > summary { display: flex; flex-direction: column; }
+  .nx-price:not([open]) > summary { height: 100%; }
+  .nx-price > summary > .nx-price-more { margin-top: auto; padding-top: .75rem; }
+}
 .nx-price { border-radius: var(--r-lg); background: var(--card, var(--bg-2)); transition: background-color var(--t-base) var(--ease); }
 .nx-price > summary { display: grid; gap: .5rem; padding: 1.5rem; list-style: none; cursor: pointer; }
 .nx-price > summary::-webkit-details-marker { display: none; }
@@ -894,20 +965,20 @@ textarea.field {
   .nx-price-more { margin-top: .35rem; }
   .nx-price-body { padding: 0 1.25rem 1.25rem; }
 }
-.nx-price-amount { margin-top: 1.25rem; font-size: clamp(1.75rem, 2.6vw, 2.5rem); font-weight: 780; font-variation-settings: 'wdth' 108; letter-spacing: -.045em; line-height: 1; }
+.nx-price-amount { margin-top: 1.25rem; font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
 .nx-price-amount small { margin-left: .35em; font-size: .8125rem; font-weight: 500; letter-spacing: 0; color: var(--fg-2); }
+/* A quoted price is a note, not a number: the service name carries the tile. */
+.nx-price > summary > .nx-price-amount.nx-price-quote { font-family: var(--font-sans); font-size: 1.0625rem; font-weight: 700; letter-spacing: 0; color: var(--accent-text); }
 .nx-was { margin-right: .4em; font-size: .55em; font-weight: 500; letter-spacing: 0; color: var(--fg-2); }
-.nx-badge { display: inline-block; margin: 0 0 0 .5rem; padding: .15rem .55rem; border-radius: 999px; background: var(--orange); color: var(--ink); font-size: .6875rem; font-style: normal; font-weight: 700; letter-spacing: .02em; vertical-align: middle; }
-.nx-price-more { display: inline-flex; align-items: center; gap: .5rem; margin-top: .75rem; font-size: .875rem; font-weight: 600; }
+.nx-badge { display: inline-block; margin: 0 0 0 .5rem; padding: .15rem .55rem; border-radius: var(--r-pill); background: var(--orange); color: var(--ink); font-size: .6875rem; font-style: normal; font-weight: 700; letter-spacing: .02em; vertical-align: middle; }
+.nx-price-more { display: inline-flex; align-items: center; gap: .5rem; margin-top: .75rem; font-size: .9375rem; font-weight: 600; }
 .nx-price-more::after { content: '+'; font-size: 1.2em; line-height: 1; transition: transform var(--t-base) var(--ease); }
 .nx-price[open] .nx-price-more::after { transform: rotate(45deg); }
 .nx-price-body { padding: 0 1.5rem 1.5rem; }
-.nx-dots { display: grid; gap: .5rem; font-size: .9375rem; }
+.nx-dots { display: grid; gap: .6rem; font-size: clamp(1rem, .95rem + .2vw, 1.0625rem); }
 .nx-dots li { display: flex; gap: .7rem; }
 .nx-dots li::before { content: ''; flex: none; width: .45rem; height: .45rem; border-radius: var(--r-pill); margin-top: .55em; background: var(--accent); }
-.nx-services-hero-title { max-width: 11ch; font-size: clamp(3.25rem, 7.8vw, 8.5rem); font-weight: 860; font-variation-settings: 'wdth' 112; letter-spacing: -.06em; line-height: .92; }
-.nx-services-hero-title em { font-style: normal; color: var(--orange); }
-.nx-section-word { font-size: clamp(3.25rem, 9.5vw, 10rem); font-weight: 820; font-variation-settings: 'wdth' 112; letter-spacing: -.06em; line-height: .88; }
+
 .nx-fine > summary { display: inline-flex; align-items: center; gap: .5rem; list-style: none; cursor: pointer; font-size: .875rem; font-weight: 600; color: var(--fg-2); }
 .nx-fine > summary::-webkit-details-marker { display: none; }
 .nx-fine > summary::after { content: '+'; transition: transform var(--t-base) var(--ease); }
@@ -916,7 +987,7 @@ textarea.field {
 /* Big direct-contact tiles */
 .nx-action { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; min-height: 9.5rem; padding: 1.5rem; border-radius: var(--r-lg); background: var(--card, var(--bg-2)); color: var(--card-fg, var(--fg)); transition: transform var(--t-base) var(--ease); }
 .nx-action:hover { transform: translateY(-.25rem); }
-.nx-action strong { display: block; font-size: clamp(1.75rem, 3vw, 2.75rem); font-weight: 780; font-variation-settings: 'wdth' 110; letter-spacing: -.045em; line-height: 1; }
+.nx-action strong { display: block; font-size: clamp(1.75rem, 3vw, 2.75rem); }
 
 @media (max-width: 47.99rem) {
   .nx-subscriptions-inner { display: block; }
@@ -943,6 +1014,7 @@ textarea.field {
   .nx-fan-pose { transition: none; }
   .nx-marquee { overflow-x: auto; }
   .nx-marquee-track { animation: none !important; }
+  .nx-marquee-copy { display: none !important; }
 }
 
 /* ============================================================
@@ -958,7 +1030,7 @@ textarea.field {
 
 .nx-concept-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.5rem, 4vw, 3.5rem) clamp(1rem, 2vw, 1.75rem); }
 .nx-concept { min-width: 0; }
-.nx-concept-media { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 11; border-radius: var(--r-lg); background: var(--bg-2); isolation: isolate; box-shadow: 0 0 0 1px var(--line); transition: transform 500ms var(--ease), box-shadow 500ms var(--ease); }
+.nx-concept-media { position: relative; display: block; overflow: clip; aspect-ratio: 16 / 11; border-radius: var(--r-lg); background: var(--bg-2); isolation: isolate; box-shadow: 0 0 0 1px var(--line); transition: transform 500ms var(--ease), box-shadow 500ms var(--ease); }
 .nx-concept-media img { transition: transform 900ms var(--ease); }
 .nx-concept-media:hover { transform: translateY(-6px); box-shadow: 0 0 0 1px var(--line), var(--shadow-lift); }
 .nx-concept-media:hover img, .nx-concept-media:focus-visible img { transform: scale(1.05); }
@@ -969,7 +1041,7 @@ textarea.field {
 @media (max-width: 63.99rem) { .nx-concept-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 39.99rem) { .nx-concept-list { grid-template-columns: minmax(0, 1fr); } }
 
-.nx-cta-card { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 2rem; padding: clamp(2rem, 5vw, 4rem); border-radius: clamp(1.5rem, 3vw, 2.5rem); background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 45%), var(--bg-2); }
+.nx-cta-card { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 2rem; padding: clamp(2rem, 5vw, 4rem); border-radius: var(--r-lg); background: var(--bg-2); }
 
 /* ============================================================
    Back to top: round button with a scroll-progress ring
@@ -985,9 +1057,28 @@ textarea.field {
 .nx-to-top-arrow { position: relative; transition: transform var(--t-base) var(--ease); }
 .nx-to-top:hover .nx-to-top-arrow { transform: translateY(-2px); }
 
-@keyframes nx-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-
 @media (prefers-reduced-motion: reduce) {
   .nx-concept-media, .nx-concept-media img { transform: none !important; }
-  .nx-subscriptions-browser, .nx-subscriptions-price { animation: none; }
+}
+
+/* ---------- Scroll depth: layers move at their own pace as the page passes ----------
+   Pure CSS, tied to the scroll position, so it cannot overshoot or wobble.
+   The frames around these layers clip with overflow: clip, because overflow: hidden
+   would make the frame itself the scroller that view() measures against.
+   Browsers without scroll timelines, and reduced motion, get the static page. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* A page opening sinks and fades as it leaves, so the next section slides over it. */
+    @keyframes nx-leave { to { translate: 0 4rem; opacity: .1; } }
+    /* Every opening sits at the top of its page, so plain scroll distance drives it: untouched at rest, gone after most of a screen. */
+    .nx-hero > .wrap, .nx-page-hero > * { animation: nx-leave linear both; animation-timeline: scroll(root); animation-range: 0px 85vh; }
+
+    /* Pictures sit a little deeper than their frames. */
+    @keyframes nx-deep { from { translate: 0 -4%; scale: 1.1; } to { translate: 0 4%; scale: 1.1; } }
+    .nx-concept-media img { animation: nx-deep linear both; animation-timeline: view(); }
+
+    /* Small layers in front travel further than what is behind them. */
+    @keyframes nx-near { from { translate: 0 2.5rem; } to { translate: 0 -2.5rem; } }
+    .nx-tile-visual, .nx-subscriptions-price { animation: nx-near linear both; animation-timeline: view(); }
+  }
 }

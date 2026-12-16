@@ -95,6 +95,8 @@ for (const route of routes) {
           document.getAnimations().every(
             (a) =>
               a.playState !== 'running' ||
+              // Scroll-linked depth follows the scroll position and never finishes.
+              !(a.timeline instanceof DocumentTimeline) ||
               a.effect?.getTiming().iterations === Infinity ||
               ((a.effect as KeyframeEffect | null)?.target as Element | null)?.closest('.nx-marquee'),
           ),
@@ -107,6 +109,8 @@ for (const route of routes) {
           document.getAnimations().every(
             (a) =>
               a.playState !== 'running' ||
+              // Scroll-linked depth follows the scroll position and never finishes.
+              !(a.timeline instanceof DocumentTimeline) ||
               a.effect?.getTiming().iterations === Infinity ||
               ((a.effect as KeyframeEffect | null)?.target as Element | null)?.closest('.nx-marquee'),
           ),
@@ -149,7 +153,7 @@ test('mobile menu closes with Escape and navigation; keyboard focus returns', as
   await menu.click()
   await page
     .getByRole('navigation', { name: 'Mobile menu' })
-    .getByRole('link', { name: 'Studio' })
+    .getByRole('link', { name: 'About' })
     .click()
   await expect(page).toHaveURL(/\/about$/)
   await expect(

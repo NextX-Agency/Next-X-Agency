@@ -19,9 +19,9 @@ export default function ExamplesPage() {
   return (
     <div data-theme="dark" className="min-h-screen pb-[var(--section)]">
       <JsonLd data={breadcrumbLd([{ name: 'Concept Lab', path: '/examples' }])} />
-      <header className="wrap pb-14 pt-[calc(var(--nav-h)+4rem)] md:pb-20 md:pt-[calc(var(--nav-h)+7rem)]">
+      <header className="wrap nx-page-hero">
         <h1 className="t-display">Concept Lab<span className="text-accent">.</span></h1>
-        <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
+        <div className="flex flex-wrap items-end justify-between gap-6">
           <p className="t-lead max-w-[34ch] text-fg">
             Working demos for made-up brands, by category. See something that fits? Tap <b className="font-semibold">I want this</b> and send it on WhatsApp.
           </p>
@@ -33,7 +33,7 @@ export default function ExamplesPage() {
         <ConceptBrowser items={examples} priorityFirst headingLevel="h2" />
 
         <aside className="nx-cta-card mt-20 md:mt-28" aria-labelledby="custom-title">
-          <h2 id="custom-title" className="t-h2 max-w-[18ch]">Nothing quite right? We will design it with you.</h2>
+          <h2 id="custom-title" className="t-h2 max-w-[18ch]">Nothing quite right? We will design it with you<span className="text-accent">.</span></h2>
           <a
             href={whatsappHref('Hi NextX! I have an idea for a website or app and would like to talk it through.')}
             target="_blank"

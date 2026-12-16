@@ -19,9 +19,12 @@ export default function WorkPage() {
     <>
       <JsonLd data={breadcrumbLd([{ name: 'Portfolio', path: '/portfolio' }])} />
       <header data-theme="dark">
-        <div className="wrap pb-10 pt-[calc(var(--nav-h)+4rem)] md:pb-14 md:pt-[calc(var(--nav-h)+7rem)]">
+        <div className="wrap nx-page-hero">
           <h1 className="t-display max-w-[11ch]">Made for real brands<span className="text-accent">.</span></h1>
-          <p className="t-lead mt-6 max-w-[34ch] text-fg">Campaigns, websites and software for our clients, and for our own shop.</p>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <p className="t-lead max-w-[34ch] text-fg">Campaigns, websites and software for our clients, and for our own shop.</p>
+            <Link href="/canvas" className="btn btn-quiet">Design canvas <Arrow /></Link>
+          </div>
         </div>
       </header>
 
@@ -31,7 +34,7 @@ export default function WorkPage() {
         <div className="wrap mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 md:mb-14">
           <div>
             <h2 id="concepts-title" className="t-h1">Concept Lab<span className="text-accent">.</span></h2>
-            <p className="t-lead mt-4 max-w-[30ch]">Working demos for made-up brands. No clients, just ideas.</p>
+            <p className="t-lead mt-4 max-w-[30ch]">Working demos for made-up brands.</p>
           </div>
           <Link href="/examples" className="btn btn-quiet">All concepts <Arrow /></Link>
         </div>

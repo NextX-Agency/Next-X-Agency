@@ -15,10 +15,10 @@ const designFan = designProject?.fan
 
 type Tone = { bg: string; fg: string }
 const tones: Record<string, Tone> = {
-  'branding-design': { bg: '#ed5f0f', fg: '#0e0d0c' },
-  marketing: { bg: '#ed5f0f', fg: '#0e0d0c' },
-  web: { bg: '#0e0d0c', fg: '#f2f0eb' },
-  software: { bg: '#dcd7cc', fg: '#0e0d0c' },
+  'branding-design': { bg: 'var(--orange)', fg: 'var(--ink)' },
+  marketing: { bg: 'var(--ink-3)', fg: 'var(--paper)' },
+  web: { bg: 'var(--ink)', fg: 'var(--paper)' },
+  software: { bg: 'var(--paper-2)', fg: 'var(--ink)' },
 }
 
 /** Each tile is illustrated with something that exists: real campaign posts and two live projects. */
@@ -28,8 +28,8 @@ function Visual({ id }: { id: string }) {
   if (id === 'branding-design')
     return (
       <>
-        <span className="nx-tile-brand-a"><Image src="/logo-agency-white-v2.svg" alt="" width={620} height={260} className="h-auto w-full" /></span>
-        <span className="nx-tile-brand-b"><Image src="/logo-agency-black-v2.svg" alt="" width={620} height={260} className="h-auto w-full" /></span>
+        <span className="nx-tile-brand-a"><Image src="/brand/nextx-logo-colored.png" alt="" width={1745} height={749} sizes="16rem" className="h-auto w-full" /></span>
+        <span className="nx-tile-brand-b"><Image src="/brand/nextx-logo-black.png" alt="" width={1745} height={749} sizes="16rem" className="h-auto w-full" /></span>
       </>
     )
   // Posts from the wall that the design fan does not already show.

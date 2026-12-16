@@ -54,16 +54,14 @@ export function ProjectShowcase({
     <article data-theme={toneTheme(project)} className={cn('nx-stage', flip && 'nx-stage-flip')} style={toneStyle(project)} aria-labelledby={`${project.slug}-title`}>
       <div className="wrap">
         <Reveal className="nx-stage-head">
-          <div>
-            <p className="nx-stage-kind">{project.type} · {projectRelation(project)}</p>
-            <Heading id={`${project.slug}-title`} className="nx-stage-name">
-              <Link href={href}>{project.name}</Link>
-            </Heading>
-          </div>
+          <Heading id={`${project.slug}-title`} className="nx-stage-name">
+            <Link href={href}>{project.name}</Link>
+          </Heading>
           <div>
             <p className="nx-stage-line">{project.tagline}</p>
+            <p className="nx-stage-kind">{project.type} · {projectRelation(project)}</p>
             <div className="nx-stage-actions">
-              <Link href={href} className="btn nx-stage-btn" aria-label={`View the ${project.name} project`}>
+              <Link href={href} className="btn nx-stage-btn" aria-label={`View project: ${project.name}`}>
                 View project
                 <Arrow />
               </Link>
@@ -123,6 +121,16 @@ export function ProjectMini({ project, className }: { project: Project; classNam
           <Image src={project.cover.src} alt="" fill sizes="(min-width: 48rem) 30vw, 90vw" className="object-cover object-top" />
         </BrowserFrame>
       )}
+    </Link>
+  )
+}
+
+/** The orange link to the whole portfolio. */
+export function AllWorkTile({ projects, className }: { projects: Project[]; className?: string }) {
+  return (
+    <Link href="/portfolio" className={cn('nx-action', className)} style={{ '--card': 'var(--orange)', '--card-fg': 'var(--ink)' } as React.CSSProperties}>
+      <strong>All {projects.length} projects</strong>
+      <Arrow className="mb-2 h-4 w-7 flex-none" />
     </Link>
   )
 }
