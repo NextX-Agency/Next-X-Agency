@@ -30,8 +30,8 @@ export default function HomePage() {
         ))}
         <div className="wrap grid gap-3 py-3 md:grid-cols-2">
           <AllWorkTile projects={projects} />
-          <Link href="/canvas" className="nx-action" style={{ '--card': 'var(--ink)', '--card-fg': 'var(--paper)' } as React.CSSProperties}>
-            <strong>Design canvas</strong>
+          <Link href="/portfolio" className="nx-action" style={{ '--card': 'var(--ink)', '--card-fg': 'var(--paper)' } as React.CSSProperties}>
+            <strong>Portfolio</strong>
             <Arrow className="mb-2 h-4 w-7 flex-none" />
           </Link>
         </div>

@@ -78,7 +78,7 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <article>
       <JsonLd data={jsonLd} />
-      <JsonLd data={breadcrumbLd([{ name: 'Portfolio', path: '/portfolio' }, { name: project.name, path: `/portfolio/${project.slug}` }])} />
+      <JsonLd data={breadcrumbLd([{ name: 'Projects', path: '/projects' }, { name: project.name, path: `/portfolio/${project.slug}` }])} />
       <header data-theme={toneTheme(project)} className="nx-stage" style={toneStyle(project)}>
         <div className="wrap">
           <div className="nx-stage-head nx-page-hero !pb-0">
@@ -86,7 +86,7 @@ export default async function ProjectPage({ params }: Props) {
             <div>
               <p className="nx-stage-line">{project.tagline}</p>
               <p className="nx-stage-kind">
-                <Link href="/portfolio" className="link-line">Work</Link> / {project.type}
+                <Link href="/projects" className="link-line">Projects</Link> / {project.type}
               </p>
               {project.url && (
                 <div className="nx-stage-actions">

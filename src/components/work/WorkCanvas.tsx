@@ -43,7 +43,7 @@ function Column({ pieces, y, shift }: { pieces: CanvasPiece[]; y: MotionValue<nu
  * The graphic design work on a board without edges: drag it any way and the
  * same pieces come round again. Phones move sideways only, so a vertical swipe
  * still scrolls the page. The pieces are a second way into the projects listed
- * on the Work page, so they stay out of the tab order and away from screen
+ * on the Projects page, so they stay out of the tab order and away from screen
  * readers, and the board itself takes the arrow keys.
  */
 export function WorkCanvas({ projects }: { projects: Project[] }) {
@@ -80,7 +80,7 @@ export function WorkCanvas({ projects }: { projects: Project[] }) {
       className="nx-canvas"
       role="group"
       tabIndex={0}
-      aria-label="Board with our graphic design work. Use the arrow keys to move it. The same projects are listed under Work."
+      aria-label="Board with our graphic design work. Use the arrow keys to move it. The same projects are listed under Projects."
       onKeyDown={(event) => {
         const move = keys[event.key]
         if (!move) return

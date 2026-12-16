@@ -25,7 +25,7 @@ export default function ExamplesPage() {
           <p className="t-lead max-w-[34ch] text-fg">
             Working demos for made-up brands, by category. See something that fits? Tap <b className="font-semibold">I want this</b> and send it on WhatsApp.
           </p>
-          <Link href="/portfolio" className="btn btn-quiet">See the real work <Arrow /></Link>
+          <Link href="/projects" className="btn btn-quiet">Real projects <Arrow /></Link>
         </div>
       </header>
 

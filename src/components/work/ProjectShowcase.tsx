@@ -128,7 +128,7 @@ export function ProjectMini({ project, className }: { project: Project; classNam
 /** The orange link to the whole portfolio. */
 export function AllWorkTile({ projects, className }: { projects: Project[]; className?: string }) {
   return (
-    <Link href="/portfolio" className={cn('nx-action', className)} style={{ '--card': 'var(--orange)', '--card-fg': 'var(--ink)' } as React.CSSProperties}>
+    <Link href="/projects" className={cn('nx-action', className)} style={{ '--card': 'var(--orange)', '--card-fg': 'var(--ink)' } as React.CSSProperties}>
       <strong>All {projects.length} projects</strong>
       <Arrow className="mb-2 h-4 w-7 flex-none" />
     </Link>

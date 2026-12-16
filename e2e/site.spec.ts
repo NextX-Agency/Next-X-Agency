@@ -6,7 +6,7 @@ import { join } from 'node:path'
 const widths = [320, 375, 390, 430, 768, 1024, 1440, 1920]
 const routes = [
   '/',
-  '/portfolio',
+  '/projects',
   '/services',
   '/about',
   '/contact',

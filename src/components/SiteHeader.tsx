@@ -51,6 +51,8 @@ function useThemeBelow(ref: React.RefObject<HTMLElement | null>, darkPaths: read
 }
 
 function isActive(pathname: string, href: string) {
+  // A project page lives under /portfolio/…, but it belongs to Projects.
+  if (pathname.startsWith('/portfolio/')) return href === '/projects'
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 

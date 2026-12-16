@@ -69,7 +69,7 @@ export default function AboutPage() {
         <div className="wrap">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-14">
             <h2 id="own-title" className="t-h1">Our work<span className="text-accent">.</span></h2>
-            <Link href="/portfolio" className="btn btn-quiet">All our work <Arrow /></Link>
+            <Link href="/projects" className="btn btn-quiet">All projects <Arrow /></Link>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             {projects.map((project) => <ProjectMini key={project.slug} project={project} />)}

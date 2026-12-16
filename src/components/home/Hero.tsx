@@ -35,7 +35,7 @@ export function Hero() {
         <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4" data-nx-motion="action">
           <Link href="/contact" className="btn btn-primary">Start a project <Arrow /></Link>
           <Link href="/services" className="link-arrow link-line hidden sm:inline-flex">What we do <Arrow /></Link>
-          <Link href="/portfolio" className="link-arrow link-line">See our work <Arrow /></Link>
+          <Link href="/portfolio" className="link-arrow link-line">Portfolio <Arrow /></Link>
         </div>
       </div>
 

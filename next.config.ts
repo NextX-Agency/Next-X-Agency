@@ -24,7 +24,11 @@ const nextConfig: NextConfig = {
   },
   // The site went English in November 2026; the one Dutch URL keeps working.
   async redirects() {
-    return [{ source: '/examples/grotere-webshop', destination: '/examples/larger-webshop', permanent: true }]
+    return [
+      { source: '/examples/grotere-webshop', destination: '/examples/larger-webshop', permanent: true },
+      // The board was briefly published as /canvas.
+      { source: '/canvas', destination: '/portfolio', permanent: true },
+    ]
   },
 }
 
