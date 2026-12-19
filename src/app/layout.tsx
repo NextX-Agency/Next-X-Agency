@@ -85,9 +85,9 @@ export const metadata: Metadata = {
   creator: site.name,
   icons: {
     icon: [
-      { url: '/favicon-32-v4.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-32-v5.png', sizes: '32x32', type: 'image/png' },
     ],
-    apple: { url: '/apple-touch-icon-v4.png', sizes: '180x180', type: 'image/png' },
+    apple: { url: '/apple-touch-icon-v5.png', sizes: '180x180', type: 'image/png' },
   },
   openGraph: {
     title: 'NextX Agency · Design, marketing and websites from Suriname',
