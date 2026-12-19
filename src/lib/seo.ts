@@ -2,10 +2,10 @@ import type { Metadata } from 'next'
 import { site } from '@/content/site'
 
 export const socialImage = {
-  url: '/og/nextx-social-v9.png',
+  url: '/social/nextx-share-v10.png',
   width: 1200,
   height: 630,
-  alt: 'NextX Agency: design, marketing and websites from Paramaribo, Suriname',
+  alt: 'NextX Agency: your business, noticed. The nextxagency.com website on a laptop.',
 }
 
 type Image = { url: string; width?: number; height?: number; alt?: string }
