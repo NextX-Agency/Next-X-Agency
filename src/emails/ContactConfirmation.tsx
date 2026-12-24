@@ -38,7 +38,7 @@ export function ContactConfirmation({
     <Html lang="en">
       <Head />
       <Preview>
-        Your request was received — we will get in touch {CONTACT.responseTime}.
+        Your request was received. We will get in touch {CONTACT.responseTime}.
       </Preview>
 
       <Body style={s.body}>

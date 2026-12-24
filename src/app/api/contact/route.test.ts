@@ -49,7 +49,7 @@ describe('POST /api/contact', () => {
     // Set env vars for the test environment
     process.env.RESEND_API_KEY = 're_test_key'
     process.env.RESEND_FROM_EMAIL = 'noreply@nextxagency.com'
-    process.env.CONTACT_TO_EMAIL = 'agencynextx@gmail.com'
+    process.env.CONTACT_TO_EMAIL = 'copy@example.com'
   })
 
   // ── Validation ─────────────────────────────────────────────────────────────
@@ -137,12 +137,27 @@ describe('POST /api/contact', () => {
     // First call: agency notification
     const agencyCall = mockSend.mock.calls[0][0]
     expect(agencyCall.from).toBe('noreply@nextxagency.com')
-    expect(agencyCall.to).toBe('agencynextx@gmail.com')
+    expect(agencyCall.to).toEqual(['hello@nextxagency.com', 'copy@example.com'])
     expect(agencyCall.replyTo).toBe(validPayload.email)
 
     // Second call: client confirmation
     const clientCall = mockSend.mock.calls[1][0]
     expect(clientCall.to).toBe(validPayload.email)
+    expect(clientCall.replyTo).toBe('hello@nextxagency.com')
+  })
+
+  // The dashboard (nextx-agency-dashboard, src/features/mail/parse.ts) reads exactly this.
+  it('writes the text part the dashboard makes a request of', async () => {
+    await POST(makeRequest(validPayload))
+    const { subject, text } = mockSend.mock.calls[0][0]
+    expect(subject).toMatch(/^New enquiry: /)
+    const lines = text.split('\n')
+    expect(lines).toContain(`Name:     ${validPayload.name}`)
+    expect(lines).toContain(`Email:    ${validPayload.email}`)
+    expect(lines).toContain(`Phone:    ${validPayload.phone}`)
+    expect(lines).toContain(`Service:  ${validPayload.service_type}`)
+    expect(lines).toContain(`Budget:   ${validPayload.budget}`)
+    expect(lines[lines.indexOf('Message:') + 1]).toBe(validPayload.message)
   })
 
   it('agency email subject contains service_type and name', async () => {

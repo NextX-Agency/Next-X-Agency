@@ -129,7 +129,11 @@ export async function POST(request: NextRequest) {
       .digest('hex')
     const idempotencyKey = `contact-${requestId || Math.floor(Date.now() / 600000)}-${fingerprint}`
 
-    const agencyTo = process.env.CONTACT_TO_EMAIL ?? CONTACT.email
+    // hello@ first: admin.nextxagency.com reads that mailbox and makes a request of this mail.
+    // It recognises it by the sender noreply@, the subject and the text part below.
+    const agencyTo = [
+      ...new Set([CONTACT.email, process.env.CONTACT_TO_EMAIL?.trim() || CONTACT.email]),
+    ]
     const from = process.env.RESEND_FROM_EMAIL ?? 'noreply@nextxagency.com'
     const submittedAt =
       typeof raw.submitted_at === 'number' &&
@@ -220,7 +224,7 @@ export async function POST(request: NextRequest) {
         {
           from,
           to: body.email,
-          subject: `We received your request — NextX Agency`,
+          subject: `We received your request`,
           html: confirmationHtml,
           text: [
             `Dear ${body.name},`,

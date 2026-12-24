@@ -6,7 +6,7 @@ export const site = {
   name: 'NextX Agency',
   shortName: 'NextX',
   url: 'https://www.nextxagency.com',
-  email: 'agencynextx@gmail.com',
+  email: 'hello@nextxagency.com',
   phone: {
     display: '+597 831-8508',
     e164: '+5978318508',
