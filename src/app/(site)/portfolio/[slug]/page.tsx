@@ -9,7 +9,6 @@ import { ProjectGallery } from '@/components/work/ProjectGallery'
 import { ProjectMini, isPrintWork, projectRelation, toneStyle, toneTheme } from '@/components/work/ProjectShowcase'
 import { PosterFan } from '@/components/work/PosterFan'
 import { CampaignBoard } from '@/components/work/CampaignBoard'
-import { Arrow } from '@/components/Arrow'
 import { BrowserFrame, PhoneFrame } from '@/components/work/DeviceFrames'
 import { site } from '@/content/site'
 import { JsonLd } from '@/components/JsonLd'
@@ -182,17 +181,17 @@ export default async function ProjectPage({ params }: Props) {
             <div>
               {project.presentation === 'marketing' ? (
                 <>
-                  <h2 className="t-h2 max-w-[16ch]">Want posts like these<span className="text-accent">?</span></h2>
+                  <h2 className="t-h2 max-w-[16ch]">Want posts like these?</h2>
                   <p className="t-lead mt-4 max-w-[38ch]">Posts, menus, deals and flyers, designed in your brand’s own look.</p>
                 </>
               ) : (
                 <>
-                  <h2 className="t-h2 max-w-[16ch]">Planning an event or launch<span className="text-accent">?</span></h2>
+                  <h2 className="t-h2 max-w-[16ch]">Planning an event or launch?</h2>
                   <p className="t-lead mt-4 max-w-[38ch]">We design the whole campaign: posts, tickets, flyers and merch in one look.</p>
                 </>
               )}
             </div>
-            <Link href={`/contact?service=${project.discipline}`} className="btn btn-accent">{project.presentation === 'marketing' ? 'Start your posts' : 'Start your campaign'} <Arrow /></Link>
+            <Link href={`/contact?service=${project.discipline}`} className="btn btn-accent">{project.presentation === 'marketing' ? 'Start your posts' : 'Start your campaign'}</Link>
           </div>
         )}
 
@@ -206,7 +205,7 @@ export default async function ProjectPage({ params }: Props) {
       {others.length > 0 && (
         <section data-theme="dark" className="section" aria-labelledby="more-title">
           <div className="wrap">
-            <h2 id="more-title" className="t-h1 mb-10 md:mb-14">More work<span className="text-accent">.</span></h2>
+            <h2 id="more-title" className="t-h1 mb-10 md:mb-14">More work</h2>
             <div className="grid gap-3 md:grid-cols-2">
               {others.map((item) => <ProjectMini key={item.slug} project={item} />)}
             </div>

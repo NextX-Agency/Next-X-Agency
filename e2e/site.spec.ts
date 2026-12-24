@@ -11,6 +11,7 @@ const routes = [
   '/about',
   '/contact',
   '/examples',
+  '/blog',
   '/portfolio/bhaggoes-car-palace',
   '/portfolio/back-to-2k16',
   '/portfolio/shop-nextx',
@@ -22,6 +23,8 @@ for (const route of routes) {
   test(`responsive layout, imagery and accessibility: ${route}`, async ({
     context,
   }) => {
+    // Every picture at every width: /services alone takes about two minutes.
+    test.setTimeout(300_000)
     const errors: string[] = []
     for (const width of widths) {
       // Keep each viewport's navigation and native lazy-loading checks independent.
@@ -259,5 +262,20 @@ test('internal links, demo routes, sitemap and missing projects', async ({
   expect(await sitemap.text()).toContain('/portfolio/bhaggoes-car-palace')
   expect(await sitemap.text()).not.toContain('private-draft')
   expect(await sitemap.text()).not.toContain('/examples/')
-  expect(await sitemap.text()).not.toContain('<lastmod>')
+  // Only blog posts carry a change date; the rest of the site has none to give.
+  for (const entry of (await sitemap.text()).split('<url>').filter((entry) => entry.includes('<lastmod>')))
+    expect(entry).toContain('/blog/')
+})
+
+test('demo dialogs close with Escape', async ({ page }) => {
+  for (const [route, button] of [
+    ['/examples/starter-webshop', 'View Linen overshirt'],
+    ['/examples/larger-webshop', /^AeroPad 11/],
+  ] as const) {
+    await page.goto(route)
+    await page.getByRole('button', { name: button }).first().click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
 })

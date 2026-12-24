@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   experimental: { inlineCss: true },
   images: {
     formats: ['image/avif', 'image/webp'],
+    // Blog pictures live in the CMS.
+    remotePatterns: [new URL('https://cms.nextxagency.com/assets/**')],
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]

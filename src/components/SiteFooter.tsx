@@ -24,7 +24,7 @@ export function SiteFooter() {
             <ul className="grid">
               {navigation.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="link-arrow link-line font-normal">
+                  <Link href={item.href} className="link-arrow link-line py-1.5 font-normal !leading-snug">
                     {item.label}
                   </Link>
                 </li>
@@ -37,13 +37,13 @@ export function SiteFooter() {
             <ul className="grid">
               {specialties.map((specialty) => (
                 <li key={specialty.id}>
-                  <Link href={`/services#${specialty.id}`} className="link-arrow link-line font-normal">
+                  <Link href={`/services#${specialty.id}`} className="link-arrow link-line py-1.5 font-normal !leading-snug">
                     {specialty.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href="/services#website-subscriptions" className="link-arrow link-line font-normal">Website subscriptions</Link>
+                <Link href="/services#website-subscriptions" className="link-arrow link-line py-1.5 font-normal !leading-snug">Website subscriptions</Link>
               </li>
             </ul>
           </nav>

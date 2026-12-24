@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { specialties } from '@/content/disciplines'
-import { Arrow } from '@/components/Arrow'
 import { Reveal } from '@/components/Reveal'
 import { BrowserFrame } from '@/components/work/DeviceFrames'
 import { PosterFan } from '@/components/work/PosterFan'
@@ -75,7 +74,6 @@ export function SpecialtyTiles({ base = '/services' }: { base?: string }) {
                 <span className="nx-tile-word">{specialty.word}</span>
                 <span className="nx-tile-line">{specialty.line}</span>
               </span>
-              <span className="nx-tile-go"><Arrow /></span>
             </span>
           </Link>
           </Reveal>

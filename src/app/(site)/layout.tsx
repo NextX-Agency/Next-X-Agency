@@ -10,6 +10,7 @@ const darkPaths = [
   '/services',
   '/projects',
   '/examples',
+  '/blog',
   '/about',
   '/contact',
   ...projects.filter((project) => project.tone.dark).map((project) => `/portfolio/${project.slug}`),

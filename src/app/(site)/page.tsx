@@ -17,7 +17,7 @@ export default function HomePage() {
       <section className="section" aria-labelledby="specialties-title">
         <div className="wrap">
           <Reveal>
-            <h2 id="specialties-title" className="t-h1 mb-10 max-w-[14ch] md:mb-14">What we do<span className="text-accent">.</span></h2>
+            <h2 id="specialties-title" className="t-h1 mb-10 max-w-[14ch] md:mb-14">What we do</h2>
           </Reveal>
           <SpecialtyTiles />
         </div>
@@ -40,10 +40,10 @@ export default function HomePage() {
       <section className="section nx-defer" aria-labelledby="concept-title">
         <div className="wrap mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 md:mb-14">
           <div>
-            <h2 id="concept-title" className="t-h1">Concept Lab<span className="text-accent">.</span></h2>
+            <h2 id="concept-title" className="t-h1">Concept Lab</h2>
             <p className="t-lead mt-4 max-w-[34ch]">Working demos for made-up brands.</p>
           </div>
-          <Link href="/examples" className="btn btn-quiet">All {examples.length} concepts <Arrow /></Link>
+          <Link href="/examples" className="btn btn-quiet">All {examples.length} concepts</Link>
         </div>
         <div className="wrap">
           <ConceptBrowser items={examples} limit={3} />

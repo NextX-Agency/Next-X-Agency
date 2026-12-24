@@ -42,7 +42,7 @@ export function CampaignBoard({ sets }: { sets: ProjectSet[] }) {
             {set.layout === 'posters' ? (
               <>
                 <Reveal className="nx-board-head">
-                  <h2 id={id} className="nx-board-title">{set.title}<span className="text-accent">.</span></h2>
+                  <h2 id={id} className="nx-board-title">{set.title}</h2>
                   {set.line && <p className="t-lead max-w-[36ch]">{set.line}</p>}
                 </Reveal>
                 {/* Rows of three or four, whichever leaves no gap in the last row. */}
@@ -61,7 +61,7 @@ export function CampaignBoard({ sets }: { sets: ProjectSet[] }) {
                     {piece(lead, offsets[s], '(min-width: 48rem) 62vw, 100vw')}
                   </Reveal>
                   <Reveal className="nx-spread-copy" delay={0.08}>
-                    <h2 id={id} className="nx-board-title">{set.title}<span className="text-accent">.</span></h2>
+                    <h2 id={id} className="nx-board-title">{set.title}</h2>
                     {set.line && <p className="t-lead mt-5">{set.line}</p>}
                   </Reveal>
                 </div>
