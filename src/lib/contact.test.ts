@@ -22,7 +22,7 @@ const files = sourceFiles('src').map((path) => ({
 describe('contact details', () => {
   it('builds every link from the one number', () => {
     expect(TEL_HREF).toBe('tel:+5978318508')
-    expect(MAIL_HREF).toBe('mailto:agencynextx@gmail.com')
+    expect(MAIL_HREF).toBe('mailto:hello@nextxagency.com')
     expect(whatsappHref()).toBe('https://wa.me/5978318508')
     expect(whatsappHref('Hallo NextX')).toBe('https://wa.me/5978318508?text=Hallo%20NextX')
   })

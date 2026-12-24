@@ -2,7 +2,14 @@
 
 The API validates the same fields and limits as the form. It rejects malformed or oversized JSON, unknown services, filled bot fields, invalid phone/email values and cross-origin browser submissions. Optional budget bands accommodate small tasks through projects above $10,000; these are inquiry ranges, not service prices.
 
-Email configuration uses `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `CONTACT_TO_EMAIL`. A missing API key returns HTTP 503 with direct-contact guidance. Sender and recipient retain their established defaults. No credentials belong in source control.
+Email configuration uses `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `CONTACT_TO_EMAIL`. A missing API key returns HTTP 503 with direct-contact guidance. No credentials belong in source control.
+
+## From the form to the dashboard
+
+1. The form is mailed to hello@nextxagency.com, on NextX's own mail server. `CONTACT_TO_EMAIL` only adds a second recipient; leave it empty when nobody needs a copy.
+2. The dashboard at admin.nextxagency.com reads hello@ every five minutes and turns this mail into a request. It recognises it by the sender `noreply@nextxagency.com`, a subject that starts with `New enquiry: `, a valid DKIM signature and the lines of the text part (`Name:`, `Email:`, `Phone:`, `Service:`, `Budget:`, `Message:`). Change one of these and `src/features/mail/parse.ts` in `nextx-agency-dashboard` has to change with it. `RESEND_FROM_EMAIL` must stay noreply@ or hello@.
+3. The dashboard mails the team about the new request.
+4. The visitor gets a confirmation at once. An answer to it goes to hello@, so it shows up in the dashboard too.
 
 The server reports success only after Resend returns an agency notification ID. Customer confirmation acceptance is reported separately. Neither response proves final mailbox delivery. Rejected confirmations do not discard an accepted inquiry or prompt a duplicate submission. Provider errors and missing configuration are logged without payloads, email addresses, credentials or provider response bodies.
 
