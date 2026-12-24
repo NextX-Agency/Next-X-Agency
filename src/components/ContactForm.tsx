@@ -8,7 +8,6 @@ import {
   serviceLabel,
 } from "@/content/services";
 import { site, whatsappHref } from "@/content/site";
-import { Arrow } from "@/components/Arrow";
 import { cn } from "@/lib/utils";
 import { disciplines } from "@/content/disciplines";
 import {
@@ -391,7 +390,6 @@ export function ContactForm() {
             disabled={status === "sending"}
           >
             {status === "sending" ? "Sending…" : "Send"}
-            {status !== "sending" && <Arrow />}
           </button>
         </div>
       </fieldset>

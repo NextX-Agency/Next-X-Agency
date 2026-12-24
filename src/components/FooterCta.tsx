@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Arrow, ArrowOut } from '@/components/Arrow'
+import { ArrowOut } from '@/components/Arrow'
 import { site, whatsappHref } from '@/content/site'
 
 /** The closing call to action. Left out on the contact page, which already is one. */
@@ -12,7 +12,7 @@ export function FooterCta() {
     <section className="section grid-12 gap-y-10" aria-labelledby="footer-cta-title">
       <div className="col-span-4 md:col-span-7">
         <h2 id="footer-cta-title" className="t-h1 max-w-[9ch]">
-          Got an idea<span className="text-accent">?</span>
+          Got an idea?
         </h2>
       </div>
       <div className="col-span-4 flex flex-col items-start justify-end gap-5 md:col-span-4 md:col-start-9">
@@ -20,7 +20,6 @@ export function FooterCta() {
         <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
           <Link href="/contact" className="btn btn-primary">
             Start a project
-            <Arrow />
           </Link>
           <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="link-arrow link-line">
             Or on WhatsApp

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { DemoOutro } from '../_components/DemoOutro'
+import { useEscape } from '../_components/useEscape'
 
 type Site = { name: string; status: string; cpu: string; memory: string; deploy: string }
 const sites: Site[] = [
@@ -18,6 +19,7 @@ const backups = [
 export default function HostingPanelPage() {
   const [view, setView] = useState('Sites')
   const [backup, setBackup] = useState(false)
+  useEscape(Boolean(backup), () => setBackup(false))
   const [activeSite, setActiveSite] = useState(sites[0])
 
   return <div className="min-h-screen bg-[#f2f4f3] text-[#1d2a27]" style={{ fontFamily: 'var(--font-demo-product)' }}>

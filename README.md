@@ -24,10 +24,17 @@ Playwright needs Chromium: `pnpm exec playwright install chromium`. Set `TEST_BA
 | Portfolio catalogue                          | `src/content/projects.ts`    |
 | Clearly fictional example sites              | `src/content/examples.ts`    |
 | Shared visual system                         | `src/app/globals.css`        |
+| Blog posts                                   | Directus, cms.nextxagency.com |
 
 The social image is a static PNG, `public/social/nextx-share-v10.png` (1200×630), showing the NextX site itself; it is made in NextX Studio (`posters/nextx/2026-12-19-a3-wall-poster/share-cover/`). Bump the file name when it changes so WhatsApp and Facebook fetch the new one.
 
 Pages under `src/app/(site)` share the header and footer. Demos under `src/app/examples` retain their independent designs. Design decisions are in [DESIGN.md](DESIGN.md).
+
+## Blog
+
+Posts are written in Directus at `cms.nextxagency.com` (NextX VPS, `/opt/nextx-cms`) and read by `src/lib/blog.ts`. A post appears on `/blog` and in the sitemap when its status is Published and its date has passed; changes show within about five minutes. The topic picks the colour of the article and the service it links to.
+
+`CMS_TOKEN` is the website's read-only key. Set it in `.env.local` and in Vercel, and never commit it. Without it the blog shows its empty state. If the CMS is down, visitors keep the last good page, and a build continues without posts. Post HTML is cleaned in `renderBody`: only the tags styled by `.nx-prose` get through, and only pictures from the CMS.
 
 ## Add a portfolio project
 
@@ -37,10 +44,10 @@ Pages under `src/app/(site)` share the header and footer. Demos under `src/app/e
 4. Add only relevant facts. Client, year, website URL/host, technology stack, features, gallery and mobile screenshot are optional. Photography uses a responsive photo album; other galleries retain image proportions. Video accepts a source, poster, title and optional WebVTT captions; it uses native controls without autoplay. Optional `seo.title` and `seo.description` override detail-page metadata.
 5. Review the real media, factual copy and mobile layout, then set `published`. Published projects automatically appear on `/portfolio`, their detail route, next-project navigation and the sitemap. Add `featured: true` to show a project large on the homepage (keep it to two or three). Drafts are excluded and return 404. Discipline filters appear only when at least two published disciplines have work.
 
-The public catalogue contains four authentic projects: Bhaggoes Car Palace (client website), the Back to 2K16 event campaign for AFTR Events (client graphic design), Shop NextX (our own product) and Indef Design (client website).
+Every published project in the catalogue is real work.
 
 For a graphic design project, export feed posts at 1280×1600 (4:5) and mockups at up to 2000px wide. Add a `fan` of three to five posts for the stage, group the work in `sets` (`posters` for a wall of posts, `spread` for one large piece beside its line with any extra pieces in a row below) and, optionally, a `palette` sampled from the work. No device frames are drawn for design work. When a live site changes, re-capture its screenshots and re-check the listed features. Future photography, branding or marketing work needs real approved assets; the public site contains no placeholder cases.
 
 ## Contact and verification
 
-The form posts to `/api/contact` and sends through Resend with the existing `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `CONTACT_TO_EMAIL` environment variables. Preserve deployment values. Unit tests cover validation, SDK errors and publication rules. Browser tests cover nine principal routes at 320, 375, 390, 430, 768, 1024 and 1440px, image loading, overflow, automated accessibility, keyboard navigation, reduced motion, gallery focus and mocked form success/failure. Browser tests do not send email. Actual delivery depends on production Resend configuration.
+The form posts to `/api/contact` and sends through Resend to hello@nextxagency.com, where the NextX dashboard picks it up (see `docs/CONTACT_FLOW.md`). It uses the `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `CONTACT_TO_EMAIL` environment variables. Preserve deployment values. Unit tests cover validation, SDK errors and publication rules. Browser tests cover the principal routes at 320, 375, 390, 430, 768, 1024 and 1440px, image loading, overflow, automated accessibility, keyboard navigation, reduced motion, gallery focus and mocked form success/failure. Browser tests do not send email. Actual delivery depends on production Resend configuration.

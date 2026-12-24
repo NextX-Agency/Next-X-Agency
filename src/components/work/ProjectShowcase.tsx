@@ -63,7 +63,6 @@ export function ProjectShowcase({
             <div className="nx-stage-actions">
               <Link href={href} className="btn nx-stage-btn" aria-label={`View project: ${project.name}`}>
                 View project
-                <Arrow />
               </Link>
               {project.url && (
                 <a href={project.url} target="_blank" rel="noopener noreferrer" className="link-arrow link-line py-1" aria-label={`${project.host ?? project.name}, opens in a new tab`}>

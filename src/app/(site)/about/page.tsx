@@ -4,10 +4,8 @@ import { JsonLd } from '@/components/JsonLd'
 import Link from 'next/link'
 import { site } from '@/content/site'
 import { projects } from '@/content/projects'
-import { Arrow } from '@/components/Arrow'
 import { IdentitySheet } from '@/components/IdentitySheet'
 import { LocalTime } from '@/components/LocalTime'
-import { Reveal } from '@/components/Reveal'
 import { SpecialtyTiles } from '@/components/SpecialtyTiles'
 import { AllWorkTile, ProjectMini } from '@/components/work/ProjectShowcase'
 
@@ -43,23 +41,20 @@ export default function AboutPage() {
 
       <section className="section" aria-labelledby="specialties-title">
         <div className="wrap">
-          <h2 id="specialties-title" className="t-h1 mb-10 md:mb-14">What we make<span className="text-accent">.</span></h2>
+          <h2 id="specialties-title" className="t-h1 mb-10 md:mb-14">What we make</h2>
           <SpecialtyTiles />
         </div>
       </section>
 
       <section className="section bg-bg-2" aria-labelledby="principles-title">
-        <div className="wrap">
-          <h2 id="principles-title" className="t-h1 mb-10 md:mb-14">How we work<span className="text-accent">.</span></h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {principles.map((item, i) => (
-              <Reveal as="li" key={item.title} delay={i * 0.06} className="flex flex-col justify-between gap-6 rounded-[var(--r-lg)] bg-bg p-6 sm:min-h-[13rem] sm:gap-8">
-                <span className="size-3 rounded-full bg-accent" aria-hidden="true" />
-                <span>
-                  <span className="t-h3 block">{item.title}</span>
-                  <span className="t-small mt-2 block">{item.text}</span>
-                </span>
-              </Reveal>
+        <div className="wrap grid-12 gap-y-10">
+          <h2 id="principles-title" className="t-h1 col-span-4 md:col-span-5">How we work</h2>
+          <ul className="col-span-4 grid gap-9 md:col-span-7 md:gap-12">
+            {principles.map((item) => (
+              <li key={item.title}>
+                <span className="t-h2 block">{item.title}</span>
+                <span className="t-lead mt-2 block">{item.text}</span>
+              </li>
             ))}
           </ul>
         </div>
@@ -68,8 +63,8 @@ export default function AboutPage() {
       <section className="section" aria-labelledby="own-title">
         <div className="wrap">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-14">
-            <h2 id="own-title" className="t-h1">Our work<span className="text-accent">.</span></h2>
-            <Link href="/projects" className="btn btn-quiet">All projects <Arrow /></Link>
+            <h2 id="own-title" className="t-h1">Our work</h2>
+            <Link href="/projects" className="btn btn-quiet">All projects</Link>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             {projects.map((project) => <ProjectMini key={project.slug} project={project} />)}

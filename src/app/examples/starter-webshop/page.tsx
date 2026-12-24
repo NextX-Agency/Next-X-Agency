@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useMemo, useState } from 'react'
 import { DemoOutro } from '../_components/DemoOutro'
+import { useEscape } from '../_components/useEscape'
 import './style.css'
 
 type Product = { name: string; category: string; price: number; size: string; image: string; note: string }
@@ -20,6 +21,7 @@ export default function BloomBoutiquePage() {
   const [selected, setSelected] = useState<Product | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
   const [checkout, setCheckout] = useState(false)
+  useEscape(Boolean(selected || cartOpen || checkout), () => { setSelected(null); setCartOpen(false); setCheckout(false) })
   const shown = useMemo(() => category === 'All pieces' ? products : products.filter(item => item.category === category), [category])
   const add = (product: Product) => setCart(items => items.some(item => item.name === product.name) ? items : [...items, product])
   const total = cart.reduce((sum, item) => sum + item.price, 0)

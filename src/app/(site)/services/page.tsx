@@ -38,6 +38,8 @@ const [design, marketing, web, software] = specialties
 
 /** Published design work: its posts feed the strip, the projects link below it. */
 const designProjects = projects.filter((project) => project.fan?.length)
+/** Client posts for the marketing section: the strip above it already shows the event campaign. */
+const marketingFeed = projects.filter((project) => project.presentation === 'marketing' && project.fan?.length).slice(0, 3).map((project) => project.fan![2])
 const designKinds = ['Logos', 'Brand identities', 'Social posts', 'Event campaigns', 'Flyers & posters', 'Tickets', 'Merch']
 
 /** A service as a filled tile: name and price up front, the details one tap away. */
@@ -47,7 +49,7 @@ function PriceTile({ service }: { service: Service }) {
   return (
     <details className="nx-price">
       <summary>
-        <span className="t-h3">{service.name}{service.badges?.map((badge) => <em key={badge} className="nx-badge">{badge}</em>)}</span>
+        <span className="t-h3">{service.name}{' '}{service.badges?.map((badge) => <em key={badge} className="nx-badge">{badge}</em>)}</span>
         <span className="t-small">{service.summary}</span>
         <span className={'label' in price ? 'nx-price-amount nx-price-quote' : 'nx-price-amount'}>
           {'label' in price ? price.label : (
@@ -69,7 +71,7 @@ function PriceTile({ service }: { service: Service }) {
           </>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.9375rem]">
-          <Link href={`/contact?service=${service.id}`} className="btn btn-primary !min-h-11" aria-label={`Request ${service.name}`}>Request <Arrow /></Link>
+          <Link href={`/contact?service=${service.id}`} className="btn btn-primary !min-h-11" aria-label={`Request ${service.name}`}>Request</Link>
           {example && <Link href={`/examples/${example.slug}`} className="link-arrow link-line py-1">Demo · fictional brand</Link>}
         </div>
       </div>
@@ -108,11 +110,11 @@ export default function ServicesPage() {
         <div className="wrap">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <div>
-              <h2 id="design-title" className="nx-section-word">{design.word}<span className="text-accent">.</span></h2>
+              <h2 id="design-title" className="nx-section-word">{design.word}</h2>
               <p className="t-lead mt-6 max-w-[30ch] text-fg">{design.description}</p>
             </div>
             {designProjects[0] && (
-              <Link href={`/portfolio/${designProjects[0].slug}`} className="btn btn-quiet">See {designProjects[0].name} <Arrow /></Link>
+              <Link href={`/portfolio/${designProjects[0].slug}`} className="btn btn-quiet">See {designProjects[0].name}</Link>
             )}
           </div>
         </div>
@@ -152,7 +154,7 @@ export default function ServicesPage() {
       {/* Marketing */}
       <section id={marketing.id} data-theme="dark" className="nx-campaigns scroll-mt-20" aria-labelledby="marketing-title">
         <div className="wrap">
-          <h2 id="marketing-title" className="nx-section-word">{marketing.word}<span className="text-accent">.</span></h2>
+          <h2 id="marketing-title" className="nx-section-word">{marketing.word}</h2>
           <div className="grid-12 mt-6 items-center gap-y-12">
             <div className="col-span-4 md:col-span-5">
               <p className="t-lead max-w-[30ch] text-fg">{marketing.description}</p>
@@ -160,12 +162,12 @@ export default function ServicesPage() {
                 {marketing.services.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </div>
-            {designProjects[0]?.fan && (
+            {marketingFeed.length === 3 && (
               <div className="col-span-4 md:col-span-7">
                 <div className="nx-feed" aria-hidden="true">
-                  <SocialPost image={designProjects[0].fan[1]} className="nx-feed-a" sizes="(min-width: 48rem) 18vw, 44vw" />
-                  <SocialPost image={designProjects[0].fan[2]} className="nx-feed-b" sizes="(min-width: 48rem) 20vw, 48vw" />
-                  <SocialPost image={designProjects[0].fan[3]} className="nx-feed-c" sizes="(min-width: 48rem) 18vw, 44vw" />
+                  <SocialPost image={marketingFeed[1]} className="nx-feed-a" sizes="(min-width: 48rem) 18vw, 44vw" />
+                  <SocialPost image={marketingFeed[0]} className="nx-feed-b" sizes="(min-width: 48rem) 20vw, 48vw" />
+                  <SocialPost image={marketingFeed[2]} className="nx-feed-c" sizes="(min-width: 48rem) 18vw, 44vw" />
                 </div>
               </div>
             )}
@@ -175,7 +177,7 @@ export default function ServicesPage() {
             <PriceGroup group={marketingServices} columns={4} titled={false} />
           </div>
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <Link href={`/contact?service=${marketing.id}`} className="btn btn-primary">Plan your marketing <Arrow /></Link>
+            <Link href={`/contact?service=${marketing.id}`} className="btn btn-primary">Plan your marketing</Link>
             <p className="t-body">Quoted per month or per campaign. The price is fixed before we start.</p>
           </div>
         </div>
@@ -186,7 +188,7 @@ export default function ServicesPage() {
         <div className="wrap">
           <div className="grid-12 items-end gap-y-10">
             <div className="col-span-4 md:col-span-6">
-              <h2 id="web-title" className="nx-section-word">{web.word}<span className="text-accent">.</span></h2>
+              <h2 id="web-title" className="nx-section-word">{web.word}</h2>
               <p className="t-lead mt-6 max-w-[30ch] text-fg">{web.description}</p>
             </div>
             <div className="col-span-4 md:col-span-6">
@@ -213,7 +215,7 @@ export default function ServicesPage() {
       {/* Software */}
       <section id={software.id} data-theme="dark" className="section scroll-mt-20" aria-labelledby="software-title">
         <div className="wrap">
-          <h2 id="software-title" className="nx-section-word">{software.word}<span className="text-accent">.</span></h2>
+          <h2 id="software-title" className="nx-section-word">{software.word}</h2>
           <p className="t-lead mt-6 max-w-[30ch] text-fg">{software.description}</p>
           <p className="nx-bigwords mt-16 !justify-start md:mt-24">
             {softwareKinds.map((kind) => <span key={kind}>{kind}<span className="sr-only">, </span></span>)}
@@ -222,7 +224,7 @@ export default function ServicesPage() {
             {featuredProjects.filter((project) => project.discipline !== 'branding-design').slice(0, 2).map((project) => <ProjectMini key={project.slug} project={project} />)}
           </div>
           <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <Link href={`/contact?service=${software.id}`} className="btn btn-primary">Discuss your software <Arrow /></Link>
+            <Link href={`/contact?service=${software.id}`} className="btn btn-primary">Discuss your software</Link>
             <p className="t-body">Quoted per project. The price is fixed before we start.</p>
           </div>
         </div>
@@ -231,7 +233,7 @@ export default function ServicesPage() {
       {/* Supporting */}
       <section id="more-services" className="section scroll-mt-20" aria-labelledby="supporting-title">
         <div className="wrap">
-          <h2 id="supporting-title" className="t-h1 mb-10 md:mb-14">Also available<span className="text-accent">.</span></h2>
+          <h2 id="supporting-title" className="t-h1 mb-10 md:mb-14">Also available</h2>
           <div className={supportingDisciplines.length > 1 ? 'grid gap-3 md:grid-cols-2' : 'grid gap-3'}>
             {supportingDisciplines.map((discipline) => (
               <Link id={discipline.id} key={discipline.id} href={`/contact?service=${discipline.id}`} className="nx-action scroll-mt-28">

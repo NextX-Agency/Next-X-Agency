@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useMemo, useState } from 'react'
 import { DemoOutro } from '../_components/DemoOutro'
+import { useEscape } from '../_components/useEscape'
 
 type Product = { name: string; category: string; price: number; spec: string; stock: string; image: string }
 
@@ -25,6 +26,7 @@ export default function TechMartPage() {
   const [cart, setCart] = useState<Product[]>([])
   const [cartOpen, setCartOpen] = useState(false)
   const [confirmation, setConfirmation] = useState(false)
+  useEscape(Boolean(selected || cartOpen || confirmation), () => { setSelected(null); setCartOpen(false); setConfirmation(false) })
 
   const list = useMemo(() => {
     const result = products.filter(item => (category === 'All' || item.category === category) && `${item.name} ${item.spec}`.toLowerCase().includes(search.toLowerCase()))

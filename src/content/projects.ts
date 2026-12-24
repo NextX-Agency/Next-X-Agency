@@ -78,10 +78,8 @@ export type Project = {
   palette?: { name: string; hex: string }[]
 }
 
-const desktop = { width: 1600, height: 1000 }
 /** Feed posts in Instagram's 4:5. */
 const post = { width: 1280, height: 1600 }
-const phone = { width: 430, height: 932 }
 /** Captures made at 1.5× and 2× for sharp device mockups. */
 const desktopHd = { width: 2400, height: 1500 }
 const phoneHd = { width: 860, height: 1864 }
@@ -582,17 +580,17 @@ export const projectCatalog: Project[] = ([] as Project[]).concat([
     contribution: 'Design and development of our own webshop.',
     relation: 'Our own product',
     summary:
-      'Our own webshop for in-ear monitors and audio accessories. The cart sends the order on to WhatsApp.',
+      'Our own webshop for in-ear monitors, audio accessories and watches. The cart sends the order on to WhatsApp.',
     intro:
-      'Shop NextX is our own product: a webshop for in-ear monitors, earbuds and accessories in Paramaribo. In 2026 the store got a new front end in the NextX house style, with large product photos and colour-coded categories. Visitors build a cart, pick a pickup date and send the order to WhatsApp with one button. An order is only final once price and stock are confirmed.',
+      'Shop NextX is our own product: a webshop for in-ear monitors, earbuds, accessories and watches in Paramaribo. In 2026 the store got a new front end in the NextX house style, with large product photos and orange campaign banners. Visitors build a cart, pick a pickup date and send the order to WhatsApp with one button. An order is only final once price and stock are confirmed.',
     url: 'https://www.shop-nextx.com/',
     host: 'shop-nextx.com',
     stack: 'Next.js',
     year: 2026,
     features: [
-      'Catalogue with categories, price filter and sorting',
+      'Catalogue with categories, brand and price filters, and sorting',
       'Search by product or brand',
-      'Prices in SRD with an indicative amount in USD',
+      'Prices in SRD, with an indicative amount in USD on the product page',
       'Stock per product; sold-out items are marked and can be filtered out',
       'A cart that stays saved on the device',
       'Orders with pickup location and date, sent through WhatsApp',
@@ -600,20 +598,20 @@ export const projectCatalog: Project[] = ([] as Project[]).concat([
     ],
     cover: {
       src: '/work/shop-nextx-home.jpg',
-      alt: 'Shop NextX home page with three featured audio products in an orange frame',
+      alt: 'Shop NextX home page with an orange KZ EDX Pro banner and two more in-ear monitors',
       ...desktopHd,
     },
     gallery: [
       {
-        src: '/work/shop-nextx-categories.jpg',
-        alt: 'Three category tiles on the Shop NextX home page, in orange, black and sand',
-        caption: 'Colour-coded categories, with product count and starting price',
+        src: '/work/shop-nextx-campaign.jpg',
+        alt: 'Orange campaign banner on the Shop NextX home page: a man wearing the KZ EDX Pro',
+        caption: 'Campaign banner for the KZ EDX Pro on the home page',
         ...desktopHd,
       },
       {
         src: '/work/shop-nextx-catalogue.jpg',
-        alt: 'Shop NextX product overview with price filter and sorting',
-        caption: 'The catalogue, with price filter, sorting and stock status',
+        alt: 'Shop NextX product overview with brand and price filters and sorting',
+        caption: 'The catalogue, with brand and price filters, sorting and an in-stock switch',
         ...desktopHd,
       },
       {
@@ -665,24 +663,24 @@ export const projectCatalog: Project[] = ([] as Project[]).concat([
     cover: {
       src: '/work/indef-hero.jpg',
       alt: 'Indef Design home page with a house in the evening',
-      ...desktop,
+      ...desktopHd,
     },
     gallery: [
       {
         src: '/work/indef-projects.jpg',
         alt: 'Project overview on the Indef Design site',
-        ...desktop,
+        ...desktopHd,
       },
       {
         src: '/work/indef-services.jpg',
         alt: 'Overview of the four Indef Design specialisms',
-        ...desktop,
+        ...desktopHd,
       },
     ],
     mobile: {
       src: '/work/indef-mobile.jpg',
       alt: 'Indef Design on a phone',
-      ...phone,
+      ...phoneHd,
     },
   },
 ], socialProjects).sort((a, b) => a.index.localeCompare(b.index))

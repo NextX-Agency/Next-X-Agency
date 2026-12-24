@@ -34,7 +34,7 @@ export default function ContactPage() {
 
       <section aria-labelledby="form-title" className="wrap section grid-12 gap-y-10">
         <div className="col-span-4 md:col-span-4">
-          <h2 id="form-title" className="t-h1">Or send a message<span className="text-accent">.</span></h2>
+          <h2 id="form-title" className="t-h1">Or send a message</h2>
           <p className="t-lead mt-6 max-w-[24ch]">A reply within {site.responseTime}, on working days.</p>
         </div>
         <div className="col-span-4 md:col-span-7 md:col-start-6">

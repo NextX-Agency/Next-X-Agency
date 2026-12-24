@@ -177,9 +177,6 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
                       aria-current={active ? 'page' : undefined}
                       className="link-line relative py-1 text-[0.9375rem] font-medium"
                     >
-                      {active && (
-                        <span className="absolute -left-3 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-accent" aria-hidden="true" />
-                      )}
                       {item.label}
                     </Link>
                   </li>

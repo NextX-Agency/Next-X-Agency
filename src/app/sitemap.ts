@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next'
 import { site } from '@/content/site'
 import { projects } from '@/content/projects'
+import { getPosts } from '@/lib/blog'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const page = (path: string, priority: number, changeFrequency: 'weekly' | 'monthly' = 'monthly') => ({
     url: `${site.url}${path}`,
     changeFrequency,
@@ -16,6 +17,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/projects', 0.9),
     ...projects.map((project) => page(`/portfolio/${project.slug}`, 0.7)),
     page('/examples', 0.8),
+    page('/blog', 0.8, 'weekly'),
+    // Only posts have a known change date.
+    ...(await getPosts()).map((post) => ({ ...page(`/blog/${post.slug}`, 0.7), lastModified: post.date_updated ?? post.published_at })),
     page('/about', 0.7),
     page('/contact', 0.8),
   ]
