@@ -1,332 +1,42 @@
-import * as React from 'react'
-import {
-  Html,
-  Head,
-  Body,
-  Container,
-  Section,
-  Row,
-  Column,
-  Text,
-  Img,
-  Link,
-  Button,
-  Hr,
-  Preview,
-} from '@react-email/components'
+import { Body, Head, Html, Img, Link, Preview, Text } from '@react-email/components'
 import { CONTACT, whatsappHref } from '@/lib/contact'
+import { letter } from './letter'
 
 export interface ContactConfirmationProps {
   name: string
-  email: string
   service_type: string
   budget?: string
-  receivedAt?: string
 }
 
-export function ContactConfirmation({
-  name,
-  email,
-  service_type,
-  budget,
-  receivedAt,
-}: ContactConfirmationProps) {
-  // First name only for a more personal greeting
-  const firstName = name.split(' ')[0]
-
+/**
+ * Reads like a mail a person typed. The visitor's own message is left out on purpose:
+ * anyone can fill in somebody else's address, and we must not send their text there.
+ */
+export function ContactConfirmation({ name, service_type, budget }: ContactConfirmationProps) {
   return (
     <Html lang="en">
       <Head />
-      <Preview>
-        Your request was received. We will get in touch {CONTACT.responseTime}.
-      </Preview>
-
-      <Body style={s.body}>
-        <Container style={s.container}>
-
-          {/* ── Logo ── */}
-          <Section style={s.logoSection}>
-            <Img
-              src={`${CONTACT.siteUrl}/brand/nextx-logo-black.png`}
-              alt="NextX Agency"
-              width="120"
-              height="52"
-              style={s.logo}
-            />
-          </Section>
-
-          {/* ── Main card ── */}
-          <Section style={s.card}>
-
-            {/* Heading */}
-            <Text style={s.heading}>Request received</Text>
-            <Text style={s.subheading}>
-              Hello {firstName},
-            </Text>
-            <Text style={s.body2}>
-              Thank you for your interest. We have received your request and
-              will get in touch{' '}
-              <strong style={s.strong}>{CONTACT.responseTime}</strong> to
-              talk through the details.
-            </Text>
-
-            <Hr style={s.divider} />
-
-            {/* Summary table */}
-            <Text style={s.tableLabel}>Summary</Text>
-
-            <Row style={s.tableRow}>
-              <Column style={s.tableLabelCol}><Text style={s.tableLabelText}>Service</Text></Column>
-              <Column><Text style={s.tableValueText}>{service_type}</Text></Column>
-            </Row>
-            {budget ? (
-              <>
-                <Hr style={s.tableRowDivider} />
-                <Row style={s.tableRow}>
-                  <Column style={s.tableLabelCol}><Text style={s.tableLabelText}>Budget</Text></Column>
-                  <Column><Text style={s.tableValueText}>{budget}</Text></Column>
-                </Row>
-              </>
-            ) : null}
-            {receivedAt ? (
-              <>
-                <Hr style={s.tableRowDivider} />
-                <Row style={s.tableRow}>
-                  <Column style={s.tableLabelCol}><Text style={s.tableLabelText}>Submitted</Text></Column>
-                  <Column><Text style={s.tableValueText}>{receivedAt}</Text></Column>
-                </Row>
-              </>
-            ) : null}
-
-            <Hr style={s.divider} />
-
-            {/* Process steps */}
-            <Text style={s.tableLabel}>What happens next</Text>
-            <ProcessStep number="1" text={`We get in touch ${CONTACT.responseTime} by email or WhatsApp.`} />
-            <ProcessStep number="2" text="We talk through what you need and put together a proposal that fits." />
-            <ProcessStep number="3" text="Once you approve, we plan the work together." />
-
-            <Hr style={s.divider} />
-
-            <Section style={s.ctaSection}>
-              <Button href={CONTACT.siteUrl} style={s.ctaBtn}>
-                Visit our website
-              </Button>
-            </Section>
-
-          </Section>
-
-          {/* ── Contact bar ── */}
-          <Section style={s.contactBar}>
-            <Text style={s.contactBarTitle}>Questions? Get in touch directly</Text>
-            <Text style={s.contactBarLinks}>
-              <Link href={`mailto:${CONTACT.email}`} style={s.contactLink}>
-                {CONTACT.email}
-              </Link>
-              {'  ·  '}
-              <Link href={whatsappHref()} style={s.contactLink}>
-                {CONTACT.phoneDisplay}
-              </Link>
-            </Text>
-          </Section>
-
-          {/* ── Footer ── */}
-          <Text style={s.footerText}>
-            This message was sent to{' '}
-            <Link href={`mailto:${email}`} style={s.footerLink}>{email}</Link>
-            {' '}· © {new Date().getFullYear()} NextX Agency · {CONTACT.location}
-          </Text>
-
-        </Container>
+      <Preview>{`We read it and reply ${CONTACT.responseTime}, on working days.`}</Preview>
+      <Body style={letter.body}>
+        <Text style={letter.text}>Hi {name.split(' ')[0]},</Text>
+        <Text style={letter.text}>
+          Your message came in. We read it ourselves and reply {CONTACT.responseTime}, on working days.
+        </Text>
+        <Text style={letter.text}>
+          You asked about: {service_type}
+          {budget ? <><br />Budget: {budget}</> : null}
+        </Text>
+        <Text style={letter.text}>
+          If you forgot something, or have a picture of what you like, just reply to this email. If it can&apos;t wait,
+          WhatsApp us on <Link href={whatsappHref()} style={{ ...letter.link, whiteSpace: 'nowrap' }}>{CONTACT.phoneDisplay}</Link>.
+        </Text>
+        <Text style={letter.text}>
+          NextX Agency
+          <br />
+          {CONTACT.location}
+        </Text>
+        <Img src={`${CONTACT.siteUrl}/brand/nextx-logo-black.png`} alt="NextX" width="92" height="40" />
       </Body>
     </Html>
   )
 }
-
-function ProcessStep({ number, text }: { number: string; text: string }) {
-  return (
-    <Row style={stepRow}>
-      <Column style={stepNumCol}>
-        <Text style={stepNum}>{number}</Text>
-      </Column>
-      <Column>
-        <Text style={stepText}>{text}</Text>
-      </Column>
-    </Row>
-  )
-}
-
-const stepRow = { marginBottom: '12px' }
-const stepNumCol = { width: '28px', verticalAlign: 'top' as const }
-const stepNum = {
-  backgroundColor: '#fff7ed',
-  border: '1px solid #fed7aa',
-  color: '#B34408',
-  fontSize: '12px',
-  fontWeight: '700' as const,
-  width: '20px',
-  height: '20px',
-  lineHeight: '20px',
-  textAlign: 'center' as const,
-  borderRadius: '50%',
-  margin: '1px 0 0',
-  padding: '0',
-  display: 'block',
-}
-const stepText = { color: '#403B35', fontSize: '14px', lineHeight: '1.6', margin: '0' }
-
-// ──────────────────────────────────────────────────────────────────────────────
-
-const s = {
-  body: {
-    backgroundColor: '#F2F0EB',
-    fontFamily: 'Arial, Helvetica, sans-serif',
-    margin: '0',
-    padding: '0',
-  },
-  container: {
-    maxWidth: '560px',
-    margin: '0 auto',
-    padding: '40px 16px 48px',
-  },
-
-  /* Logo */
-  logoSection: {
-    paddingBottom: '24px',
-    textAlign: 'center' as const,
-  },
-  logo: {
-    display: 'block',
-    margin: '0 auto',
-    objectFit: 'contain' as const,
-  },
-
-  /* Card */
-  card: {
-    backgroundColor: '#ffffff',
-    border: '1px solid #DEDAD1',
-    borderRadius: '12px',
-    padding: '36px 36px 28px',
-    marginBottom: '12px',
-  },
-
-  heading: {
-    color: '#0E0D0C',
-    fontSize: '22px',
-    fontWeight: '700' as const,
-    letterSpacing: '-0.01em',
-    margin: '0 0 6px',
-    lineHeight: '1.2',
-  },
-  subheading: {
-    color: '#0E0D0C',
-    fontSize: '15px',
-    fontWeight: '600' as const,
-    margin: '0 0 10px',
-  },
-  body2: {
-    color: '#403B35',
-    fontSize: '15px',
-    lineHeight: '1.7',
-    margin: '0',
-  },
-  strong: {
-    color: '#0E0D0C',
-    fontWeight: '700' as const,
-  },
-
-  divider: {
-    borderColor: '#DEDAD1',
-    margin: '24px 0',
-  },
-
-  /* Summary table */
-  tableLabel: {
-    color: '#6D675F',
-    fontSize: '11px',
-    fontWeight: '600' as const,
-    letterSpacing: '0.08em',
-    textTransform: 'uppercase' as const,
-    margin: '0 0 14px',
-  },
-  tableRow: {
-    margin: '0',
-  },
-  tableLabelCol: {
-    width: '80px',
-    verticalAlign: 'middle' as const,
-    paddingTop: '10px',
-    paddingBottom: '10px',
-  },
-  tableLabelText: {
-    color: '#6D675F',
-    fontSize: '13px',
-    margin: '0',
-  },
-  tableValueText: {
-    color: '#0E0D0C',
-    fontSize: '14px',
-    fontWeight: '600' as const,
-    margin: '0',
-    paddingTop: '10px',
-    paddingBottom: '10px',
-  },
-  tableRowDivider: {
-    borderColor: '#F2F0EB',
-    margin: '0',
-  },
-
-  /* CTA */
-  ctaSection: {
-    paddingTop: '4px',
-  },
-  ctaBtn: {
-    backgroundColor: '#B34408',
-    color: '#ffffff',
-    padding: '12px 24px',
-    borderRadius: '8px',
-    fontSize: '14px',
-    fontWeight: '600' as const,
-    textDecoration: 'none',
-    display: 'inline-block',
-  },
-
-  /* Contact bar */
-  contactBar: {
-    backgroundColor: '#ffffff',
-    border: '1px solid #DEDAD1',
-    borderRadius: '10px',
-    padding: '18px 24px',
-    marginBottom: '16px',
-    textAlign: 'center' as const,
-  },
-  contactBarTitle: {
-    color: '#0E0D0C',
-    fontSize: '13px',
-    fontWeight: '600' as const,
-    margin: '0 0 6px',
-  },
-  contactBarLinks: {
-    color: '#6D675F',
-    fontSize: '13px',
-    margin: '0',
-  },
-  contactLink: {
-    color: '#B34408',
-    textDecoration: 'none',
-    fontWeight: '500' as const,
-  },
-
-  /* Footer */
-  footerText: {
-    color: '#6D675F',
-    fontSize: '12px',
-    textAlign: 'center' as const,
-    margin: '0',
-    lineHeight: '1.7',
-  },
-  footerLink: {
-    color: '#6D675F',
-    textDecoration: 'underline',
-  },
-} as const
