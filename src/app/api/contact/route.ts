@@ -210,38 +210,19 @@ export async function POST(request: NextRequest) {
     // ── 2. Client confirmation (best-effort) ──────────────────────────────────
     let confirmationAccepted = false
     try {
-      const confirmationHtml = await render(
-        React.createElement(ContactConfirmation, {
-          name: body.name,
-          email: body.email,
-          service_type: body.service_type,
-          budget: body.budget,
-          receivedAt,
-        }),
-      )
+      const confirmationMail = React.createElement(ContactConfirmation, {
+        name: body.name,
+        service_type: body.service_type,
+        budget: body.budget,
+      })
 
       const confirmation = await resend.emails.send(
         {
           from,
           to: body.email,
-          subject: `We received your request`,
-          html: confirmationHtml,
-          text: [
-            `Dear ${body.name},`,
-            ``,
-            `Thank you for your request! We received the following:`,
-            ``,
-            `Service:  ${body.service_type}`,
-            body.budget ? `Budget:   ${body.budget}` : '',
-            ``,
-            `We will get in touch ${CONTACT.responseTime}.`,
-            ``,
-            `Kind regards,`,
-            `NextX Agency`,
-            `nextxagency.com · ${CONTACT.phoneDisplay}`,
-          ]
-            .filter(Boolean)
-            .join('\n'),
+          subject: `We got your message`,
+          html: await render(confirmationMail),
+          text: await render(confirmationMail, { plainText: true }),
           replyTo: CONTACT.email,
           tags: [{ name: 'category', value: 'contact-confirmation' }],
         },
