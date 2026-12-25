@@ -43,7 +43,7 @@ The article page opens in the topic colour, with the cover half over the paper. 
 
 ## Nexa
 
-Nexa is the virtual assistant in the bottom right corner of every page except the concept demos. She answers questions about services and prices, takes a request for a project, and hands over to a person on WhatsApp. Her face is an orange tile with the two small squares of the logo as eyes. The chat is one script, `nexa.js`, served by the shop (repository Next-X-Dashboard) and shared by both sites; change it there. It has its own styles, and takes only `--nexa-font` and `--nexa-bottom` from this site. It always says that it is an AI.
+Nexa is the virtual assistant in the bottom right corner of every page except the concept demos. She answers questions about services and prices, takes a request for a project, and hands over to a person on WhatsApp. Her face is a block with the diagonal cut of our X, the two unequal squares of the logo as eyes, and an orange lower half that ends in a speech point (`nexa.svg` in the shop's repository). The eyes follow what the visitor types, and the lower half moves while she thinks. The chat is one script, `nexa.js`, served by the shop (repository Next-X-Dashboard) and shared by both sites; change it there. It has its own styles, and takes only `--nexa-font` and `--nexa-bottom` from this site. It always says that it is an AI.
 
 ## Emails
 
