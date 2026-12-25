@@ -18,12 +18,15 @@ const ease = [0.2, 0.7, 0.1, 1] as const
 export function ConceptBrowser({
   items,
   limit,
+  packages,
   priorityFirst = false,
   headingLevel: Heading = 'h3',
 }: {
   items: Example[]
   /** Show at most this many per filter (homepage teaser). */
   limit?: number
+  /** Package name and price per slug, shown on the card. */
+  packages?: Record<string, string>
   priorityFirst?: boolean
   /** The cards sit one level under the page's own heading: h2 on /examples, h3 under a section heading. */
   headingLevel?: 'h2' | 'h3'
@@ -97,6 +100,7 @@ export function ConceptBrowser({
                 <span className="shrink-0 text-[0.8125rem] font-semibold text-fg-2">{example.kind}</span>
               </div>
               <p className="t-small mt-2 max-w-[44ch]">{example.summary}</p>
+              {packages?.[example.slug] && <p className="mt-3 text-[0.9375rem] font-semibold">{packages[example.slug]}</p>}
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <WantThis example={example} label="I want this" variant="quiet" />
                 <Link href={`/examples/${example.slug}`} className="link-arrow link-line text-[0.9375rem]">Open demo <Arrow /></Link>

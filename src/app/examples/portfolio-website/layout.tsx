@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
+import { Familjen_Grotesk } from 'next/font/google'
 import { socialImage } from '@/lib/seo'
+
+const display = Familjen_Grotesk({ subsets: ['latin'], variable: '--demo-display', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Studio Vibe - Creative Portfolio Demo',
@@ -16,5 +19,5 @@ export const metadata: Metadata = {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children
+  return <div className={display.variable}>{children}</div>
 }

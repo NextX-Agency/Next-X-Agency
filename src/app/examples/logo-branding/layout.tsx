@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
+import { Caprasimo, Hanken_Grotesk } from 'next/font/google'
 import { socialImage } from '@/lib/seo'
+
+const display = Caprasimo({ subsets: ['latin'], variable: '--demo-display', display: 'swap', weight: '400' })
+const text = Hanken_Grotesk({ subsets: ['latin'], variable: '--demo-text', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Savana Coffee - Brand Identity Demo',
@@ -16,5 +20,5 @@ export const metadata: Metadata = {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children
+  return <div className={`${display.variable} ${text.variable}`}>{children}</div>
 }

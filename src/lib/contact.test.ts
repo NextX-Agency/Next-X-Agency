@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { contactBudgets } from './contact-validation'
 import { CONTACT, TEL_HREF, MAIL_HREF, whatsappHref } from './contact'
-import { allServices, findService, serviceCategories, serviceLabel, websiteFrom } from '@/content/services'
+import { allServices, findService, serviceCategories, websiteFrom } from '@/content/services'
 import { examples } from '@/content/examples'
 
 function sourceFiles(dir: string): string[] {
@@ -79,13 +79,13 @@ describe('service catalogue', () => {
     const form = files.find(({ path }) => path.endsWith('components/ContactForm.tsx'))!
     // The dropdown is built by mapping over the catalogue, never typed out.
     expect(form.text).toContain('serviceCategories.map')
-    expect(form.text).toContain('serviceLabel(service, category)')
+    expect(form.text).toContain('value={service.name}')
   })
 
   it('resolves every ?service= value the site and the prototypes link to', () => {
     for (const service of allServices) {
       expect(findService(service.id)?.id).toBe(service.id)
-      expect(findService(serviceLabel(service, service.category))?.id).toBe(service.id)
+      expect(findService(service.name)?.id).toBe(service.id)
       for (const alias of service.aliases ?? []) expect(findService(alias)?.id).toBe(service.id)
     }
     const linked = files.flatMap(({ text }) =>

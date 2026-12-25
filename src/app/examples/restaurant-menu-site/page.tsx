@@ -1,37 +1,147 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
+import { DemoMap } from '../_components/DemoMap'
 import { DemoOutro } from '../_components/DemoOutro'
-import styles from './warung.module.css'
+import s from './warung.module.css'
 
-const dishes = [
-  { name: 'Roti kip', type: 'Roti', description: 'Curried chicken, potato, yardlong beans and fresh pickle.', price: 68 },
-  { name: 'Vegetarian roti', type: 'Roti', description: 'Curried potato, yardlong beans, egg and vegetables.', price: 55 },
-  { name: 'Nasi kip', type: 'Rice & bami', description: 'Fried rice, spiced chicken, vegetables and egg.', price: 62 },
-  { name: 'Moksi alesi', type: 'Rice & bami', description: 'Rice with chicken, salted meat, vegetables and pickle.', price: 72 },
-  { name: 'Bami with chicken', type: 'Rice & bami', description: 'Fried noodles with chicken and fresh vegetables.', price: 64 },
-  { name: 'Fried fish', type: 'Fish', description: 'Crispy fish with fries and cucumber.', price: 78 },
-  { name: 'Ginger beer', type: 'Drinks', description: 'Fresh, spicy and served cold.', price: 18 },
-  { name: 'Markoesa', type: 'Drinks', description: 'A glass of tropical refreshment.', price: 16 },
+const menu = [
+  { title: 'Roti', dishes: [['Roti kip', 'Chicken masala, potato, yardlong beans, egg', 165], ['Roti lam', 'Slow-cooked lamb, potato, yardlong beans', 210], ['Vegetarian roti', 'Pumpkin, potato, yardlong beans, egg', 140]] },
+  { title: 'Javanese', dishes: [['Saoto', 'Clear chicken soup, rice, bean sprouts, crispy potato', 120], ['Nasi goreng', 'Fried rice, sweet soy chicken, fried plantain', 150], ['Bami goreng', 'Fried noodles, sweet soy chicken, pickle', 150], ['Petjel', 'Steamed vegetables with peanut sauce', 95]] },
+  { title: 'Creole', dishes: [['Moksi alesi', 'Rice cooked with salted meat, chicken and coconut', 170], ['Pom', 'Oven dish of pomtayer and chicken, on bread or with rice', 135]] },
+  { title: 'Drinks and sweet', dishes: [['Dawet', 'Coconut milk, lemongrass syrup, ice', 55], ['Ginger beer', 'Made here. It bites.', 45], ['Bojo', 'Cassava and coconut cake', 50]] },
+] as const
+
+/** Opening hours in Paramaribo (UTC-3 all year). Index 0 is Sunday. */
+const hours: ([number, number] | null)[] = [[16, 22], null, [11, 21], [11, 21], [11, 21], [11, 23], [11, 23]]
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+/** The day and minute it is in Paramaribo, or null while the server renders. */
+const subscribe = (tick: () => void) => {
+  const timer = setInterval(tick, 30_000)
+  return () => clearInterval(timer)
+}
+const paramariboMinute = () => Math.floor((Date.now() - 3 * 3_600_000) / 60_000)
+
+function openStatus(minute: number) {
+  const now = new Date(minute * 60_000)
+  const day = now.getUTCDay()
+  const today = hours[day]
+  const time = now.getUTCHours()
+  if (today && time >= today[0] && time < today[1]) return { day, open: true, text: `Open now, until ${today[1]}:00` }
+  if (today && time < today[0]) return { day, open: false, text: `Opens today at ${today[0]}:00` }
+  let next = (day + 1) % 7
+  while (!hours[next]) next = (next + 1) % 7
+  return { day, open: false, text: `Closed now, opens ${days[next]} at ${hours[next]![0]}:00` }
+}
+
+const board = [
+  { name: 'Saoto', image: '/demo-assets/warung-saoto.webp' },
+  { name: 'Nasi goreng', image: '/demo-assets/warung-nasi.webp' },
+  { name: 'Pom', image: '/demo-assets/warung-pom.webp' },
+  { name: 'Dawet', image: '/demo-assets/warung-dawet.webp' },
 ]
-const categories = ['All', 'Roti', 'Rice & bami', 'Fish', 'Drinks']
 
 export default function WarungIndahPage() {
-  const [category, setCategory] = useState('All')
-  const [sent, setSent] = useState(false)
-  const [reservation, setReservation] = useState({ date: '', time: '', guests: '', name: '' })
-  const shown = category === 'All' ? dishes : dishes.filter(dish => dish.type === category)
-  return <div className={styles.site}>
-    <div className={styles.concept}>FICTIONAL RESTAURANT CONCEPT <span>✳</span> DESIGN BY NEXTX AGENCY</div>
-    <header className={styles.header}><a className={styles.logo} href="#top">warung<span>indah</span><b>✳</b></a><nav aria-label="Main navigation"><a href="#story">Our story</a><a href="#menu">Menu</a><a href="#visit">Visit us</a></nav><a className={styles.headerLink} href="#book">Book a table ↗</a></header>
-    <main id="top">
-      <section className={styles.hero}><Image src="/demo-assets/warung-roti-table.webp" alt="Roti with chicken, potato and vegetables on a warm wooden table" fill priority sizes="100vw" className={styles.heroImage}/><div className={styles.heroShade}/><div className={styles.heroKicker}>SURINAMESE KITCHEN <span>·</span> PARAMARIBO</div><div className={styles.heroContent}><p className={styles.eyebrow}>THE TASTE OF TOGETHER</p><h1>Come in.<br/><em>Pull up a chair.</em></h1><p>From the first bite of roti to the last conversation at the table. At Indah there is always room for you.</p><div className={styles.heroActions}><a href="#menu" className={styles.button}>Explore our menu <span>↗</span></a><a href="#book" className={styles.underLink}>Book a table →</a></div></div><a className={styles.scroll} href="#story">SCROLL TO DISCOVER ↓</a></section>
-      <section id="story" className={styles.intro}><div className={styles.sectionLine}><span>THE FEELING</span><span>A place to come home to</span></div><div className={styles.introGrid}><div className={styles.flower}>✳</div><h2>A full table.<br/>A warm <em>welcome.</em></h2><div className={styles.introCopy}><p>The best moments start with something good on the table. Our kitchen brings familiar Surinamese flavours together with the calm to really enjoy them.</p><a href="#menu">Taste it yourself ↗</a></div></div></section>
-      <div className={styles.ribbon} aria-hidden="true">ROTI ✳ NASI ✳ BAMI ✳ EATING TOGETHER ✳ ROTI ✳ NASI ✳</div>
-      <section id="menu" className={styles.menu}><div className={styles.menuHeading}><div><p className={styles.eyebrow}>THE MENU</p><h2>What are you<br/><em>in the mood for?</em></h2></div><p>From a quick lunch to a long dinner: pick something that makes you happy.</p></div><div className={styles.menuGrid}><div className={styles.foodImage}><Image src="/demo-assets/warung-roti-table.webp" alt="Roti kip with yardlong beans and cucumber" fill sizes="(min-width:900px) 40vw, 100vw" className={styles.foodPhoto}/><div><span>FROM OUR KITCHEN</span><strong>Roti kip</strong></div></div><div><div className={styles.tabs} role="tablist" aria-label="Menu categories">{categories.map(item=><button type="button" role="tab" aria-selected={category===item} className={category===item?styles.selected:''} key={item} onClick={()=>setCategory(item)}>{item}</button>)}</div><div role="tabpanel">{shown.map(dish=><article className={styles.dish} key={dish.name}><div><h3>{dish.name}</h3><p>{dish.description}</p></div><strong>SRD {dish.price}</strong></article>)}</div><p className={styles.note}>Sample menu for a fictional restaurant. Dishes and prices are illustrative.</p></div></div></section>
-      <section id="visit" className={styles.visit}><div><p className={styles.eyebrow}>COME BY</p><h2>Good company<br/>starts <em>here.</em></h2></div><div className={styles.visitDetails}><div><span>FIND US</span><strong>Paramaribo, Suriname</strong><p>Sample location for this concept.</p></div><div><span>OPENING HOURS</span><strong>Monday – Saturday</strong><p>11:30 – 21:00 · illustrative hours</p></div><a href="#book">Book a table ↗</a></div></section>
-      <section id="book" className={styles.booking}><div><p className={styles.eyebrow}>BOOK</p><h2>There is a seat<br/><em>waiting for you.</em></h2><p>A few details show how simple booking on a restaurant site can be.</p><small>DEMO FLOW · NOTHING IS SENT</small></div>{sent?<div className={styles.confirm} role="status"><span>✳</span><h3>Your request is ready.</h3><p>{reservation.name}, you chose {reservation.date} at {reservation.time} for {reservation.guests} people. This is a demo; no booking was made.</p><button type="button" onClick={()=>setSent(false)}>Try again ↗</button></div>:<form className={styles.form} onSubmit={event=>{event.preventDefault();setSent(true)}}><div><label>Date<input required type="date" min={new Date().toISOString().split('T')[0]} value={reservation.date} onChange={event=>setReservation({...reservation,date:event.target.value})}/></label><label>Time<select required value={reservation.time} onChange={event=>setReservation({...reservation,time:event.target.value})}><option value="">Choose a time</option><option>18:00</option><option>19:30</option><option>20:00</option></select></label></div><div><label>Guests<select required value={reservation.guests} onChange={event=>setReservation({...reservation,guests:event.target.value})}><option value="">Choose a number</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></label><label>Name<input required placeholder="Your name" autoComplete="name" value={reservation.name} onChange={event=>setReservation({...reservation,name:event.target.value})}/></label></div><button type="submit">Review your request ↗</button></form>}</section>
-    </main><footer className={styles.footer}><a className={styles.logo} href="#top">warung<span>indah</span><b>✳</b></a><span>A fictional restaurant concept, designed by NextX Agency.</span><a href="#top">Back to top ↑</a></footer><DemoOutro/>
-  </div>
+  const minute = useSyncExternalStore<number | null>(subscribe, paramariboMinute, () => null)
+  const status = minute === null ? null : openStatus(minute)
+  const [guests, setGuests] = useState(2)
+  const [booked, setBooked] = useState<{ day: string; time: string; name: string } | null>(null)
+
+  return (
+    <div className={s.site} id="top">
+      <header className={s.front}>
+        <div className={s.awning} aria-hidden="true" />
+        <nav aria-label="Warung Indah">
+          <a href="#menu">Menu</a><a href="#find">Hours and map</a><a href="#book">Book a table</a>
+        </nav>
+        <p className={s.status} data-open={status?.open ?? false} aria-live="polite">{status?.text ?? 'Tuesday to Sunday'}</p>
+      </header>
+
+      <main>
+        <section className={s.hero}>
+          <div className={s.sign}>
+            <h1>Warung Indah</h1>
+            <p>Roti, saoto and pom from one small kitchen in Blauwgrond.</p>
+          </div>
+          <div className={s.plate}>
+            <Image src="/demo-assets/warung-roti-table.webp" alt="Roti with chicken masala, potato and yardlong beans" fill priority sizes="100vw" />
+          </div>
+          <a href="#menu" className={s.today}>Today: roti kip <b>SRD 165</b></a>
+        </section>
+
+        <section id="menu" className={s.menu}>
+          <h2>Menu</h2>
+          <div className={s.columns}>
+            {menu.map((group) => (
+              <div key={group.title}>
+                <h3>{group.title}</h3>
+                <ul>
+                  {group.dishes.map(([name, what, price]) => (
+                    <li key={name}><p><b>{name}</b><i aria-hidden="true" /><b>{price}</b></p><p>{what}</p></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className={s.small}>Prices in SRD. Sambal is free. Ask for it mild if you are not sure.</p>
+        </section>
+
+        <section className={s.photos} aria-label="From the kitchen">
+          {board.map((dish) => <figure key={dish.name}><Image src={dish.image} alt={dish.name} fill sizes="(min-width: 700px) 25vw, 50vw" /><figcaption>{dish.name}</figcaption></figure>)}
+        </section>
+
+        <section id="find" className={s.find}>
+          <div className={s.hours}>
+            <h2>We cook when</h2>
+            <table><tbody>
+              {[1, 2, 3, 4, 5, 6, 0].map((day) => (
+                <tr key={day} data-today={status?.day === day || undefined}><th scope="row">{days[day]}</th><td>{hours[day] ? `${hours[day]![0]}:00 – ${hours[day]![1]}:00` : 'Closed'}</td></tr>
+              ))}
+            </tbody></table>
+          </div>
+          <div className={s.map}><DemoMap street="J.S. Greenstraat" crossing="Rahemalweg" place="Warung Indah" /></div>
+        </section>
+
+        <section id="book" className={s.book}>
+          {booked ? (
+            <div role="status">
+              <h2>See you {booked.day}, {booked.name}</h2>
+              <p>A table for {guests} at {booked.time}. This is a demo, so no table is really waiting.</p>
+              <button type="button" onClick={() => setBooked(null)}>Change the booking</button>
+            </div>
+          ) : (
+            <form onSubmit={(event) => {
+              event.preventDefault()
+              const data = new FormData(event.currentTarget)
+              setBooked({ day: String(data.get('day')), time: String(data.get('time')), name: String(data.get('name')) })
+            }}>
+              <h2>Keep a table for us</h2>
+              <p className={s.sentence}>
+                <span>We are with
+                  <span className={s.stepper}>
+                    <button type="button" aria-label="One guest less" disabled={guests === 1} onClick={() => setGuests(guests - 1)}>−</button>
+                    <output aria-label="Guests">{guests}</output>
+                    <button type="button" aria-label="One guest more" disabled={guests === 12} onClick={() => setGuests(guests + 1)}>+</button>
+                  </span></span>{' '}
+                <label>on <select name="day" defaultValue="Friday">{days.filter((_, index) => hours[index]).map((day) => <option key={day}>{day}</option>)}</select></label>{' '}
+                <label>at <select name="time" defaultValue="19:00"><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option></select></label>{' '}
+                <label>under the name <input name="name" required autoComplete="name" placeholder="your name" /></label>
+              </p>
+              <button type="submit">Book the table</button>
+            </form>
+          )}
+        </section>
+      </main>
+
+      <footer className={s.footer}>
+        <p className={s.footName}>Warung Indah</p>
+        <address>J.S. Greenstraat 00, Blauwgrond, Paramaribo<br />Call or WhatsApp 000-0000</address>
+        <p>Take-away is ready in 20 minutes. Bring your own container and get a free dawet.</p>
+        <div className={s.awning} aria-hidden="true" />
+      </footer>
+      <DemoOutro />
+    </div>
+  )
 }

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
+import { Onest } from 'next/font/google'
 import { socialImage } from '@/lib/seo'
+
+const display = Onest({ subsets: ['latin'], variable: '--demo-display', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'ShopPlaza Redesign - UX/UI Concept Case',
@@ -16,5 +19,5 @@ export const metadata: Metadata = {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children
+  return <div className={display.variable}>{children}</div>
 }

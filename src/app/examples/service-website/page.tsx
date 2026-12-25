@@ -2,33 +2,179 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
+import { DemoMap } from '../_components/DemoMap'
 import { DemoOutro } from '../_components/DemoOutro'
-import './style.css'
+import { useDemoPage } from '../_components/useDemoPage'
+import s from './denta.module.css'
 
-const care = [
-  ['Preventive care', 'A clear picture of your oral health, with advice for your everyday life.'],
-  ['Restorative care', 'Repair with attention to comfort, function and a natural result.'],
-  ['Oral hygiene', 'Professional cleaning and practical guidance for a healthy foundation.'],
-  ['Cosmetic care', 'An open conversation about options, wishes and what suits you.'],
+const treatments = [
+  { name: 'Check-up', minutes: 30, price: 'SRD 450', short: 'Twice a year, with X-rays when needed.', steps: ['We look at teeth, gums and old fillings.', 'You see the X-ray on the screen next to the chair.', 'You go home with a written plan and its price.'] },
+  { name: 'Cleaning', minutes: 40, price: 'SRD 600', short: 'Tartar and stains, plus advice for at home.', steps: ['The hygienist removes tartar above and under the gum line.', 'We polish away coffee and tea stains.', 'You get the right brush size for the gaps between your teeth.'] },
+  { name: 'Filling', minutes: 45, price: 'from SRD 850', short: 'White fillings, matched to your tooth.', steps: ['We numb the tooth and wait until you feel nothing.', 'The decay comes out and the filling goes in, layer by layer.', 'We check your bite before you leave the chair.'] },
+  { name: 'Root canal', minutes: 90, price: 'from SRD 3,200', short: 'Saves a tooth that would otherwise be pulled.', steps: ['An X-ray shows how deep the infection goes.', 'We clean and seal the canals, often in one visit.', 'A crown can follow later. You decide after we give the price.'] },
+  { name: 'Braces and aligners', minutes: 60, price: 'after intake', short: 'For children and adults.', steps: ['A scan replaces the bite of putty.', 'You see the expected result before you say yes.', 'Check-ups every six weeks, on a fixed weekday.'] },
 ]
-const dates = ['Wed 24 Sep', 'Thu 25 Sep', 'Fri 26 Sep']
-const times = ['09:30', '11:00', '14:30', '16:00']
+const slots: Record<string, string[]> = { Mon: ['08:30', '11:15'], Tue: ['09:00', '14:30', '15:45'], Wed: ['10:30'], Thu: ['08:30', '13:00', '16:15'], Fri: ['09:45', '11:00'] }
+const team = [
+  { name: 'Dr. S. Ramdin', role: 'Dentist, root canals', speaks: 'Dutch, English, Sarnami' },
+  { name: 'Dr. M. Pinas', role: 'Dentist, children', speaks: 'Dutch, Sranantongo' },
+  { name: 'L. Wongso', role: 'Oral hygienist', speaks: 'Dutch, English, Javanese' },
+]
+const pages = [['home', 'Home'], ['treatments', 'Treatments'], ['practice', 'Practice'], ['contact', 'Contact']] as const
 
-export default function ServiceWebsitePage() {
+function Logo() {
+  return (
+    <a href="#/home" className={s.logo} aria-label="DentaCare, home">
+      <svg viewBox="0 0 32 36" aria-hidden="true"><path d="M16 5.500C12.500 1.500 2 1 2 11.500c0 6 3 9 4 14.500.700 4 1.500 8 4 8 3.200 0 2.200-10 6-10s2.800 10 6 10c2.500 0 3.300-4 4-8 1-5.500 4-8.500 4-14.500C30 1 19.500 1.500 16 5.500Z" fill="currentColor" /></svg>
+      DentaCare
+    </a>
+  )
+}
+
+export default function DentaCarePage() {
+  const page = useDemoPage('home')
+  const [slot, setSlot] = useState('')
   const [treatment, setTreatment] = useState('')
-  const [date, setDate] = useState('')
-  const [time, setTime] = useState('')
-  const [submitted, setSubmitted] = useState(false)
-  return <div className="forma" id="start">
-    <div className="forma-disclosure">Fictional practice · interactive website concept by NextX</div>
-    <header className="forma-header"><a href="#start" className="forma-logo">denta<span>care.</span><small>PARAMARIBO</small></a><nav aria-label="Practice navigation"><a href="#vision">Our vision</a><a href="#care">Treatments</a><a href="#appointment">Appointment</a></nav><a className="forma-cta" href="#appointment">Plan your visit ↗</a></header>
-    <main>
-      <section className="forma-hero"><div className="forma-hero-copy"><p className="forma-overline">✳ &nbsp; A different take on dental care</p><h1>Care that<br /><em>feels right.</em></h1><p>A calm moment for yourself. Attention for your questions. And dental care that starts with listening.</p><a href="#appointment" className="forma-pill">Book an appointment <span>↗</span></a><div className="forma-hero-foot"><span>DENTACARE / PARAMARIBO</span><span>SCROLL TO DISCOVER ↓</span></div></div><div className="forma-hero-image"><Image src="/demo-assets/denta-room.jpg" alt="A bright treatment room, pictured for this fictional practice" fill priority sizes="(min-width:900px) 47vw, 100vw" /><div className="forma-stamp">room for<br /><i>a smile</i><b>✳</b></div></div></section>
-      <div className="forma-ticker"><span>TIME FOR YOU</span><b>✳</b><span>CLEAR ADVICE</span><b>✳</b><span>WITH CARE</span><b>✳</b><span>TIME FOR YOU</span></div>
-      <section className="forma-vision" id="vision"><p className="forma-overline">OUR VISION</p><div><h2>A visit to the dentist can <em>feel different.</em></h2><div className="forma-vision-detail"><p>We take the time to understand what you need. We explain the options clearly and make a plan together that suits you.</p><span>✳</span></div></div></section>
-      <section className="forma-care" id="care"><div className="forma-care-head"><p className="forma-overline">WHAT WE DO</p><h2>Care with<br /><em>room for you.</em></h2><p>From a first introduction to the care that follows. Open a treatment to see more.</p></div><div className="forma-care-list">{care.map(([title, description]) => <details key={title}><summary><small>✳</small><strong>{title}</strong><span>↗</span></summary><p>{description}</p></details>)}</div></section>
-      <section className="forma-statement"><small>A practice for people.</small><p>Good care starts with <em>trust.</em></p><span>✳</span></section>
-      <section className="forma-appointment" id="appointment"><div><p className="forma-overline">COME BY</p><h2>The first step<br />is <em>simple.</em></h2><p>Pick a treatment and a time in this interactive concept demo. This form does not send or store any data.</p><aside><small>GOOD TO KNOW</small><p>You do not need to know in advance exactly which treatment you need. A first conversation helps work that out together.</p></aside></div><div className="forma-booking">{submitted ? <div className="forma-confirmation"><b>✳</b><h3>Your choice is ready.</h3><p>This is a demonstration. No appointment was made and no data was sent.</p><button type="button" onClick={() => { setSubmitted(false); setTreatment(''); setDate(''); setTime('') }}>Start over ↗</button></div> : <form onSubmit={event => { event.preventDefault(); setSubmitted(true) }}><small>BOOK A TIME / DEMO</small><h3>When will we see you?</h3><fieldset><legend>What would you like to come in for?</legend><div className="forma-choices">{care.map(([title]) => <button type="button" aria-pressed={treatment === title} key={title} onClick={() => setTreatment(title)}>{title}</button>)}</div></fieldset><fieldset><legend>Choose a day</legend><div className="forma-choices forma-dates">{dates.map(item => <button type="button" aria-pressed={date === item} key={item} onClick={() => { setDate(item); setTime('') }}>{item}</button>)}</div></fieldset><fieldset><legend>Choose a time</legend><div className="forma-choices forma-times">{times.map(item => <button type="button" aria-pressed={time === item} disabled={!date} key={item} onClick={() => setTime(item)}>{item}</button>)}</div></fieldset><button type="submit" className="forma-submit" disabled={!treatment || !date || !time}>Review your choice <span>↗</span></button></form>}</div></section>
-    </main><footer className="forma-footer"><a href="#start" className="forma-logo">denta<span>care.</span><small>PARAMARIBO</small></a><p>A fictional practice, designed as an interactive NextX concept.</p><a href="#start">Back to top ↑</a></footer><DemoOutro />
-  </div>
+  const [sent, setSent] = useState(false)
+
+  const board = (
+    <div className={s.board} role="group" aria-label="Free times this week">
+      {Object.entries(slots).map(([day, times]) => (
+        <div key={day}>
+          <b>{day}</b>
+          {times.map((time) => {
+            const value = `${day} ${time}`
+            return <button key={time} type="button" aria-pressed={slot === value} aria-label={value} onClick={() => { setSlot(value); setSent(false) }}>{time}</button>
+          })}
+        </div>
+      ))}
+    </div>
+  )
+
+  return (
+    <div className={s.site}>
+      <header className={s.header}>
+        <Logo />
+        <nav aria-label="DentaCare">
+          {pages.map(([id, label]) => <a key={id} href={`#/${id}`} aria-current={page === id ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <p>Call <b>000-000</b></p>
+      </header>
+
+      <main>
+        {page === 'treatments' ? (
+          <section className={s.page}>
+            <h1>Treatments and prices</h1>
+            <p className={s.lead}>You hear the exact price before we start. These are the prices for adults without insurance.</p>
+            <div className={s.treatments}>
+              {treatments.map((item, index) => (
+                <details key={item.name} open={index === 0} name="treatment">
+                  <summary><h2>{item.name}</h2><span>{item.minutes} min</span><b>{item.price}</b></summary>
+                  <div>
+                    <ol>{item.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+                    <a className={s.button} href="#/contact" onClick={() => setTreatment(item.name)}>Book {item.name.toLowerCase()}</a>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+        ) : page === 'practice' ? (
+          <>
+            <section className={s.practice}>
+              <div>
+                <h1>Three chairs, no waiting room full of people</h1>
+                <p className={s.lead}>We plan one patient per chair per half hour. If we run late, you get a message before you leave home.</p>
+              </div>
+              <div className={s.practicePhoto}><Image src="/demo-assets/denta-room.jpg" alt="Treatment room with a turquoise chair and daylight from the left" fill priority sizes="(min-width: 900px) 50vw, 100vw" /></div>
+            </section>
+            <section className={s.team}>
+              <h2>Who you will meet</h2>
+              <ul>{team.map((person) => <li key={person.name}><h3>{person.name}</h3><p>{person.role}</p><p>Speaks {person.speaks}</p></li>)}</ul>
+            </section>
+          </>
+        ) : page === 'contact' ? (
+          <section className={s.contact}>
+            <div>
+              <h1>Make an appointment</h1>
+              {sent ? (
+                <div className={s.done} role="status">
+                  <h2>{slot} is set aside for you</h2>
+                  <p>On the real site you would now get a confirmation by WhatsApp. In this demo nothing was sent.</p>
+                  <button type="button" className={s.button} onClick={() => { setSent(false); setSlot('') }}>Choose another time</button>
+                </div>
+              ) : (
+                <form onSubmit={(event) => { event.preventDefault(); if (slot) setSent(true) }}>
+                  <fieldset><legend>Pick a free time</legend>{board}</fieldset>
+                  <label>What is it for?
+                    <select required value={treatment} onChange={(event) => setTreatment(event.target.value)}>
+                      <option value="">Choose a treatment</option>
+                      {treatments.map((item) => <option key={item.name}>{item.name}</option>)}
+                      <option>I am not sure</option>
+                    </select>
+                  </label>
+                  <div className={s.pair}>
+                    <label>Name<input required autoComplete="name" /></label>
+                    <label>Phone or WhatsApp<input required type="tel" autoComplete="tel" /></label>
+                  </div>
+                  <button type="submit" className={s.button} disabled={!slot}>{slot ? `Book ${slot}` : 'Pick a time first'}</button>
+                </form>
+              )}
+            </div>
+            <div className={s.map}><DemoMap street="Kwattaweg" crossing="Tweede Zijstraat" place="DentaCare" /></div>
+          </section>
+        ) : (
+          <>
+            <section className={s.hero}>
+              <div className={s.heroCopy}>
+                <h1>Your dentist on the Kwattaweg</h1>
+                <p className={s.lead}>Check-ups, cleanings and fillings. You know the price before we start.</p>
+              </div>
+              <div className={s.heroPhoto}><Image src="/demo-assets/denta-room.jpg" alt="Treatment room with a turquoise chair" fill priority sizes="(min-width: 900px) 42vw, 100vw" /></div>
+              <div className={s.heroBoard}>
+                <h2>Free this week</h2>
+                {board}
+                <a className={s.button} href="#/contact">{slot ? `Book ${slot}` : 'See all times'}</a>
+              </div>
+            </section>
+
+            <section className={s.visit}>
+              <h2>Your first visit takes 40 minutes</h2>
+              <ol>
+                <li><b>10 min</b><p>We talk. What hurts, what scares you, what you already tried.</p></li>
+                <li><b>15 min</b><p>We look, with photos and an X-ray.</p></li>
+                <li><b>15 min</b><p>You get a plan with prices. Nothing starts until you say so.</p></li>
+              </ol>
+            </section>
+
+            <section className={s.prices}>
+              <h2>What it costs</h2>
+              <ul>{treatments.slice(0, 4).map((item) => <li key={item.name}><h3>{item.name}</h3><p>{item.short}</p><b>{item.price}</b></li>)}</ul>
+              <a href="#/treatments" className={s.textLink}>All treatments explained</a>
+            </section>
+
+            <section className={s.pain}>
+              <h2>In pain right now?</h2>
+              <p>Call before 10:00 and we see you the same day. Outside opening hours the voicemail tells you which dentist is on duty.</p>
+              <b>000-000</b>
+            </section>
+          </>
+        )}
+      </main>
+
+      <footer className={s.footer}>
+        <div><Logo /><p>Kwattaweg 000<br />Paramaribo</p><p>Parking behind the building. The entrance has no steps.</p></div>
+        <table>
+          <caption>Opening hours</caption>
+          <tbody>
+            <tr><th scope="row">Mon, Thu</th><td>08:00 – 17:00</td></tr>
+            <tr><th scope="row">Tue, Wed</th><td>08:00 – 16:30</td></tr>
+            <tr><th scope="row">Friday</th><td>08:00 – 13:00</td></tr>
+            <tr><th scope="row">Weekend</th><td>Emergency line</td></tr>
+          </tbody>
+        </table>
+        <nav aria-label="Footer">{pages.map(([id, label]) => <a key={id} href={`#/${id}`}>{label}</a>)}</nav>
+      </footer>
+      <DemoOutro />
+    </div>
+  )
 }

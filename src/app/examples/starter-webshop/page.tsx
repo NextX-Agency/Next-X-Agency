@@ -1,46 +1,181 @@
 'use client'
 
 import Image from 'next/image'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import { DemoDialog } from '../_components/DemoDialog'
 import { DemoOutro } from '../_components/DemoOutro'
-import { useEscape } from '../_components/useEscape'
-import './style.css'
+import s from './bloom.module.css'
 
-type Product = { name: string; category: string; price: number; size: string; image: string; note: string }
+type Product = { name: string; kind: string; price: number; sizes: string[]; image: string; note: string; fabric: string }
 const products: Product[] = [
-  { name: 'Linen overshirt', category: 'Layers', price: 285, size: 'XS–L', image: '/demo-assets/bloom-collection.webp', note: 'A light layer for days that run long.' },
-  { name: 'Rib tank / sand', category: 'Tops', price: 96, size: 'XS–XL', image: '/demo-assets/bloom-tank.jpg', note: 'Soft, simple and made to be worn often.' },
-  { name: 'Soft trouser / olive', category: 'Bottoms', price: 220, size: 'XS–L', image: '/demo-assets/bloom-trouser.jpg', note: 'A relaxed silhouette with room to move.' },
-  { name: 'Sundown scarf', category: 'Objects', price: 75, size: 'One size', image: '/demo-assets/bloom-scarf.jpg', note: 'The small detail that brings it all together.' },
+  { name: 'Red linen dress', kind: 'Dresses', price: 985, sizes: ['S', 'M', 'L', 'XL'], image: '/demo-assets/bloom-red-dress.webp', note: 'Wide cut, so the wind gets through.', fabric: 'Linen. Wash at 30, dry in the shade.' },
+  { name: 'Linen overshirt', kind: 'Tops', price: 720, sizes: ['S', 'M', 'L'], image: '/demo-assets/bloom-overshirt.webp', note: 'For offices where the airco is always too cold.', fabric: 'Linen. Softer after every wash.' },
+  { name: 'Olive trousers', kind: 'Trousers', price: 640, sizes: ['S', 'M', 'L', 'XL'], image: '/demo-assets/bloom-trousers.webp', note: 'Elastic at the back, pockets that hold a phone.', fabric: 'Linen and cotton.' },
+  { name: 'Terracotta scarf', kind: 'Extras', price: 210, sizes: ['One size'], image: '/demo-assets/bloom-scarf-terracotta.webp', note: 'Hair, shoulders or around your bag.', fabric: 'Cotton, 90 by 90 cm.' },
+  { name: 'Red top-handle bag', kind: 'Extras', price: 1450, sizes: ['One size'], image: '/demo-assets/bloom-bag.webp', note: 'Fits a wallet, keys, phone and a small umbrella.', fabric: 'Leather, with a removable strap.' },
+  { name: 'White eyelet dress', kind: 'Dresses', price: 890, sizes: ['S', 'M', 'L'], image: '/demo-assets/bloom-white-dress.webp', note: 'Lined, so it does not show through.', fabric: 'Cotton. Iron on the inside.' },
 ]
-const categories = ['All pieces', 'Layers', 'Tops', 'Bottoms', 'Objects']
+const kinds = ['Everything', 'Dresses', 'Tops', 'Trousers', 'Extras']
+const srd = (amount: number) => `SRD ${amount.toLocaleString('en-US')}`
 
-export default function BloomBoutiquePage() {
-  const [category, setCategory] = useState('All pieces')
-  const [cart, setCart] = useState<Product[]>([])
-  const [selected, setSelected] = useState<Product | null>(null)
-  const [cartOpen, setCartOpen] = useState(false)
-  const [checkout, setCheckout] = useState(false)
-  useEscape(Boolean(selected || cartOpen || checkout), () => { setSelected(null); setCartOpen(false); setCheckout(false) })
-  const shown = useMemo(() => category === 'All pieces' ? products : products.filter(item => item.category === category), [category])
-  const add = (product: Product) => setCart(items => items.some(item => item.name === product.name) ? items : [...items, product])
-  const total = cart.reduce((sum, item) => sum + item.price, 0)
+type Line = { product: Product; size: string; count: number }
 
-  return <div className="bloom" id="top">
-    <div className="bloom-disclosure">Fictional collection · interactive webshop concept by NextX</div>
-    <header className="bloom-header"><a href="#top" className="bloom-logo">bloom<span>®</span></a><nav aria-label="Boutique navigation"><a href="#collection">Collection</a><a href="#editorial">The edit</a><a href="#about">About</a></nav><button type="button" onClick={() => setCartOpen(true)} className="bloom-bag">Your bag <span>{cart.length}</span></button></header>
-    <main>
-      <section className="bloom-hero"><div className="bloom-hero-image"><Image unoptimized src="/demo-assets/bloom-collection.webp" alt="Linen and soft silhouettes from the fictional Bloom collection" fill priority sizes="(min-width:900px) 57vw, 100vw" /><span className="bloom-vertical">THE WARM WEATHER EDIT</span><div className="bloom-image-label">MADE FOR<br />LIVING IN.</div></div><div className="bloom-hero-copy"><div className="bloom-season"><span>NEW COLLECTION / 2026</span><span>PARAMARIBO, SR</span></div><p className="bloom-overline">TROPICAL CONTEMPORARY</p><h1>Wear the<br /><em>feeling.</em></h1><p className="bloom-intro">Easy shapes. Sun-warmed color. A smaller wardrobe for bigger days.</p><a className="bloom-arrow-link" href="#collection">Explore the collection <span>↗</span></a><div className="bloom-hero-bottom">EVERYDAY PIECES / EXTRAORDINARY LIGHT</div></div></section>
-      <div className="bloom-ticker"><span>A LITTLE LESS, A LOT MORE YOU</span><b>✳</b><span>THE ART OF GETTING DRESSED</span><b>✳</b><span>A LITTLE LESS, A LOT MORE YOU</span></div>
-      <section className="bloom-intro-section" id="about"><small>THE IDEA</small><h2>For everywhere<br />the day <em>takes you.</em></h2><p>A concept collection for tropical everyday life. Relaxed shapes and calm colour, designed to go together without effort.</p></section>
-      <section className="bloom-collection" id="collection"><div className="bloom-section-head"><div><small>THE COLLECTION</small><h2>Considered pieces.<br /><em>Easy living.</em></h2></div><p>A small edit for warm days.<br />Filter, look at the details and add pieces to your bag.</p></div><div className="bloom-filters" aria-label="Product filters">{categories.map(item => <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div><div className="bloom-grid">{shown.map(product => <article key={product.name} className="bloom-product"><button type="button" onClick={() => setSelected(product)} className="bloom-product-image" aria-label={`View ${product.name}`}><Image unoptimized src={product.image} alt={product.name} fill sizes="(min-width:1100px) 25vw, (min-width:600px) 50vw, 100vw" /><span>VIEW PIECE ↗</span></button><div className="bloom-product-info"><div><small>THE BLOOM EDIT</small><h3>{product.name}</h3><p>{product.category} · {product.size}</p></div><span>SRD {product.price}</span></div><button type="button" className="bloom-add" onClick={() => add(product)}>{cart.some(item => item.name === product.name) ? 'Added to bag ✓' : 'Add to bag ↗'}</button></article>)}</div></section>
-      <section className="bloom-editorial" id="editorial"><div className="bloom-editorial-copy"><small>THE EDIT</small><h2>Soft days.<br /><em>Strong point<br />of view.</em></h2><p>Style without the effort. A wardrobe that moves from a slow morning to wherever the evening goes.</p><a href="#collection" className="bloom-arrow-link">Shop the edit <span>↗</span></a></div><div className="bloom-editorial-image"><Image unoptimized src="/demo-assets/bloom-tank.jpg" alt="A soft clothing detail from the Bloom concept collection" fill sizes="(min-width:900px) 50vw, 100vw" /><span>AN EXERCISE IN EASE</span></div></section>
-      <section className="bloom-end"><span>Find your kind of easy.</span><a href="#collection">SHOP THE COLLECTION ↗</a></section>
-    </main>
-    <footer className="bloom-footer"><a href="#top" className="bloom-logo">bloom<span>®</span></a><p>A fictional boutique, designed as an interactive NextX concept.</p><a href="#top">Back to top ↑</a></footer>
-    {(selected || cartOpen || checkout) && <div className="bloom-overlay" role="dialog" aria-modal="true" aria-label={checkout ? 'Demo checkout' : cartOpen ? 'Bag' : selected?.name}>
-      {checkout ? <div className="bloom-dialog bloom-checkout"><button type="button" className="bloom-close" onClick={() => setCheckout(false)}>Close ✕</button><small>DEMO CHECKOUT</small><h2>Your edit is ready.</h2><p>This is a concept demo. Nothing is paid or shipped.</p><button type="button" className="bloom-dark-button" onClick={() => setCheckout(false)}>Back to the shop ↗</button></div> : cartOpen ? <div className="bloom-drawer"><div className="bloom-drawer-top"><h2>Your bag <span>({cart.length})</span></h2><button type="button" onClick={() => setCartOpen(false)}>Close ✕</button></div>{cart.length === 0 ? <p className="bloom-empty">Your bag is waiting for something good.</p> : <><div className="bloom-cart-lines">{cart.map(item => <div key={item.name}><div className="bloom-cart-thumb"><Image unoptimized src={item.image} alt="" fill sizes="80px" /></div><p>{item.name}<small>{item.category} · {item.size}</small></p><strong>SRD {item.price}</strong><button type="button" aria-label={`Remove ${item.name}`} onClick={() => setCart(items => items.filter(other => other.name !== item.name))}>×</button></div>)}</div><div className="bloom-cart-total"><span>Subtotal</span><strong>SRD {total}</strong></div><p className="bloom-cart-note">Payment and delivery are simulated.</p><button type="button" className="bloom-dark-button" onClick={() => { setCartOpen(false); setCheckout(true) }}>Demo checkout ↗</button></>}</div> : selected && <div className="bloom-dialog bloom-detail"><button type="button" className="bloom-close" onClick={() => setSelected(null)}>Close ✕</button><div className="bloom-detail-image"><Image unoptimized src={selected.image} alt={selected.name} fill sizes="(min-width:700px) 45vw, 90vw" /></div><div className="bloom-detail-copy"><small>THE BLOOM EDIT / {selected.category.toUpperCase()}</small><h2>{selected.name}</h2><p>{selected.note}</p><p>Available sizes: {selected.size}</p><strong>SRD {selected.price}</strong><button type="button" className="bloom-dark-button" onClick={() => { add(selected); setSelected(null) }}>Add to bag ↗</button></div></div>}
-    </div>}
-    <DemoOutro />
-  </div>
+export default function BloomPage() {
+  const [kind, setKind] = useState('Everything')
+  const [open, setOpen] = useState<Product | null>(null)
+  const [size, setSize] = useState('')
+  const [bag, setBag] = useState<Line[]>([])
+  const [bagOpen, setBagOpen] = useState(false)
+  const [step, setStep] = useState<'bag' | 'details' | 'pay'>('bag')
+  const shown = products.filter((item) => kind === 'Everything' || item.kind === kind)
+  const total = bag.reduce((sum, line) => sum + line.product.price * line.count, 0)
+  const count = bag.reduce((sum, line) => sum + line.count, 0)
+
+  const view = (product: Product) => { setOpen(product); setSize(product.sizes.length === 1 ? product.sizes[0] : '') }
+  const change = (target: Line, by: number) =>
+    setBag((lines) => lines.map((line) => (line === target ? { ...line, count: line.count + by } : line)).filter((line) => line.count > 0))
+  const add = (product: Product) => {
+    setBag((lines) => {
+      const same = lines.find((line) => line.product === product && line.size === size)
+      return same ? lines.map((line) => (line === same ? { ...line, count: line.count + 1 } : line)) : [...lines, { product, size, count: 1 }]
+    })
+    setOpen(null)
+    setStep('bag')
+    setBagOpen(true)
+  }
+
+  return (
+    <div className={s.site} id="top">
+      <header className={s.header}>
+        <nav aria-label="Bloom"><a href="#shop">Shop</a><a href="#order">How ordering works</a></nav>
+        <a href="#top" className={s.logo}>Bloom</a>
+        <button type="button" onClick={() => { setStep('bag'); setBagOpen(true) }}>Bag ({count})</button>
+      </header>
+
+      <main>
+        <section className={s.hero}>
+          <h1>Dressed for thirty degrees</h1>
+          <div className={s.window}>
+            {[products[0], products[2], products[5], products[1]].map((product) => (
+              <button key={product.name} type="button" onClick={() => view(product)}>
+                <Image src={product.image} alt="" fill priority sizes="(min-width: 700px) 25vw, 50vw" />
+                <span>{product.name}<b>{srd(product.price)}</b></span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section id="shop" className={s.shop}>
+          <div className={s.shopHead}>
+            <h2>The whole rail</h2>
+            <div role="group" aria-label="Filter by kind">
+              {kinds.map((item) => <button key={item} type="button" aria-pressed={kind === item} onClick={() => setKind(item)}>{item}</button>)}
+            </div>
+          </div>
+          <ul className={s.grid}>
+            {shown.map((product) => (
+              <li key={product.name}>
+                <button type="button" onClick={() => view(product)} aria-label={`View ${product.name}`}>
+                  <span className={s.photo}><Image src={product.image} alt={product.name} fill sizes="(min-width: 900px) 33vw, 50vw" /></span>
+                </button>
+                <h3>{product.name}</h3>
+                <b>{srd(product.price)}</b>
+                <p>{product.sizes.join(' · ')}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="order" className={s.order}>
+          <h2>Order today, wear it this weekend</h2>
+          <div>
+            <p><b>Pay by bank transfer.</b> You see our account number at the checkout. Send the receipt on WhatsApp and we pack your order.</p>
+            <p><b>Collect or have it delivered.</b> Pick it up in the shop for free, or pay SRD 100 for delivery in Paramaribo.</p>
+            <p><b>Wrong size?</b> Swap it within seven days, with the label still on.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer className={s.footer}>
+        <div>
+          <p>Shop: Domineestraat 00, Paramaribo<br />Mon to Sat, 09:00 – 17:00</p>
+          <p>WhatsApp 000-0000<br />@bloom.example</p>
+          <nav aria-label="Footer"><a href="#shop">Shop</a><a href="#order">Paying and delivery</a><a href="#top">Back to the top</a></nav>
+        </div>
+        <p className={s.big} aria-hidden="true">Bloom</p>
+      </footer>
+      <DemoOutro />
+
+      {open && (
+        <DemoDialog label={open.name} className={s.detail} onClose={() => setOpen(null)}>
+          <div className={s.detailIn}>
+            <div className={s.detailPhoto}><Image src={open.image} alt={open.name} fill sizes="(min-width: 700px) 26rem, 100vw" /></div>
+            <div>
+              <button type="button" className={s.close} onClick={() => setOpen(null)}>Close</button>
+              <h2>{open.name}</h2>
+              <p className={s.price}>{srd(open.price)}</p>
+              <p>{open.note}</p>
+              <p>{open.fabric}</p>
+              <div role="group" aria-label="Size" className={s.sizes}>
+                {open.sizes.map((item) => <button key={item} type="button" aria-pressed={size === item} onClick={() => setSize(item)}>{item}</button>)}
+              </div>
+              <button type="button" className={s.primary} disabled={!size} onClick={() => add(open)}>{size ? 'Put in bag' : 'Choose a size'}</button>
+            </div>
+          </div>
+        </DemoDialog>
+      )}
+
+      {bagOpen && (
+        <DemoDialog label="Your bag" className={s.drawer} onClose={() => setBagOpen(false)}>
+          <div className={s.drawerIn}>
+            <button type="button" className={s.close} onClick={() => setBagOpen(false)}>Close</button>
+            {step === 'pay' ? (
+              <>
+                <h2>Transfer {srd(total)}</h2>
+                <dl>
+                  <div><dt>Bank</dt><dd>Sample Bank N.V.</dd></div>
+                  <div><dt>Account</dt><dd>00.00.00.000</dd></div>
+                  <div><dt>Mention</dt><dd>BLOOM-1042</dd></div>
+                </dl>
+                <p>This is a demo order. Please do not transfer anything.</p>
+                <button type="button" className={s.primary} onClick={() => { setBag([]); setBagOpen(false) }}>Finish the demo</button>
+              </>
+            ) : step === 'details' ? (
+              <form onSubmit={(event) => { event.preventDefault(); setStep('pay') }}>
+                <h2>Where does it go?</h2>
+                <label>Name<input required autoComplete="name" /></label>
+                <label>WhatsApp number<input required type="tel" autoComplete="tel" /></label>
+                <label>Collect or deliver<select><option>Collect in the shop, free</option><option>Deliver in Paramaribo, SRD 100 on delivery</option></select></label>
+                <button type="submit" className={s.primary}>Continue to payment</button>
+                <button type="button" className={s.back} onClick={() => setStep('bag')}>Back to bag</button>
+              </form>
+            ) : (
+              <>
+                <h2>Your bag</h2>
+                {bag.length === 0 ? <p>Nothing in here yet. The red dress is a good start.</p> : (
+                  <>
+                    <ul>
+                      {bag.map((line) => (
+                        <li key={line.product.name + line.size}>
+                          <span className={s.thumb}><Image src={line.product.image} alt="" fill sizes="5rem" /></span>
+                          <div><h3>{line.product.name}</h3><p>{line.size}</p><b>{srd(line.product.price * line.count)}</b></div>
+                          <div className={s.count}>
+                            <button type="button" aria-label={`One less ${line.product.name}`} onClick={() => change(line, -1)}>−</button>
+                            <span>{line.count}</span>
+                            <button type="button" aria-label={`One more ${line.product.name}`} onClick={() => change(line, 1)}>+</button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className={s.total}>Total <b>{srd(total)}</b></p>
+                    <button type="button" className={s.primary} onClick={() => setStep('details')}>Check out</button>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </DemoDialog>
+      )}
+    </div>
+  )
 }

@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import {
   findService,
   serviceCategories,
-  serviceLabel,
 } from "@/content/services";
 import { site, whatsappHref } from "@/content/site";
 import { cn } from "@/lib/utils";
@@ -87,7 +86,7 @@ export function ContactForm() {
     email: "",
     phone: "",
     service_type: preset
-      ? serviceLabel(preset, preset.category)
+      ? preset.name
       : (presetDiscipline?.name ?? ""),
     budget: "",
     message: "",
@@ -295,13 +294,13 @@ export function ContactForm() {
                       (service) =>
                         !disciplines.some(
                           (discipline) =>
-                            discipline.name === serviceLabel(service, category),
+                            discipline.name === service.name,
                         ),
                     )
                     .map((service) => (
                       <option
                         key={service.id}
-                        value={serviceLabel(service, category)}
+                        value={service.name}
                       >
                         {service.name}
                       </option>

@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
+import { Hind, Shrikhand } from 'next/font/google'
 import { socialImage } from '@/lib/seo'
+
+const display = Shrikhand({ subsets: ['latin'], variable: '--demo-display', display: 'swap', weight: '400' })
+const text = Hind({ subsets: ['latin'], variable: '--demo-text', display: 'swap', weight: ['400', '500', '600', '700'] })
 
 export const metadata: Metadata = {
   title: 'Warung Indah - Restaurant Website Demo',
@@ -16,5 +20,5 @@ export const metadata: Metadata = {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children
+  return <div className={`${display.variable} ${text.variable}`}>{children}</div>
 }

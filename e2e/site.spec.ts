@@ -270,7 +270,8 @@ test('internal links, demo routes, sitemap and missing projects', async ({
 test('demo dialogs close with Escape', async ({ page }) => {
   for (const [route, button] of [
     ['/examples/starter-webshop', 'View Linen overshirt'],
-    ['/examples/larger-webshop', /^AeroPad 11/],
+    ['/examples/larger-webshop', /^Add AeroPad 11/],
+    ['/examples/hosting', 'Restore Yesterday'],
   ] as const) {
     await page.goto(route)
     await page.getByRole('button', { name: button }).first().click()

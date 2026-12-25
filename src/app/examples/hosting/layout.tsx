@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
+import { Geist } from 'next/font/google'
 import { socialImage } from '@/lib/seo'
+
+const display = Geist({ subsets: ['latin'], variable: '--demo-display', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Hosting Panel - Infrastructure UI Demo',
@@ -16,5 +19,5 @@ export const metadata: Metadata = {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children
+  return <div className={display.variable}>{children}</div>
 }

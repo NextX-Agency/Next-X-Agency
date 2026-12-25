@@ -1,0 +1,105 @@
+.site { --forest: #17402c; --husk: #ffe2b8; --cherry: #d8341f; --creek: #8fd0c0; background: var(--forest); color: var(--husk); font-family: var(--demo-text), sans-serif; font-weight: 500; }
+.site :is(h1, h2, .logo, .specimen, blockquote, .stage b, .onBag b, .card b, .stamp b, .signboard b) { font-family: var(--demo-display), serif; font-weight: 400; text-wrap: balance; }
+.site ::selection { background: var(--cherry); color: #fff; }
+.site :focus-visible { outline: 3px solid currentColor; }
+.header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; padding: 0.9rem var(--gutter); }
+.logo { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1.625rem; }
+.logo svg { width: 1.4rem; }
+.header nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-weight: 650; }
+.header nav a { min-height: 2.75rem; display: inline-flex; align-items: center; }
+.header nav a:hover { color: var(--creek); }
+
+.cover { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 0 clamp(1rem, 3vw, 3rem); padding: clamp(1.5rem, 5vw, 4rem) var(--gutter) clamp(2.5rem, 5vw, 4rem); }
+.coverMark { width: clamp(3.25rem, 16vw, 17rem); color: var(--cherry); }
+.cover h1 { font-size: clamp(3.25rem, 21vw, 22rem); line-height: 0.72; letter-spacing: -0.045em; margin-bottom: 0.03em; }
+.cover p { grid-column: 1 / -1; margin-top: clamp(2rem, 4vw, 3.5rem); max-width: 34ch; font-size: clamp(1.25rem, 1.9vw, 1.75rem); line-height: 1.35; }
+
+.logoLab { transition: background 0.4s, color 0.4s; }
+.stage { display: flex; align-items: center; justify-content: center; gap: 0.18em; min-height: clamp(18rem, 48vw, 40rem); font-size: clamp(4rem, 15vw, 14rem); }
+.stage svg { width: 0.72em; }
+.stage b { line-height: 1; letter-spacing: -0.04em; }
+.controls { display: grid; gap: 1.25rem 3rem; padding: 0 var(--gutter) 2.5rem; }
+.controls h2, .mood h2 { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1; margin-bottom: 0.6rem; }
+.controls p { max-width: 42ch; }
+.controls [role='group'] { display: flex; flex-wrap: wrap; gap: 0.4rem; align-content: start; }
+.controls button { min-height: 2.75rem; padding: 0 1.1rem; border-radius: 99px; border: 2px solid currentColor; font-weight: 700; }
+.controls button[aria-pressed='true'] { background: #fff; border-color: #fff; color: var(--forest); }
+.controls a { font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; min-height: 2.75rem; justify-self: start; }
+
+.rules { display: grid; gap: 2.5rem; padding: clamp(3rem, 6vw, 5.5rem) var(--gutter); background: #fff; color: var(--forest); }
+.rules figure { display: grid; grid-template-rows: 1fr auto; gap: 1.25rem; }
+.rules figure > svg, .small, .wrong { width: 100%; height: 15rem; }
+.small { display: flex; align-items: end; justify-content: center; gap: 1.75rem; padding-bottom: 3rem; }
+.wrong { display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; }
+.wrong span { display: grid; place-items: center; width: 5.5rem; height: 7rem; }
+.wrong svg { width: 3.25rem; }
+.rules figcaption { max-width: 34ch; }
+.rules figcaption b { font-weight: 800; }
+
+.colours { display: flex; flex-direction: column; }
+.colours button { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; min-height: 9rem; padding: 1.5rem var(--gutter); text-align: left; }
+.colours button:focus-visible { outline-offset: -6px; }
+.colours b { font-size: 1.625rem; font-weight: 800; line-height: 1.2; }
+.colours span:last-child { margin-top: auto; padding-top: 1rem; max-width: 24ch; font-size: 0.9375rem; }
+
+.type { display: grid; gap: 2.5rem 4rem; padding: clamp(3.5rem, 7vw, 6.5rem) var(--gutter); background: var(--cherry); color: #fff; }
+.type h2 { font-size: 1.75rem; }
+.type p:not(.specimen) { max-width: 34ch; }
+.specimen { font-size: clamp(8rem, 18vw, 17rem); line-height: 0.85; margin-bottom: 1.25rem; }
+.site .type .plain, .site .type div:nth-child(2) h2 { font-family: var(--demo-text), sans-serif; font-weight: 800; letter-spacing: -0.05em; }
+.type div:nth-child(2) h2 { letter-spacing: -0.02em; }
+.type blockquote { font-size: clamp(2.5rem, 6.4vw, 6.25rem); line-height: 0.98; letter-spacing: -0.03em; }
+
+.mood { padding: clamp(3.5rem, 7vw, 6.5rem) 0 0; }
+.mood h2 { padding: 0 var(--gutter); margin-bottom: 2rem; }
+.mood > div { display: grid; grid-template-columns: 1fr 1fr; }
+.mood figure { position: relative; min-height: 15rem; }
+.mood figure:first-child, .mood figure:last-child { grid-column: 1 / -1; }
+.mood img { object-fit: cover; }
+.mood > div p { grid-column: 1 / -1; order: 1; padding: 2.5rem var(--gutter); background: var(--creek); color: var(--forest); font-family: var(--demo-display), serif; font-size: clamp(1.75rem, 2.8vw, 2.75rem); line-height: 1.1; }
+.mood figure:last-child { order: 2; }
+
+.bag { position: relative; aspect-ratio: 4 / 3; container-type: inline-size; }
+.bag img { object-fit: cover; }
+/* Sits on the blank label of the photographed bag; both scale with the picture. */
+.onBag { position: absolute; left: 28.7%; top: 28%; width: 17.4%; height: 31%; display: flex; flex-direction: column; align-items: center; color: var(--forest); text-align: center; mix-blend-mode: multiply; }
+.onBag svg { width: 6.6cqw; }
+.onBag b { font-size: 4.4cqw; line-height: 1.15; letter-spacing: -0.03em; }
+.onBag small { font-size: 1.7cqw; font-weight: 700; line-height: 1.25; }
+.goods { display: grid; }
+.goods > div { display: flex; min-height: 20rem; padding: 2rem; }
+.card { align-items: center; justify-content: center; gap: 1.5rem; background: var(--husk); color: var(--forest); }
+.card svg { width: 4.5rem; }
+.card b { display: block; font-size: 2.25rem; line-height: 1.1; }
+.goods .stamp { display: grid; grid-template-columns: repeat(5, minmax(0, 3.25rem)); justify-content: center; align-content: center; gap: 0.75rem; background: var(--creek); color: var(--forest); }
+.stamp span { opacity: 0.25; }
+.stamp span[data-full='true'] { opacity: 1; color: var(--cherry); }
+.stamp b { grid-column: 1 / -1; margin-top: 0.5rem; font-size: 1.75rem; }
+.signboard { align-items: center; justify-content: center; gap: 1rem; background: var(--cherry); color: var(--husk); }
+.signboard svg { width: 3.5rem; }
+.signboard b { font-size: 4rem; line-height: 1; letter-spacing: -0.03em; }
+
+.footer { display: grid; gap: 1.5rem 3rem; align-items: center; padding: clamp(3rem, 5vw, 4.5rem) var(--gutter); }
+.footer svg { width: 3.5rem; }
+.footer p { max-width: 46ch; font-size: 1.125rem; }
+.footer a { font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; }
+
+@media (min-width: 50rem) {
+  .controls { grid-template-columns: 1.3fr 1fr 1fr; }
+  .controls a { grid-column: 2 / -1; }
+  .rules { grid-template-columns: repeat(3, 1fr); }
+  .colours { flex-direction: row; min-height: 26rem; }
+  .colours button { flex-basis: 0; padding: 1.75rem; }
+  .colours button:first-of-type { padding-left: var(--gutter); }
+  .type { grid-template-columns: 1fr 1fr; }
+  .type blockquote { grid-column: 1 / -1; }
+  .mood > div { grid-template-columns: 4fr 3fr 3fr; grid-template-rows: 24rem 24rem; }
+  .mood figure:first-child { grid-column: 1; grid-row: 1; }
+  .mood figure:last-child { grid-column: 2 / -1; grid-row: 2; order: 0; }
+  .mood > div p { grid-column: 1; grid-row: 2; order: 0; display: flex; align-items: end; }
+  .bag { aspect-ratio: 16 / 9; overflow: clip; }
+  .bag img { height: auto !important; aspect-ratio: 4 / 3; top: 50% !important; translate: 0 -50%; }
+  .onBag { top: 20.6%; height: 41.3%; }
+  .goods { grid-template-columns: repeat(3, 1fr); }
+  .footer { grid-template-columns: auto 1fr auto; }
+}

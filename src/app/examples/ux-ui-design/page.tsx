@@ -1,6 +1,123 @@
 'use client'
 
+import Image from 'next/image'
 import { useState } from 'react'
 import { DemoOutro } from '../_components/DemoOutro'
-function ProductList({ before = false }: { before?: boolean }) { return <div className={`overflow-hidden border ${before ? 'border-[#9a8aa8] bg-[#f4eff5]' : 'border-[#1d2524]/15 bg-white'}`}><div className="flex items-center justify-between border-b px-4 py-3 text-sm"><span className="font-semibold">{before ? 'shopplaza' : 'ShopPlaza'}</span><span className="text-xs">{before ? 'Menu' : 'Search / Cart'}</span></div><div className="grid grid-cols-[5rem_1fr_auto] gap-3 border-b px-4 py-3 text-[0.68rem] text-[#697673]"><span>Filter</span><span>Products</span><span>Sort</span></div>{['AeroPad 11', 'Norda headphones', 'Orion laptop'].map((item, index) => <div key={item} className="grid grid-cols-[5rem_1fr_auto] items-center gap-3 border-b border-[#1d2524]/10 px-4 py-4 text-sm"><div className={`h-10 ${before ? 'bg-[#d4c8d9]' : 'bg-[#dce7e4]'}`} /><span>{item}</span><span className={before ? 'text-[#a1779f]' : 'text-[#27736c]'}>SRD {index === 0 ? '1899' : index === 1 ? '899' : '4299'}</span></div>)}</div> }
-export default function ShopPlazaPage() { const [pos, setPos] = useState(50); const [mobile, setMobile] = useState(false); return <div className="min-h-screen bg-[#f1f3f2] text-[#1d2524]" style={{ fontFamily: 'var(--font-demo-product)' }}><header className="border-b border-[#1d2524]/15"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 md:px-8"><a href="#case" className="font-semibold tracking-[-0.05em]">ShopPlaza / redesign</a><a href="#principles" className="text-sm text-[#63706b]">Read the reasoning ↓</a></div></header><main id="case"><section className="mx-auto max-w-6xl px-5 pb-16 pt-16 md:px-8 md:pb-24 md:pt-24"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#27736c]">Concept case</p><h1 className="mt-5 max-w-3xl text-6xl font-semibold leading-[0.9] tracking-[-0.07em] md:text-8xl">Make the catalog easier to read.</h1><p className="mt-7 max-w-xl text-lg leading-7 text-[#63706b]">A demonstration case for a fictional webshop. We tackle three familiar problems without inventing research results.</p></section><section className="border-y border-[#1d2524]/15 bg-[#e3eae7] px-5 py-14 md:px-8 md:py-20"><div className="mx-auto max-w-6xl"><div className="flex flex-wrap items-end justify-between gap-5"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#27736c]">Original / proposed</p><h2 className="mt-3 text-4xl font-semibold tracking-[-0.06em] md:text-6xl">See the change.</h2></div><div className="flex gap-2"><button type="button" onClick={() => setPos(0)} className="border border-[#1d2524]/25 px-3 py-2 text-sm">Original</button><button type="button" onClick={() => setPos(100)} className="border border-[#1d2524]/25 px-3 py-2 text-sm">Proposed</button></div></div><div className="relative mt-10 overflow-hidden bg-white"><div className="grid gap-6 p-5 pb-14 md:grid-cols-2 md:p-8 md:pb-14"><div data-comparison="original" hidden={pos === 100} className={pos === 0 ? "md:col-span-2" : undefined}><p className="mb-3 text-xs uppercase tracking-[0.16em] text-[#a1779f]">Before</p><ProductList before /></div><div data-comparison="proposed" hidden={pos === 0} className={pos === 100 ? "md:col-span-2" : undefined}><p className="mb-3 text-xs uppercase tracking-[0.16em] text-[#27736c]">After</p><ProductList /></div></div><input aria-label="Compare the original and proposed design" type="range" min="0" max="100" step="50" value={pos} onChange={(event) => setPos(Number(event.target.value))} className="absolute bottom-4 left-1/2 w-44 -translate-x-1/2 accent-[#27736c]" /></div></div></section><section id="principles" className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24"><div className="grid gap-10 md:grid-cols-[0.7fr_1.3fr]"><h2 className="text-4xl font-semibold tracking-[-0.06em] md:text-6xl">Three decisions.</h2><div className="divide-y divide-[#1d2524]/15 border-y border-[#1d2524]/15">{[['01', 'Show the task first', 'Search, category and sorting sit together so the catalog is scannable.'], ['02', 'Make product differences legible', 'The card carries one useful specification instead of decorative badges.'], ['03', 'Keep mobile in the same system', 'The filter becomes a compact control. The product hierarchy stays intact.']].map(([number, title, text]) => <article key={number} className="grid gap-4 py-6 sm:grid-cols-[3rem_1fr]"><span className="text-sm text-[#27736c]">{number}</span><div><h3 className="text-xl font-semibold">{title}</h3><p className="mt-2 max-w-lg text-[#63706b]">{text}</p></div></article>)}</div></div></section><section className="border-t border-[#1d2524]/15 bg-[#1d2524] px-5 py-16 text-white md:px-8 md:py-20"><div className="mx-auto max-w-6xl"><div className="flex flex-wrap items-end justify-between gap-5"><div><p className="text-xs uppercase tracking-[0.18em] text-[#9ed4c5]">Mobile check</p><h2 className="mt-3 text-4xl font-semibold tracking-[-0.06em] md:text-6xl">Same choices, less chrome.</h2></div><button type="button" onClick={() => setMobile((value) => !value)} className="border border-white/30 px-4 py-2 text-sm">{mobile ? 'Show desktop' : 'Show mobile'}</button></div><div className={`mx-auto mt-10 bg-white p-4 text-[#1d2524] ${mobile ? 'max-w-[20rem]' : 'max-w-3xl'}`}><ProductList /></div></div></section></main><DemoOutro /></div> }
+import s from './audit.module.css'
+
+const findings = [
+  { title: 'The price is the palest thing on the page', level: 'High', text: 'Light grey on white, under a red sticker. You read the discount before you know what it costs.', fix: 'Price directly under the name, in the darkest colour.', effort: 'An hour', screen: 'Product page' },
+  { title: 'Delivery costs show up at the last step', level: 'High', text: 'The product page only says “excl. delivery”. The amount appears after you have typed your address.', fix: 'Delivery cost and day next to the price.', effort: 'A day', screen: 'Product page' },
+  { title: 'The chat bubble covers the buy button', level: 'High', text: 'On a phone the button sits at the bottom right, exactly where the bubble floats.', fix: 'One full-width button that stays in view. Chat moves to the menu.', effort: 'Half a day', screen: 'Product page' },
+  { title: 'Sold-out colours look available', level: 'Medium', text: 'You only hear that Blue is gone after pressing buy.', fix: 'Cross out what is sold out and say when it returns.', effort: 'Half a day', screen: 'Product page' },
+  { title: 'The name shouts and gets cut off', level: 'Low', text: 'All capitals with a stock code in front. The part that matters falls away.', fix: 'Write names the way people say them.', effort: 'Two hours', screen: 'Catalogue' },
+]
+
+function Before({ active, pins }: { active?: number; pins?: boolean }) {
+  const pin = (n: number) => pins && <i className={s.pin} data-active={active === n - 1} aria-hidden="true">{n}</i>
+  return (
+    <div className={s.old}>
+      <p className={s.oldTop}><b>shopplaza</b><span>MENU</span></p>
+      <p className={s.oldPromo}>MEGA DEALS! FREE GIFT! CLICK HERE!</p>
+      <div className={s.shot}><Image src="/demo-assets/tech-headphones.jpg" alt="" fill sizes="22rem" /><em>-20%!!</em></div>
+      <p className={s.oldName}>{pin(5)}SKU-88213 NORDA WIRELESS HEADPH...</p>
+      <p className={s.oldPrice}>{pin(1)}SRD 1.899,00 <s>2.375,00</s></p>
+      <p className={s.oldSmall}>{pin(2)}*excl. delivery, see terms</p>
+      <p className={s.oldColours}>{pin(4)}<span>Black</span><span>Blue</span><span>Sand</span></p>
+      <p className={s.oldTabs}><span>Description</span><span>Specs</span><span>Reviews</span><span>Q&amp;A</span></p>
+      <p className={s.oldText}>Experience the ultimate in premium sound with cutting-edge technology for every lifestyle...</p>
+      <p className={s.oldBuy}>{pin(3)}<span>Add to cart</span><i className={s.bubble} /></p>
+    </div>
+  )
+}
+
+function After() {
+  return (
+    <div className={s.new}>
+      <p className={s.newTop}><b>ShopPlaza</b><span>Search</span><span>Cart</span></p>
+      <div className={s.shot}><Image src="/demo-assets/tech-headphones.jpg" alt="" fill sizes="22rem" /></div>
+      <div className={s.newBody}>
+        <p className={s.newName}>Norda wireless headphones</p>
+        <p className={s.newPrice}>SRD 1,899 <s>SRD 2,375</s></p>
+        <p>Delivered in Paramaribo tomorrow for SRD 75, or pick it up for free.</p>
+        <p className={s.newColours}><span>Black</span><span>Sand</span><s>Blue</s></p>
+        <p className={s.newSmall}>Blue is back around 14 June</p>
+        <p className={s.newSpec}><span>30 hours on one charge</span><span>Folds flat, 250 g</span></p>
+      </div>
+      <p className={s.newBuy}>Add to cart</p>
+    </div>
+  )
+}
+
+export default function ShopPlazaPage() {
+  const [pos, setPos] = useState(50)
+  const [active, setActive] = useState(0)
+  const [done, setDone] = useState<number[]>([])
+
+  return (
+    <div className={s.site} id="top">
+      <header className={s.header}><a href="#top">ShopPlaza, UX audit</a><nav aria-label="Report"><a href="#findings">Findings</a><a href="#compare">Before and after</a><a href="#plan">Plan</a><a href="#call">Call</a></nav></header>
+
+      <main>
+        <section className={s.intro}>
+          <h1>Five reasons people leave the cart behind</h1>
+          <p>We bought a pair of headphones at ShopPlaza on an ordinary phone and wrote down every moment we hesitated. These five cost the most.</p>
+        </section>
+
+        <section id="findings" className={s.findings} aria-label="Findings">
+          <div className={s.stage}><div className={s.device}><Before active={active} pins /></div></div>
+          <ol>
+            {findings.map((item, index) => (
+              <li key={item.title} data-active={active === index}>
+                <button type="button" aria-expanded={active === index} onClick={() => setActive(index)}><i data-level={item.level} aria-hidden="true">{index + 1}</i><span>{item.title}</span></button>
+                {active === index && <div><p>{item.text}</p><p><b>Do this:</b> {item.fix}</p><p className={s.level}>{item.level} priority, {item.screen.toLowerCase()}</p></div>}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="compare" className={s.compare}>
+          <div className={s.compareText}>
+            <h2>The same page, all five solved</h2>
+            <p>Drag the line across the phone. Nothing was added: the same headphones, the same price, in an order that answers questions as they come up.</p>
+            <div role="group" aria-label="Version">
+              <button type="button" aria-pressed={pos === 0} onClick={() => setPos(0)}>Original</button>
+              <button type="button" aria-pressed={pos === 100} onClick={() => setPos(100)}>Proposed</button>
+            </div>
+          </div>
+          <div className={s.device}>
+            <div className={s.wipe}>
+              <div data-comparison="original" hidden={pos === 100} style={{ clipPath: `inset(0 0 0 ${pos}%)` }}><Before /></div>
+              <div data-comparison="proposed" hidden={pos === 0} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}><After /></div>
+              <span className={s.line} style={{ left: `${pos}%` }} aria-hidden="true" />
+              <input type="range" min="0" max="100" value={pos} aria-label="Share of the proposed design shown" onChange={(event) => setPos(Number(event.target.value))} />
+            </div>
+          </div>
+        </section>
+
+        <section id="plan" className={s.plan}>
+          <div><h2>What to fix first</h2><p>Sorted by what it costs you against what it takes to repair. Tick off what is done.</p></div>
+          <ul>
+            {findings.map((item, index) => (
+              <li key={item.title}>
+                <label>
+                  <input type="checkbox" checked={done.includes(index)} onChange={() => setDone(done.includes(index) ? done.filter((n) => n !== index) : [...done, index])} />
+                  <span>{item.fix}</span><span>{item.level}</span><span>{item.effort}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <p role="status">{done.length === findings.length ? 'All five done. Time to test again.' : `${done.length} of ${findings.length} done`}</p>
+        </section>
+
+        <section id="call" className={s.call}>
+          <h2>Then we call</h2>
+          <p>You get this report as a PDF, and we go through it together in half an hour: what you can do yourself, what a developer should do, and what can wait.</p>
+        </section>
+      </main>
+
+      <footer className={s.footer}><p><b>Report for ShopPlaza</b></p><p>Tested on a 6.1 inch phone over mobile data</p><p>Product page, cart and checkout</p></footer>
+      <DemoOutro />
+    </div>
+  )
+}

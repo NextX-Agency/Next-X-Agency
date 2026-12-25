@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
+import { Bagel_Fat_One, Figtree } from 'next/font/google'
 import { socialImage } from '@/lib/seo'
+
+const display = Bagel_Fat_One({ subsets: ['latin'], variable: '--demo-display', display: 'swap', weight: '400' })
+const text = Figtree({ subsets: ['latin'], variable: '--demo-text', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Bloom Boutique - Fashion Commerce Demo',
@@ -16,5 +20,5 @@ export const metadata: Metadata = {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children
+  return <div className={`${display.variable} ${text.variable}`}>{children}</div>
 }

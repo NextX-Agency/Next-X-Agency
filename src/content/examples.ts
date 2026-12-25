@@ -29,6 +29,8 @@ export type Example = {
   image: string
   /** A concrete interaction visitors can try in this working concept. */
   demonstrates?: string
+  /** Where in the demo each item from the service's `includes` can be seen. */
+  seen?: Record<string, string>
 }
 
 export const examples: Example[] = [
@@ -38,9 +40,13 @@ export const examples: Example[] = [
     group: 'websites',
     kind: 'Service website',
     serviceId: 'service-website',
-    summary: 'A healthcare site that explains clearly, reassures and guides visitors to an appointment.',
-    image: '/demo-previews/service-website-en.webp',
-    demonstrates: 'Explore the treatments and try the booking flow.',
+    summary: 'A dental practice with its own pages for treatments, the team and contact, and booking by free slot.',
+    image: '/demo-previews/service-website-2026.webp',
+    demonstrates: 'Pick a free slot and book it.',
+    seen: {
+      'Home, services, about and contact': '#/treatments',
+      'Contact form': '#/contact',
+    },
   },
   {
     slug: 'starter-webshop',
@@ -48,9 +54,14 @@ export const examples: Example[] = [
     group: 'ecommerce',
     kind: 'Webshop',
     serviceId: 'starter-webshop',
-    summary: 'An expressive boutique shop, from collection to cart.',
-    image: '/demo-previews/starter-webshop-en.webp',
-    demonstrates: 'Filter the collection and add a product to the bag.',
+    summary: 'A small clothing shop, from the first dress to an order paid by bank transfer.',
+    image: '/demo-previews/starter-webshop-2026.webp',
+    demonstrates: 'Add something to the bag and check out.',
+    seen: {
+      'Up to 25 products': '#shop',
+      'Cart and checkout': '#order',
+      'Payment by bank transfer': '#order',
+    },
   },
   {
     slug: 'restaurant-menu-site',
@@ -58,9 +69,14 @@ export const examples: Example[] = [
     group: 'websites',
     kind: 'Restaurant website',
     serviceId: 'restaurant-website',
-    summary: 'A lively restaurant site that brings flavour, menu and bookings together.',
-    image: '/demo-previews/restaurant-menu-site-en.webp',
-    demonstrates: 'Browse the menu and walk through the booking flow.',
+    summary: 'A warung with its menu, opening hours, a map and a table in three choices.',
+    image: '/demo-previews/restaurant-menu-site-2026.webp',
+    demonstrates: 'See whether the kitchen is open, then book a table.',
+    seen: {
+      'Digital menu up to 50 dishes': '#menu',
+      'Opening hours and map': '#find',
+      'Booking link': '#book',
+    },
   },
   {
     slug: 'business-card-site',
@@ -68,8 +84,13 @@ export const examples: Example[] = [
     group: 'websites',
     kind: 'Business website',
     serviceId: 'one-page',
-    summary: 'Project-led construction site with a project filter and quote form.',
-    image: '/demo-previews/business-card-site-en.webp',
+    summary: 'A builder on one page: finished work, how a job runs and a quote request.',
+    image: '/demo-previews/business-card-site-2026.webp',
+    demonstrates: 'Walk a house through its four phases.',
+    seen: {
+      'WhatsApp button': '#quote',
+      'Contact form': '#quote',
+    },
   },
   {
     slug: 'portfolio-website',
@@ -77,8 +98,14 @@ export const examples: Example[] = [
     group: 'websites',
     kind: 'Portfolio website',
     serviceId: 'portfolio-website',
-    summary: 'Portfolio for a creative studio.',
-    image: '/demo-previews/portfolio-website-en.webp',
+    summary: 'A design studio where every project has its own page and its own colour.',
+    image: '/demo-previews/portfolio-website-2026.webp',
+    demonstrates: 'Open a project and click through to the next.',
+    seen: {
+      'Up to 20 projects': '#/work',
+      'Project pages': '#/tropica',
+      'About and contact': '#/studio',
+    },
   },
   {
     slug: 'larger-webshop',
@@ -86,8 +113,14 @@ export const examples: Example[] = [
     group: 'ecommerce',
     kind: 'Large webshop',
     serviceId: 'large-webshop',
-    summary: 'Dense electronics catalogue with search, filters and a cart.',
-    image: '/demo-previews/larger-webshop-en.webp',
+    summary: 'An electronics shop with search, filters, comparison and a customer account.',
+    image: '/demo-previews/larger-webshop-2026.webp',
+    demonstrates: 'Filter on what you need and compare two products.',
+    seen: {
+      'Up to 100 products': '#/shop',
+      'Categories, filters and search': '#/shop',
+      'Customer accounts and order status': '#/account',
+    },
   },
   {
     slug: 'logo-branding',
@@ -95,18 +128,31 @@ export const examples: Example[] = [
     group: 'branding',
     kind: 'Brand identity',
     serviceId: 'logo',
-    summary: 'Editorial brand world for a fictional coffee brand.',
-    image: '/demo-previews/logo-branding-en.webp',
+    summary: 'The full identity of a coffee roaster: logo, colours, type, moodboard and mockups.',
+    image: '/demo-previews/logo-branding-2026.webp',
+    demonstrates: 'Try the logo on every colour and download it.',
+    seen: {
+      'One logo concept, as PNG and SVG': '#logo',
+      'Brand identity document': '#colour',
+      'Moodboard of what the brand signifies': '#mood',
+      'Mockups': '#mockups',
+    },
   },
   {
     slug: 'social-ads',
     business: 'Savana Coffee',
     group: 'branding',
     kind: 'Social media design',
-    serviceId: 'social-post',
-    summary: 'Feed ads, stories, a print flyer and a profile set in one theme.',
-    image: '/demo-previews/social-ads-en.webp',
-    demonstrates: 'Switch the theme and the ad format.',
+    serviceId: 'monthly-design',
+    summary: 'One month of design for a coffee roaster: eight ads, four flyers, a story and a profile.',
+    image: '/demo-previews/social-ads-2026.webp',
+    demonstrates: 'Switch the theme and watch the whole month change.',
+    seen: {
+      '8 social media ads per month (2 per week), story format optional': '#ads',
+      '4 printable A4 flyers': '#flyers',
+      '1 profile photo and cover of your choice': '#profile',
+      'Theme of your choice': '#top',
+    },
   },
   {
     slug: 'ux-ui-design',
@@ -114,17 +160,30 @@ export const examples: Example[] = [
     group: 'branding',
     kind: 'UX case',
     serviceId: 'ux-audit',
-    summary: 'Concept case with before and after, design decisions and a mobile check.',
-    image: '/demo-previews/ux-ui-design-en.webp',
+    summary: 'An audit of a webshop on the phone: five findings, what to do about them and the result.',
+    image: '/demo-previews/ux-ui-design-2026.webp',
+    demonstrates: 'Drag the line between the original and the proposal.',
+    seen: {
+      'Report as a PDF': '#findings',
+      'Priority list': '#plan',
+      'Follow-up call': '#call',
+    },
   },
   {
     slug: 'seo',
-    business: 'SEO dashboard',
+    business: 'Warung Indah in Google',
     group: 'saas',
     kind: 'SEO dashboard',
     serviceId: 'seo-monthly',
-    summary: 'Task-led workspace for keywords and SEO actions.',
-    image: '/demo-previews/seo-en.webp',
+    summary: 'What a restaurant sees every month: positions in Google, what to write next and what needs fixing.',
+    image: '/demo-previews/seo-2026.webp',
+    demonstrates: 'Rewrite the search result and see where Google cuts it off.',
+    seen: {
+      'Monthly report': '#report',
+      'Keyword tracking': '#keywords',
+      'Content suggestions': '#ideas',
+      'Minimum 3 months': '#top',
+    },
   },
   {
     slug: 'hosting',
@@ -132,17 +191,15 @@ export const examples: Example[] = [
     group: 'saas',
     kind: 'Control panel',
     serviceId: 'hosting-basic',
-    summary: 'Status, usage and backups for a website.',
-    image: '/demo-previews/hosting-en.webp',
-  },
-  {
-    slug: 'ux-kukru',
-    business: 'UX Kukru',
-    group: 'saas',
-    kind: 'Subscription portal',
-    serviceId: 'kukru-business',
-    summary: 'How a monthly package with set hours works.',
-    image: '/demo-previews/ux-kukru-en.webp',
+    summary: 'Three websites in one panel: uptime, storage, bandwidth and seven days of backups.',
+    image: '/demo-previews/hosting-2026.webp',
+    demonstrates: 'Restore the website to yesterday.',
+    seen: {
+      '10 GB storage': '#usage',
+      '100 GB bandwidth': '#usage',
+      'SSL and daily backups': '#backups',
+      'Uptime monitoring': '#uptime',
+    },
   },
 ]
 

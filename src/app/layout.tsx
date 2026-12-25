@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo, IBM_Plex_Mono, Inter, Lora, Oswald, Playfair_Display } from 'next/font/google'
+import { Archivo, IBM_Plex_Mono } from 'next/font/google'
 import localFont from 'next/font/local'
 import './globals.css'
 import { site } from '@/content/site'
@@ -33,40 +33,6 @@ const plexMono = IBM_Plex_Mono({
   weight: ['400', '500'],
   variable: '--font-plex-mono',
   display: 'swap',
-})
-
-// Faces for the prototypes under /examples, so each made-up business reads as
-// its own brand. preload is off: they cost nothing on the NextX pages.
-const oswald = Oswald({
-  subsets: ['latin'],
-  variable: '--font-demo-industrial',
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-  preload: false,
-})
-
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  variable: '--font-demo-editorial',
-  weight: ['400', '500', '600', '700', '800'],
-  display: 'swap',
-  preload: false,
-})
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-demo-product',
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-  preload: false,
-})
-
-const lora = Lora({
-  subsets: ['latin'],
-  variable: '--font-demo-warm',
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-  preload: false,
 })
 
 // Search results cut a description at about 155 characters.
@@ -191,7 +157,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${alteHaas.variable} ${plexMono.variable} ${oswald.variable} ${playfair.variable} ${inter.variable} ${lora.variable}`}
+      className={`${archivo.variable} ${alteHaas.variable} ${plexMono.variable}`}
     >
       <body>
         {/* Without JavaScript the entrance animation never runs, so show everything. */}

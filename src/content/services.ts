@@ -426,7 +426,7 @@ export const serviceCategories: ServiceCategory[] = [
       },
     ],
     terms:
-      'Working hours are Monday to Friday, 08:00 to 17:00. An SLA runs monthly, for at least three months, and can always be upgraded. An SLA buys response time and maintenance; UX Kukru buys hours. The two can be combined.',
+      'Working hours are Monday to Friday, 08:00 to 17:00. An SLA runs monthly, for at least three months, and can always be upgraded.',
   },
   {
     id: 'extras',
@@ -478,45 +478,8 @@ export const serviceCategories: ServiceCategory[] = [
     ],
   },
   {
-    id: 'ux-kukru',
-    index: '09',
-    title: 'UX Kukru',
-    line: 'Design and development hours every month, coordinated by NextX.',
-    discipline: true,
-    services: [
-      {
-        id: 'kukru-starter',
-        name: 'Starter',
-        aliases: ['Starter Support'],
-        summary: 'Updates, small fixes and content changes.',
-        price: { amount: 350, from: false, unit: 'per month' },
-        includes: ['10 hours per month', 'Technical advice', 'Email reply within 48 hours'],
-        example: 'ux-kukru',
-      },
-      {
-        id: 'kukru-business',
-        name: 'Business',
-        aliases: ['Business Support'],
-        summary: 'New features, design updates and integrations.',
-        price: { amount: 650, from: false, unit: 'per month' },
-        includes: ['20 hours per month', 'Strategic advice', 'Chat reply within 24 hours'],
-        example: 'ux-kukru',
-      },
-      {
-        id: 'kukru-partner',
-        name: 'Partner',
-        aliases: ['Partner Support'],
-        summary: 'One dedicated contact for larger, more complex projects.',
-        price: { amount: 1100, from: false, unit: 'per month' },
-        includes: ['40 hours per month', 'Priority on complex projects', 'Direct contact within 12 hours'],
-        example: 'ux-kukru',
-      },
-    ],
-    terms: `Extra hours: $${standardHourlyRate} per hour. Every package runs for at least 3 months.`,
-  },
-  {
     id: 'creative-production',
-    index: '10',
+    index: '09',
     title: 'Custom',
     line: 'Software, brand identity, photography and marketing, quoted per project.',
     discipline: false,
@@ -543,11 +506,6 @@ export const allServices = serviceCategories.flatMap((category) =>
   category.services.map((service) => ({ ...service, category }))
 )
 
-/** Name that stands on its own outside its category, e.g. in the contact form. */
-export function serviceLabel(service: Service, category: ServiceCategory) {
-  return category.id === 'ux-kukru' ? `UX Kukru ${service.name}` : service.name
-}
-
 /**
  * Resolves a ?service= value (or the older ?dienst=): a service id, its current
  * name, or a name it was known by before. Returns undefined for anything that
@@ -560,7 +518,6 @@ export function findService(value: string | null | undefined) {
     (s) =>
       s.id === needle ||
       s.name.toLowerCase() === needle ||
-      serviceLabel(s, s.category).toLowerCase() === needle ||
       s.aliases?.some((alias) => alias.toLowerCase() === needle)
   )
 }

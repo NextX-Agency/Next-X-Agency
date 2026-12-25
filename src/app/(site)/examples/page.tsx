@@ -3,6 +3,7 @@ import { breadcrumbLd, pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/JsonLd'
 import Link from 'next/link'
 import { examples } from '@/content/examples'
+import { findService, formatPrice } from '@/content/services'
 import { whatsappHref } from '@/content/site'
 import { ConceptBrowser } from '@/components/concepts/ConceptBrowser'
 import { WhatsAppIcon } from '@/components/concepts/WantThis'
@@ -14,6 +15,14 @@ export const metadata: Metadata = pageMetadata({
   path: '/examples',
 })
 
+/** Which package each concept shows, with its price. */
+const packages = Object.fromEntries(
+  examples.map((example) => {
+    const service = findService(example.serviceId)
+    return [example.slug, service ? `${service.name}, ${formatPrice(service.price)}` : '']
+  })
+)
+
 export default function ExamplesPage() {
   return (
     <div data-theme="dark" className="min-h-screen pb-[var(--section)]">
@@ -22,14 +31,14 @@ export default function ExamplesPage() {
         <h1 className="t-display">Concept Lab<span className="text-accent">.</span></h1>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <p className="t-lead max-w-[34ch] text-fg">
-            Working demos for made-up brands, by category. See something that fits? Tap <b className="font-semibold">I want this</b> and send it on WhatsApp.
+            Every demo shows what one package gets you, built for a made-up brand. See something that fits? Tap <b className="font-semibold">I want this</b> and send it on WhatsApp.
           </p>
           <Link href="/projects" className="btn btn-quiet">Real projects</Link>
         </div>
       </header>
 
       <div className="wrap">
-        <ConceptBrowser items={examples} priorityFirst headingLevel="h2" />
+        <ConceptBrowser items={examples} packages={packages} priorityFirst headingLevel="h2" />
 
         <aside className="nx-cta-card mt-20 md:mt-28" aria-labelledby="custom-title">
           <h2 id="custom-title" className="t-h2 max-w-[18ch]">Nothing quite right? We will design it with you</h2>

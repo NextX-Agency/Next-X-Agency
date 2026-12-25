@@ -1,35 +1,68 @@
-.demo-chrome { font-family: var(--font-plex-mono), ui-monospace, monospace; }
-.demo-note {
-  border-top: 1px solid rgba(14, 13, 12, 0.15);
-  background: #f2f0eb;
-  padding: 0.75rem var(--gutter);
-  color: #716c64;
-  font-size: 0.72rem;
-  line-height: 1.5;
-  text-align: center;
+/* Shared by every concept demo: the NextX band that closes it. The demos style themselves. */
+.demo-pack {
+  background: #0e0d0c;
+  color: #eeebe5;
+  padding: clamp(3.5rem, 7vw, 6rem) var(--gutter) 2rem;
+  font-family: var(--font-sans);
+  letter-spacing: normal;
 }
-.demo-note-link {
-  color: #0e0d0c;
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 0.2rem;
+.demo-pack a:focus-visible { outline-color: #eeebe5; }
+.demo-pack-in {
+  max-width: 78rem;
+  margin: 0 auto;
+  display: grid;
+  gap: 3rem clamp(2rem, 7vw, 7rem);
 }
-.demo-note-link:hover { color: #b54607; }
-
-/* Construction filters remain a horizontal control on narrow screens. */
-#projects [aria-pressed] { min-height: 2.75rem; flex-shrink: 0; }
-#projects > div > div:first-child > div:last-child {
-  max-width: 100%;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding-bottom: 0.25rem;
+/* Repeated class: outranks the headings of the demo it sits in. */
+.demo-pack.demo-pack.demo-pack h2 {
+  font-family: var(--font-display, var(--font-sans));
+  max-width: none;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 760;
+  font-variation-settings: 'wdth' 110;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
 }
-
-/* The dental hero is a single-column grid on phones; let its long headline wrap inside the viewport. */
-#start { min-width: 0; overflow-x: clip; }
-#start > section:first-child > div { min-width: 0; }
-
-/* TechMart's category rail scrolls; the catalog grid itself must not grow with it. */
-#catalogue > section > aside,
-#catalogue > section > aside nav,
-#catalogue > section > div { min-width: 0; }
+.demo-pack-price { margin-top: 0.75rem; font-size: 1.375rem; font-weight: 700; color: #ff5a00; }
+.demo-pack-lead > p:not(.demo-pack-price) { margin-top: 1rem; max-width: 38ch; color: #b3ada5; }
+.demo-pack-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 2rem; }
+.demo-pack-link { font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; }
+.demo-pack.demo-pack.demo-pack h3 { font-family: var(--font-sans); letter-spacing: normal; font-size: 1.125rem; font-weight: 640; }
+.demo-pack-list { margin-top: 1rem; }
+.demo-pack-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+  font-size: 1.0625rem;
+}
+.demo-pack-list li + li { border-top: 1px solid rgb(238 235 229 / 0.14); }
+.demo-pack-list a {
+  flex-shrink: 0;
+  border-radius: 99px;
+  background: #25221f;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.demo-pack-list a:hover { background: #eeebe5; color: #0e0d0c; }
+.demo-pack-always { margin-top: 1.5rem; max-width: 62ch; color: #b3ada5; font-size: 0.9375rem; }
+.demo-pack-foot {
+  max-width: 78rem;
+  margin: clamp(3rem, 6vw, 5rem) auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  color: #b3ada5;
+  font-size: 0.875rem;
+}
+.demo-pack-foot p { max-width: 52ch; }
+.demo-pack-foot nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.demo-pack-foot a { color: #eeebe5; font-weight: 700; }
+.demo-pack-foot a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+@media (min-width: 56rem) {
+  .demo-pack-in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}

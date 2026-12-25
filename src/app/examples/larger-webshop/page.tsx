@@ -1,67 +1,194 @@
 'use client'
 
 import Image from 'next/image'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import { DemoDialog } from '../_components/DemoDialog'
 import { DemoOutro } from '../_components/DemoOutro'
-import { useEscape } from '../_components/useEscape'
+import { useDemoPage } from '../_components/useDemoPage'
+import s from './techmart.module.css'
 
-type Product = { name: string; category: string; price: number; spec: string; stock: string; image: string }
-
+type Product = { id: string; name: string; kind: string; price: number; was?: number; stock: number; image: string; specs: [string, string][] }
 const products: Product[] = [
-  { name: 'Orion 14 laptop', category: 'Laptops', price: 4299, spec: '14 inch / 16GB / 512GB SSD', stock: 'In stock', image: '/demo-assets/tech-orion.jpg' },
-  { name: 'AeroPad 11', category: 'Tablets', price: 1899, spec: '11 inch / 128GB / WiFi', stock: 'On order', image: '/demo-assets/tech-aeropad.jpg' },
-  { name: 'Norda ANC headphones', category: 'Audio', price: 899, spec: 'Active noise cancelling / 32 hours', stock: 'In stock', image: '/demo-assets/tech-headphones.jpg' },
-  { name: 'Vector 27 display', category: 'Displays', price: 1699, spec: '27 inch / 4K / USB-C', stock: 'In stock', image: '/demo-assets/tech-display.jpg' },
-  { name: 'Core wireless set', category: 'Accessories', price: 349, spec: 'Keyboard + mouse / USB-C', stock: 'In stock', image: '/demo-assets/tech-keyboard.jpg' },
-  { name: 'Pulse game controller', category: 'Gaming', price: 499, spec: 'Wireless / haptic feedback', stock: 'In stock', image: '/demo-assets/tech-controller.jpg' },
+  { id: 'orion-14', name: 'Orion 14 laptop', kind: 'Laptops', price: 24990, was: 27500, stock: 4, image: '/demo-assets/tech-orion.jpg', specs: [['Screen', '14 inch, matte'], ['Memory', '16 GB'], ['Storage', '512 GB SSD'], ['Weight', '1.3 kg']] },
+  { id: 'aeropad-11', name: 'AeroPad 11 tablet', kind: 'Tablets', price: 12450, stock: 0, image: '/demo-assets/tech-aeropad.jpg', specs: [['Screen', '11 inch'], ['Storage', '128 GB'], ['Connection', 'Wi-Fi'], ['Pen', 'Included']] },
+  { id: 'norda-anc', name: 'Norda headphones', kind: 'Audio', price: 4890, was: 5600, stock: 12, image: '/demo-assets/tech-headphones.jpg', specs: [['Noise cancelling', 'Yes'], ['Battery', '32 hours'], ['Charging', 'USB-C'], ['Folds flat', 'Yes']] },
+  { id: 'vector-27', name: 'Vector 27 monitor', kind: 'Screens', price: 13800, stock: 2, image: '/demo-assets/tech-display.jpg', specs: [['Size', '27 inch'], ['Resolution', '4K'], ['Input', 'USB-C, HDMI'], ['Stand', 'Height adjustable']] },
+  { id: 'core-keys', name: 'Core keyboard', kind: 'Accessories', price: 1950, stock: 23, image: '/demo-assets/tech-keyboard.jpg', specs: [['Layout', 'US, full size'], ['Connection', 'Bluetooth, USB-C'], ['Battery', '3 months'], ['Works with', 'Windows, macOS']] },
+  { id: 'pulse-pad', name: 'Pulse controller', kind: 'Gaming', price: 2750, stock: 8, image: '/demo-assets/tech-controller.jpg', specs: [['Works with', 'PC, console'], ['Connection', 'Wireless'], ['Battery', '30 hours'], ['Headphone jack', 'Yes']] },
 ]
+const kinds = ['Laptops', 'Tablets', 'Screens', 'Audio', 'Gaming', 'Accessories']
+const srd = (amount: number) => amount.toLocaleString('en-US')
+const stockText = (stock: number) => (stock === 0 ? 'On order, about 3 weeks' : stock < 5 ? `Last ${stock} in the shop` : 'In the shop now')
 
-const categories = ['All', 'Laptops', 'Tablets', 'Audio', 'Displays', 'Accessories', 'Gaming']
+const Price = ({ item }: { item: Product }) => (
+  <p className={s.price} data-sale={Boolean(item.was)}><small>SRD</small>{srd(item.price)}{item.was && <s>{srd(item.was)}</s>}</p>
+)
 
 export default function TechMartPage() {
+  const page = useDemoPage('shop')
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('All')
-  const [sort, setSort] = useState('relevant')
-  const [selected, setSelected] = useState<Product | null>(null)
-  const [cart, setCart] = useState<Product[]>([])
+  const [picked, setPicked] = useState<string[]>([])
+  const [inStock, setInStock] = useState(false)
+  const [max, setMax] = useState(28000)
+  const [sort, setSort] = useState('popular')
+  const [compare, setCompare] = useState<string[]>([])
+  const [cart, setCart] = useState<Record<string, number>>({})
   const [cartOpen, setCartOpen] = useState(false)
-  const [confirmation, setConfirmation] = useState(false)
-  useEscape(Boolean(selected || cartOpen || confirmation), () => { setSelected(null); setCartOpen(false); setConfirmation(false) })
+  const [ordered, setOrdered] = useState(false)
 
-  const list = useMemo(() => {
-    const result = products.filter(item => (category === 'All' || item.category === category) && `${item.name} ${item.spec}`.toLowerCase().includes(search.toLowerCase()))
-    return [...result].sort((a, b) => sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : a.name.localeCompare(b.name))
-  }, [category, search, sort])
+  const list = products
+    .filter((item) => (!picked.length || picked.includes(item.kind)) && (!inStock || item.stock > 0) && item.price <= max)
+    .filter((item) => `${item.name} ${item.kind} ${item.specs.flat().join(' ')}`.toLowerCase().includes(search.trim().toLowerCase()))
+    .sort((a, b) => (sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : 0))
+  const product = products.find((item) => page === `product/${item.id}`)
+  const lines = products.filter((item) => cart[item.id])
+  const count = lines.reduce((sum, item) => sum + cart[item.id], 0)
+  const total = lines.reduce((sum, item) => sum + item.price * cart[item.id], 0)
+  const toggle = (values: string[], value: string) => (values.includes(value) ? values.filter((item) => item !== value) : [...values, value])
+  const add = (id: string) => { setCart({ ...cart, [id]: (cart[id] ?? 0) + 1 }); setOrdered(false); setCartOpen(true) }
+  const reset = () => { setPicked([]); setInStock(false); setMax(28000); setSearch('') }
 
-  const addToCart = (product: Product) => setCart(items => items.some(item => item.name === product.name) ? items : [...items, product])
-  const total = cart.reduce((sum, item) => sum + item.price, 0)
+  return (
+    <div className={s.site}>
+      <header className={s.header}>
+        <a href="#/shop" className={s.logo}>TechMart<span>SUR</span></a>
+        <form role="search" onSubmit={(event) => { event.preventDefault(); window.location.hash = '#/shop' }}>
+          <input aria-label="Search products" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search, for example USB-C" />
+        </form>
+        <nav aria-label="Account and cart">
+          <a href="#/account">My orders</a>
+          <button type="button" onClick={() => setCartOpen(true)}>Cart <b>{count}</b></button>
+        </nav>
+      </header>
+      <nav className={s.kinds} aria-label="Departments">
+        {kinds.map((kind) => <a key={kind} href="#/shop" onClick={() => setPicked([kind])}>{kind}</a>)}
+      </nav>
 
-  return <div className="min-h-screen bg-[#f7f8fa] text-[#17202b]" style={{ fontFamily: 'var(--font-demo-product)' }}>
-    <header className="border-b border-[#17202b]/15 bg-white">
-      <div className="mx-auto flex max-w-[90rem] items-center gap-5 px-4 py-4 md:px-8">
-        <a href="#catalogue" className="text-xl font-bold tracking-[-0.06em]">TECH<span className="text-[#2364d2]">MART</span> <small className="text-[0.58rem] font-normal tracking-[0.18em] text-[#667486]">SUR</small></a>
-        <div className="hidden flex-1 md:block"><input aria-label="Search the range" value={search} onChange={event => setSearch(event.target.value)} className="w-full border border-[#17202b]/20 bg-[#f7f8fa] px-4 py-2.5 text-sm" placeholder="Search by product or specification" /></div>
-        <button type="button" onClick={() => setCartOpen(true)} className="ml-auto min-h-11 border-l border-[#17202b]/15 pl-4 text-sm font-semibold">Cart ({cart.length})</button>
-      </div>
-      <div className="border-t border-[#17202b]/10 px-4 py-2 md:hidden"><input aria-label="Search products" value={search} onChange={event => setSearch(event.target.value)} className="w-full border border-[#17202b]/20 bg-[#f7f8fa] px-3 py-2 text-sm" placeholder="Search products" /></div>
-    </header>
+      <main>
+        {product ? (
+          <article className={s.product}>
+            <div className={s.productPhoto}><Image src={product.image} alt={product.name} fill priority sizes="(min-width: 800px) 50vw, 100vw" /></div>
+            <div>
+              <a href="#/shop" className={s.link}>Back to all products</a>
+              <h1>{product.name}</h1>
+              <Price item={product} />
+              <p className={s.stock} data-out={product.stock === 0}>{stockText(product.stock)}</p>
+              <button type="button" className={s.primary} onClick={() => add(product.id)}>{product.stock ? 'Add to cart' : 'Order it for me'}</button>
+              <table className={s.specs}><tbody>{product.specs.map(([label, value]) => <tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table>
+              <p>Two years of warranty, handled in our own shop. You do not have to ship anything abroad.</p>
+            </div>
+          </article>
+        ) : page === 'account' ? (
+          <section className={s.account}>
+            <h1>My orders</h1>
+            <p>Signed in as a sample customer.</p>
+            <article>
+              <div><h2>Order TM-20418</h2><p>Vector 27 monitor, Core keyboard</p><Price item={{ ...products[3], price: 15750 }} /></div>
+              <ol className={s.track}>
+                <li data-done>Order received<span>Monday 10:12</span></li>
+                <li data-done>Payment confirmed<span>Monday 14:30</span></li>
+                <li data-done aria-current="step">Ready at the counter<span>Tuesday 09:05</span></li>
+                <li>Collected<span>Bring your ID</span></li>
+              </ol>
+            </article>
+            <article>
+              <div><h2>Order TM-19877</h2><p>Norda headphones</p><Price item={{ ...products[2], was: undefined }} /></div>
+              <p className={s.stock}>Collected. Warranty runs for another 21 months.</p>
+            </article>
+          </section>
+        ) : (
+          <>
+            <section className={s.deal}>
+              <div>
+                <h1>Norda: silence for the whole flight</h1>
+                <p>Noise cancelling, 32 hours on one charge.</p>
+                <Price item={products[2]} />
+                <a href="#/product/norda-anc" className={s.primary}>See the headphones</a>
+              </div>
+              <div className={s.dealPhoto}><Image src="/demo-assets/tech-headphones.jpg" alt="Black Norda headphones" fill priority sizes="(min-width: 800px) 50vw, 100vw" /></div>
+            </section>
 
-    <main id="catalogue" className="mx-auto max-w-[90rem] px-4 py-8 md:px-8 md:py-12">
-      <section className="grid gap-6 border-b border-[#17202b]/15 pb-8 md:grid-cols-[1fr_auto] md:items-end"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2364d2]">Electronics for home and work</p><h1 className="mt-3 max-w-2xl text-5xl font-semibold leading-[0.95] tracking-[-0.06em] md:text-7xl">Compare what matters.</h1></div><p className="max-w-xs text-sm leading-6 text-[#667486]">A fictional range with real product logic. Search, filter and check the specs.</p></section>
-      <section className="grid gap-8 py-8 lg:grid-cols-[13rem_1fr]"><aside><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#667486]">Category</p><nav className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:grid lg:gap-1 lg:overflow-visible">{categories.map(item => <button key={item} type="button" onClick={() => setCategory(item)} className={`min-h-11 shrink-0 border-b-2 px-3 py-2 text-left text-sm lg:border-b-0 lg:border-l-2 ${category === item ? 'border-[#2364d2] bg-[#eaf0fc] font-semibold text-[#2364d2]' : 'border-transparent text-[#667486]'}`}>{item}</button>)}</nav></aside>
-        <div><div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-y border-[#17202b]/15 py-3 text-sm"><span className="text-[#667486]">{list.length} products</span><label className="flex min-h-11 items-center gap-2">Sort<select value={sort} onChange={event => setSort(event.target.value)} className="border border-[#17202b]/20 bg-white px-2 py-1.5 text-sm"><option value="relevant">Name</option><option value="low">Price low to high</option><option value="high">Price high to low</option></select></label></div>
-          <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">{list.map(product => <article key={product.name} className="group"><button type="button" onClick={() => setSelected(product)} className="block w-full text-left"><div className="relative aspect-square overflow-hidden bg-white"><Image src={product.image} alt={product.name} fill sizes="(min-width: 1280px) 30vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-[1.025]" /></div><div className="mt-3"><div className="flex items-baseline justify-between gap-3"><h2 className="font-semibold">{product.name}</h2><span className="font-semibold">SRD {product.price}</span></div><p className="mt-1 text-xs text-[#667486]">{product.spec}</p><p className={`mt-3 text-xs ${product.stock === 'In stock' ? 'text-[#2e7d5b]' : 'text-[#667486]'}`}>{product.stock}</p></div></button><button type="button" onClick={() => addToCart(product)} className="mt-3 min-h-11 border border-[#17202b]/25 px-3 py-2 text-xs font-semibold">{cart.some(item => item.name === product.name) ? 'In cart' : 'Add to cart'}</button></article>)}</div>
-          {list.length === 0 && <div className="border border-dashed border-[#17202b]/25 p-10 text-center text-[#667486]">No products found. Try another search or category.</div>}
-        </div>
-      </section>
-    </main>
+            <div className={s.catalogue}>
+              <form className={s.filters} aria-label="Filters" onSubmit={(event) => event.preventDefault()}>
+                <fieldset><legend>Department</legend>
+                  {kinds.map((kind) => <label key={kind}><input type="checkbox" checked={picked.includes(kind)} onChange={() => setPicked(toggle(picked, kind))} />{kind}<span>{products.filter((item) => item.kind === kind).length}</span></label>)}
+                </fieldset>
+                <fieldset><legend>Price up to SRD {srd(max)}</legend>
+                  <input type="range" aria-label="Highest price" min={2000} max={28000} step={500} value={max} onChange={(event) => setMax(Number(event.target.value))} />
+                </fieldset>
+                <fieldset><legend>Stock</legend>
+                  <label><input type="checkbox" checked={inStock} onChange={() => setInStock(!inStock)} />In the shop now</label>
+                </fieldset>
+                <button type="button" className={s.link} onClick={reset}>Clear filters</button>
+              </form>
 
-    <footer className="border-t border-[#17202b]/15 bg-white px-4 py-7 md:px-8"><div className="mx-auto flex max-w-[90rem] flex-wrap justify-between gap-4 text-sm"><span className="font-semibold">TechMart SUR</span><span className="text-[#667486]">Payment and delivery are simulated in this demo.</span></div></footer>
+              <section aria-labelledby="count">
+                <div className={s.bar}>
+                  <h2 id="count" aria-live="polite">{list.length} {list.length === 1 ? 'product' : 'products'}</h2>
+                  <label>Sort by <select value={sort} onChange={(event) => setSort(event.target.value)}><option value="popular">Most sold</option><option value="low">Lowest price</option><option value="high">Highest price</option></select></label>
+                </div>
+                {list.length === 0 ? <div className={s.empty}><h3>Nothing matches these filters</h3><p>Raise the price or clear the filters to see everything again.</p><button type="button" className={s.primary} onClick={reset}>Clear filters</button></div> : (
+                  <ul className={s.grid}>
+                    {list.map((item) => (
+                      <li key={item.id}>
+                        <a href={`#/product/${item.id}`}><span className={s.photo}><Image src={item.image} alt="" fill sizes="(min-width: 1100px) 25vw, 50vw" /></span><h3>{item.name}</h3></a>
+                        <p>{item.specs[0][1]}, {item.specs[1][1]}</p>
+                        <Price item={item} />
+                        <p className={s.stock} data-out={item.stock === 0}>{stockText(item.stock)}</p>
+                        <div className={s.buy}>
+                          <button type="button" className={s.add} onClick={() => add(item.id)} aria-label={`Add ${item.name} to cart`}>Add</button>
+                          <label><input type="checkbox" checked={compare.includes(item.id)} disabled={!compare.includes(item.id) && compare.length === 3} onChange={() => setCompare(toggle(compare, item.id))} />Compare</label>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
 
-    {selected && <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#17202b]/65 p-4 md:p-10" role="dialog" aria-modal="true" aria-label={selected.name}><div className="mx-auto max-w-4xl bg-white p-5 md:p-8"><div className="grid gap-8 md:grid-cols-2"><div className="relative aspect-square bg-[#f7f8fa]"><Image src={selected.image} alt={selected.name} fill sizes="50vw" className="object-cover" /></div><div className="self-center"><p className="text-xs uppercase tracking-[0.18em] text-[#2364d2]">{selected.category}</p><h2 className="mt-3 text-4xl font-semibold tracking-[-0.06em]">{selected.name}</h2><p className="mt-4 text-xl font-semibold">SRD {selected.price}</p><p className="mt-4 text-sm leading-6 text-[#667486]">{selected.spec}</p><p className="mt-3 text-sm text-[#2e7d5b]">{selected.stock}</p><button type="button" onClick={() => { addToCart(selected); setSelected(null) }} className="mt-8 bg-[#2364d2] px-5 py-3 text-sm font-semibold text-white">Add to cart</button><button type="button" onClick={() => setSelected(null)} className="ml-4 text-sm underline">Close</button></div></div></div></div>}
+            {compare.length > 0 && (
+              <section className={s.compare} aria-label="Compare products">
+                <div className={s.bar}><h2>Side by side</h2><button type="button" className={s.link} onClick={() => setCompare([])}>Clear</button></div>
+                <div>
+                  {compare.map((id) => products.find((item) => item.id === id)!).map((item) => (
+                    <article key={item.id}><h3>{item.name}</h3><Price item={item} /><dl>{item.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></article>
+                  ))}
+                  {compare.length === 1 && <p>Tick a second product to compare it with this one.</p>}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+      </main>
 
-    {cartOpen && <div className="fixed inset-0 z-[75] bg-[#17202b]/45 p-4 md:p-10" role="dialog" aria-modal="true" aria-label="TechMart cart"><div className="ml-auto min-h-full w-full max-w-md bg-white p-6 md:p-8"><div className="flex items-center justify-between"><h2 className="text-2xl font-semibold tracking-[-0.05em]">Cart</h2><button type="button" onClick={() => setCartOpen(false)} className="text-sm underline">Close</button></div>{cart.length === 0 ? <p className="mt-10 text-sm text-[#667486]">Your cart is still empty.</p> : <><div className="mt-8 divide-y divide-[#17202b]/15">{cart.map(item => <div key={item.name} className="flex justify-between gap-4 py-4 text-sm"><span>{item.name}<small className="mt-1 block text-xs text-[#667486]">{item.spec}</small></span><strong>SRD {item.price}</strong></div>)}</div><div className="mt-6 flex justify-between border-t border-[#17202b]/15 pt-5 font-semibold"><span>Total</span><span>SRD {total}</span></div><button type="button" onClick={() => { setConfirmation(true); setCartOpen(false) }} className="mt-7 w-full bg-[#2364d2] px-5 py-3 text-sm font-semibold text-white">Demo checkout</button></>}</div></div>}
-    {confirmation && <div className="fixed inset-0 z-[80] grid place-items-center bg-[#17202b]/55 p-5" role="dialog" aria-modal="true" aria-label="Demo checkout"><div className="w-full max-w-sm bg-white p-7"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2364d2]">Simulation</p><h2 className="mt-3 text-2xl font-semibold">Checkout is ready.</h2><p className="mt-3 text-sm leading-6 text-[#667486]">Nothing is paid or sent. This is only the demo interaction.</p><button type="button" onClick={() => setConfirmation(false)} className="mt-7 bg-[#17202b] px-5 py-3 text-sm font-semibold text-white">Close</button></div></div>}
-    <DemoOutro />
-  </div>
+      <footer className={s.footer}>
+        <div><h2>Come and try it</h2><p>Hermitageweg 00, Paramaribo<br />Mon to Sat, 09:00 – 19:00<br />Sunday, 10:00 – 15:00</p></div>
+        <div><h2>Paying</h2><p>Bank transfer in SRD or USD<br />Card at the counter<br />Cash on delivery in Paramaribo</p></div>
+        <div><h2>Something broken?</h2><p>Bring it with your order number. The repair desk is open until 17:00.</p></div>
+        <nav aria-label="Footer"><a href="#/shop">All products</a><a href="#/account">My orders</a></nav>
+      </footer>
+      <DemoOutro />
+
+      {cartOpen && (
+        <DemoDialog label="Cart" className={s.cart} onClose={() => setCartOpen(false)}>
+          <div className={s.cartIn}>
+            <div className={s.bar}><h2>{ordered ? 'Order placed' : 'Cart'}</h2><button type="button" className={s.link} onClick={() => setCartOpen(false)}>Close</button></div>
+            {ordered ? <><p>Order TM-20431 is on its way to the counter. This is a demo, so nothing was charged.</p><a href="#/account" className={s.primary} onClick={() => setCartOpen(false)}>Follow my orders</a></> : lines.length === 0 ? <p>Your cart is empty.</p> : (
+              <>
+                <ul>{lines.map((item) => (
+                  <li key={item.id}>
+                    <span className={s.thumb}><Image src={item.image} alt="" fill sizes="4rem" /></span>
+                    <div><h3>{item.name}</h3><p>SRD {srd(item.price * cart[item.id])}</p></div>
+                    <label>Qty <select value={cart[item.id]} onChange={(event) => setCart({ ...cart, [item.id]: Number(event.target.value) })}>{[0, 1, 2, 3, 4, 5].map((n) => <option key={n}>{n}</option>)}</select></label>
+                  </li>
+                ))}</ul>
+                <p className={s.total}>Total <b>SRD {srd(total)}</b></p>
+                <button type="button" className={s.primary} onClick={() => { setCart({}); setOrdered(true) }}>Order, pay by bank transfer</button>
+              </>
+            )}
+          </div>
+        </DemoDialog>
+      )}
+    </div>
+  )
 }

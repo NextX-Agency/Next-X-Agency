@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { examples } from '../src/content/examples'
-import { findService, serviceLabel } from '../src/content/services'
+import { findService } from '../src/content/services'
 
 for (const example of examples) {
   test(`fictional demo remains usable at phone and desktop widths: ${example.slug}`, async ({
@@ -28,7 +28,14 @@ for (const example of examples) {
             .map((link) => link.getAttribute('href')!)
             .filter((href) => href.length > 1),
         )
-      for (const anchor of anchors)
+      // #/name is a page inside the demo, #name a place on the page.
+      for (const inner of new Set(anchors.filter((href) => href.startsWith('#/')))) {
+        await page.evaluate((hash) => { location.hash = hash }, inner)
+        await expect(page.locator('main h1'), inner).toHaveCount(1)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), inner).toBe(true)
+      }
+      if (anchors.some((href) => href.startsWith('#/'))) await page.goto(`/examples/${example.slug}`)
+      for (const anchor of anchors.filter((href) => !href.startsWith('#/')))
         expect(
           await page
             .locator(`[id="${decodeURIComponent(anchor.slice(1))}"]`)
@@ -90,7 +97,7 @@ test('service inquiry links select a valid service and section anchors resolve',
     expect(service, href).toBeTruthy()
     await page.goto(href)
     await expect(page.locator('#service_type')).toHaveValue(
-      serviceLabel(service!, service!.category),
+      service!.name,
     )
   }
   await page.goto('/')
@@ -135,17 +142,15 @@ test('homepage content and primary inquiry link work without JavaScript', async 
   await context.close()
 })
 
-test('fictional portfolio viewer supports Escape, focus containment and restoration', async ({
+test('every portfolio project has its own page and the back button returns to the work', async ({
   page,
 }) => {
   await page.goto('/examples/portfolio-website')
-  const project = page.getByRole('button', { name: /Nanga \/ identity/ })
-  await project.click()
-  const close = page.getByRole('button', { name: 'Close', exact: true })
-  await expect(close).toBeFocused()
-  await page.keyboard.press('Tab')
-  await expect(close).toBeFocused()
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(project).toBeFocused()
+  await page.locator('main a[href="#/nanga"]').click()
+  await expect(page.locator('main h1')).toHaveText('Nanga')
+  await page.locator('main a', { hasText: 'Next project' }).click()
+  await expect(page.locator('main h1')).toHaveText('Mara')
+  await page.goBack()
+  await page.goBack()
+  await expect(page.locator('main a[href="#/nanga"]')).toBeVisible()
 })

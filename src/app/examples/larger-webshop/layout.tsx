@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
+import { Sofia_Sans, Sofia_Sans_Extra_Condensed } from 'next/font/google'
 import { socialImage } from '@/lib/seo'
+
+const display = Sofia_Sans({ subsets: ['latin'], variable: '--demo-display', display: 'swap' })
+const text = Sofia_Sans_Extra_Condensed({ subsets: ['latin'], variable: '--demo-text', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'TechMart SUR - Electronics Commerce Demo',
@@ -16,5 +20,5 @@ export const metadata: Metadata = {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children
+  return <div className={`${display.variable} ${text.variable}`}>{children}</div>
 }

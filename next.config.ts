@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/examples/grotere-webshop', destination: '/examples/larger-webshop', permanent: true },
+      // UX Kukru is no longer offered.
+      { source: '/examples/ux-kukru', destination: '/examples', permanent: true },
       // The board was briefly published as /canvas.
       { source: '/canvas', destination: '/portfolio', permanent: true },
     ]
