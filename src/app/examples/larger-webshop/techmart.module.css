@@ -123,6 +123,7 @@
 }
 @media (min-width: 48rem) {
   .deal { grid-template-columns: 1fr 1fr; }
+  .dealPhoto { mask: linear-gradient(90deg, transparent, #000 40%); }
   .product { grid-template-columns: 1fr 1fr; min-height: 42rem; }
   .account article { grid-template-columns: 1fr 1.6fr; }
   .footer { grid-template-columns: repeat(3, 1fr) auto; }
