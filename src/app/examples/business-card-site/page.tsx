@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { WhatsAppIcon } from '@/components/concepts/WantThis'
 import { DemoOutro } from '../_components/DemoOutro'
+import { showResult } from '../_components/showResult'
 import s from './kader.module.css'
 
 const projects = [
@@ -114,7 +115,7 @@ export default function KaderBouwPage() {
             <a href="#quote" className={s.whatsapp} onClick={(event) => { event.preventDefault(); setSent('WhatsApp') }}><WhatsAppIcon />WhatsApp 000-0000</a>
           </div>
           {sent ? (
-            <div className={s.sent} role="status">
+            <div ref={showResult} className={s.sent} role="status">
               <h3>{sent === 'WhatsApp' ? 'Here WhatsApp would open' : `Thank you, ${sent}`}</h3>
               <p>{sent === 'WhatsApp' ? 'On the real site this button starts a chat with the builder.' : 'On the real site your message goes straight to the builder. In this demo nothing was sent.'}</p>
               <button type="button" onClick={() => setSent('')}>Back to the form</button>

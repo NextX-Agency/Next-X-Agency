@@ -68,7 +68,7 @@ export default function SeoDashboardPage() {
                   const last = item.rank[item.rank.length - 1]
                   const gain = item.rank[0] - last
                   return (
-                    <tr key={item.word} data-active={index === selected}>
+                    <tr key={item.word} data-active={index === selected} onClick={() => setSelected(index)}>
                       <th scope="row"><button type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>{item.word}</button></th>
                       <td><b>{last}</b></td>
                       <td data-down={gain < 0}>{gain > 0 ? `${gain} up` : `${-gain} down`}</td>

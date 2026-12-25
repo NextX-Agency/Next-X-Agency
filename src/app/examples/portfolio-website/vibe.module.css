@@ -41,6 +41,8 @@
 .studio div, .contact div { display: grid; gap: 1.25rem; font-size: 1.375rem; line-height: 1.4; max-width: 30em; }
 .studio h2 { font-size: 2rem; letter-spacing: -0.03em; margin-top: 1.5rem; }
 
+.copy { justify-self: start; min-height: 3rem; padding: 0 1.4rem; background: #111; color: #fff; font-size: 1.0625rem; font-weight: 700; }
+.copy:hover { background: #ff5fa2; color: #111; }
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 2rem; padding: clamp(3rem, 6vw, 5rem) var(--gutter) 1.75rem; background: #111; color: #fff; }
 .footer a { font-size: clamp(2rem, 4.6vw, 4.25rem); font-weight: 700; line-height: 1; letter-spacing: -0.045em; max-width: 13em; }
 .footer a:hover { color: #ff5fa2; }

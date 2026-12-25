@@ -17,6 +17,7 @@ const work = [
 export default function StudioVibePage() {
   const page = useDemoPage('work')
   const [kind, setKind] = useState('')
+  const [copied, setCopied] = useState(false)
   const index = work.findIndex((item) => page === item.id)
   const project = work[index]
   const next = work[(index + 1) % work.length]
@@ -63,6 +64,7 @@ export default function StudioVibePage() {
             <h1>hello@<wbr />studiovibe<wbr />.example</h1>
             <div>
               <p>Write what you make, what bothers you about how it looks now, and when it has to be ready.</p>
+              <button type="button" className={s.copy} onClick={() => { navigator.clipboard?.writeText('hello@studiovibe.example').then(() => setCopied(true), () => setCopied(false)) }}><span aria-live="polite">{copied ? 'Address copied' : 'Copy the address'}</span></button>
               <p>Studio: Zwartenhovenbrugstraat 00, upstairs<br />Phone 000-000</p>
             </div>
           </section>
@@ -88,7 +90,7 @@ export default function StudioVibePage() {
       </main>
 
       <footer className={s.footer}>
-        <a href="#/contact">Got something that needs drawing? Write to us.</a>
+        {page !== 'contact' && <a href="#/contact">Got something that needs drawing? Write to us.</a>}
         <p>Studio Vibe, Paramaribo. Closed in August.</p>
       </footer>
       <DemoOutro />

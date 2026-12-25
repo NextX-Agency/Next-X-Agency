@@ -28,6 +28,8 @@
 .keywords td:nth-child(2) b { font-size: 1.25rem; }
 .keywords td:nth-child(3) { color: var(--green); font-weight: 600; }
 .keywords td[data-down='true'] { color: #b3261e; }
+.keywords tbody tr { cursor: pointer; }
+.keywords tbody tr:not([data-active='true']):hover { background: #f1f6f2; }
 .keywords button { min-height: 2.75rem; font-weight: 700; text-align: left; }
 .keywords button:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 .keywords tr[data-active='true'] { background: #e3f3e6; }

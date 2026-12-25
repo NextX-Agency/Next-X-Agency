@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { DemoMap } from '../_components/DemoMap'
 import { DemoOutro } from '../_components/DemoOutro'
+import { showResult } from '../_components/showResult'
 import { useDemoPage } from '../_components/useDemoPage'
 import s from './denta.module.css'
 
@@ -107,7 +108,7 @@ export default function DentaCarePage() {
             <div>
               <h1>Make an appointment</h1>
               {sent ? (
-                <div className={s.done} role="status">
+                <div ref={showResult} className={s.done} role="status">
                   <h2>{slot} is set aside for you</h2>
                   <p>On the real site you would now get a confirmation by WhatsApp. In this demo nothing was sent.</p>
                   <button type="button" className={s.button} onClick={() => { setSent(false); setSlot('') }}>Choose another time</button>
@@ -143,7 +144,7 @@ export default function DentaCarePage() {
               <div className={s.heroBoard}>
                 <h2>Free this week</h2>
                 {board}
-                <a className={s.button} href="#/contact">{slot ? `Book ${slot}` : 'See all times'}</a>
+                <a className={s.button} href="#/contact">{slot ? `Book ${slot}` : 'Make an appointment'}</a>
               </div>
             </section>
 

@@ -63,6 +63,7 @@
 .dialog button { min-height: 2.9rem; padding: 0 1.3rem; border-radius: 99px; background: var(--sky); font-weight: 600; }
 .dialog button:first-child { background: var(--blue); color: #fff; }
 
+@media (max-width: 40rem) { .legend { order: 1; flex-basis: 100%; } }
 @media (min-width: 52rem) {
   .usage { grid-template-columns: 1fr 1fr; }
   .meter + .meter { padding-left: clamp(2rem, 4vw, 3.5rem); }

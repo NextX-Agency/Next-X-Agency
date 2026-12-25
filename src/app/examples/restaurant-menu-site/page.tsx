@@ -47,6 +47,7 @@ export default function WarungIndahPage() {
   const minute = useSyncExternalStore<number | null>(subscribe, paramariboMinute, () => null)
   const status = minute === null ? null : openStatus(minute)
   const [guests, setGuests] = useState(2)
+  const [changing, setChanging] = useState(false)
   const [booked, setBooked] = useState<{ day: string; time: string; name: string } | null>(null)
 
   return (
@@ -105,17 +106,18 @@ export default function WarungIndahPage() {
         </section>
 
         <section id="book" className={s.book}>
-          {booked ? (
+          {booked && !changing ? (
             <div role="status">
               <h2>See you {booked.day}, {booked.name}</h2>
               <p>A table for {guests} at {booked.time}. This is a demo, so no table is really waiting.</p>
-              <button type="button" onClick={() => setBooked(null)}>Change the booking</button>
+              <button type="button" onClick={() => setChanging(true)}>Change the booking</button>
             </div>
           ) : (
             <form onSubmit={(event) => {
               event.preventDefault()
               const data = new FormData(event.currentTarget)
               setBooked({ day: String(data.get('day')), time: String(data.get('time')), name: String(data.get('name')) })
+              setChanging(false)
             }}>
               <h2>Keep a table for us</h2>
               <p className={s.sentence}>
@@ -125,9 +127,9 @@ export default function WarungIndahPage() {
                     <output aria-label="Guests">{guests}</output>
                     <button type="button" aria-label="One guest more" disabled={guests === 12} onClick={() => setGuests(guests + 1)}>+</button>
                   </span></span>{' '}
-                <label>on <select name="day" defaultValue="Friday">{days.filter((_, index) => hours[index]).map((day) => <option key={day}>{day}</option>)}</select></label>{' '}
-                <label>at <select name="time" defaultValue="19:00"><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option></select></label>{' '}
-                <label>under the name <input name="name" required autoComplete="name" placeholder="your name" /></label>
+                <label>on <select name="day" defaultValue={booked?.day ?? 'Friday'}>{days.filter((_, index) => hours[index]).map((day) => <option key={day}>{day}</option>)}</select></label>{' '}
+                <label>at <select name="time" defaultValue={booked?.time ?? '19:00'}><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option></select></label>{' '}
+                <label>under the name <input name="name" defaultValue={booked?.name} required autoComplete="name" placeholder="your name" /></label>
               </p>
               <button type="submit">Book the table</button>
             </form>

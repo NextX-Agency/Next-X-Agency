@@ -13,8 +13,9 @@ const findings = [
   { title: 'The name shouts and gets cut off', level: 'Low', text: 'All capitals with a stock code in front. The part that matters falls away.', fix: 'Write names the way people say them.', effort: 'Two hours', screen: 'Catalogue' },
 ]
 
-function Before({ active, pins }: { active?: number; pins?: boolean }) {
-  const pin = (n: number) => pins && <i className={s.pin} data-active={active === n - 1} aria-hidden="true">{n}</i>
+function Before({ active, onPin }: { active?: number; onPin?: (index: number) => void }) {
+  // Mouse shortcut only: the list next to the phone holds the same five as real buttons.
+  const pin = (n: number) => onPin && <i className={s.pin} data-active={active === n - 1} aria-hidden="true" onClick={() => onPin(n - 1)}>{n}</i>
   return (
     <div className={s.old}>
       <p className={s.oldTop}><b>shopplaza</b><span>MENU</span></p>
@@ -52,6 +53,7 @@ function After() {
 export default function ShopPlazaPage() {
   const [pos, setPos] = useState(50)
   const [active, setActive] = useState(0)
+  const pick = (index: number) => { setActive(index); document.getElementById(`finding-${index}`)?.scrollIntoView({ block: 'nearest' }) }
   const [done, setDone] = useState<number[]>([])
 
   return (
@@ -65,10 +67,10 @@ export default function ShopPlazaPage() {
         </section>
 
         <section id="findings" className={s.findings} aria-label="Findings">
-          <div className={s.stage}><div className={s.device}><Before active={active} pins /></div></div>
+          <div className={s.stage}><div className={s.device}><Before active={active} onPin={pick} /></div></div>
           <ol>
             {findings.map((item, index) => (
-              <li key={item.title} data-active={active === index}>
+              <li key={item.title} id={`finding-${index}`} data-active={active === index}>
                 <button type="button" aria-expanded={active === index} onClick={() => setActive(index)}><i data-level={item.level} aria-hidden="true">{index + 1}</i><span>{item.title}</span></button>
                 {active === index && <div><p>{item.text}</p><p><b>Do this:</b> {item.fix}</p><p className={s.level}>{item.level} priority, {item.screen.toLowerCase()}</p></div>}
               </li>

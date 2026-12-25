@@ -154,3 +154,54 @@ test('every portfolio project has its own page and the back button returns to th
   await page.goBack()
   await expect(page.locator('main a[href="#/nanga"]')).toBeVisible()
 })
+
+test('the large webshop answers a search, respects stock and keeps the order', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/examples/larger-webshop')
+  await page.getByRole('navigation', { name: 'Departments' }).getByText('Laptops').click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 products in Laptops')
+  await expect(page.getByRole('heading', { name: 'Orion 14 laptop' })).toBeInViewport()
+
+  await page.getByRole('searchbox').fill('vector')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('1 product')
+  for (let i = 0; i < 4; i++) {
+    await page.getByRole('button', { name: /^Add Vector/ }).click()
+    await expect(page.getByRole('dialog').getByRole('combobox')).toHaveValue(String(Math.min(i + 1, 2)))
+    if (i < 3) await page.keyboard.press('Escape')
+  }
+  await page.getByRole('button', { name: /^Order, pay/ }).click()
+  await page.getByRole('link', { name: 'Follow my orders' }).click()
+  await expect(page.locator('main article').first()).toContainText('2 × Vector 34 monitor')
+
+  // Typing in the search on another page brings the products back.
+  await page.getByRole('searchbox').fill('usb')
+  await expect(page.locator('main h1')).toContainText('for “usb”')
+})
+
+test('demo pages open at the top and going back returns to the same place', async ({ page }) => {
+  await page.goto('/examples/portfolio-website')
+  await page.locator('main a[href="#/mara"]').scrollIntoViewIfNeeded()
+  const place = await page.evaluate(() => scrollY)
+  expect(place).toBeGreaterThan(100)
+  await page.locator('main a[href="#/mara"]').click()
+  await expect(page.locator('main h1')).toHaveText('Mara')
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  await page.goBack()
+  await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - place)).toBeLessThan(5)
+
+  // A link to the page you are already on still takes you to its top.
+  await page.goto('/examples/service-website')
+  await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Home' }).click()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+})
+
+test('the dentist confirms a booking where you can see it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/examples/service-website#/contact')
+  await page.getByRole('button', { name: 'Tue 14:30' }).click()
+  await page.getByRole('combobox').selectOption('Filling')
+  await page.getByLabel('Name').fill('Test')
+  await page.getByLabel('Phone or WhatsApp').fill('000')
+  await page.getByRole('button', { name: 'Book Tue 14:30' }).click()
+  await expect(page.getByRole('heading', { name: 'Tue 14:30 is set aside for you' })).toBeInViewport()
+})
