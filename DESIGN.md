@@ -39,13 +39,17 @@ Every article is a poster (`PostCard`, `.nx-story`). Its topic is one of the fou
 
 The article page opens in the topic colour, with the cover half over the paper. The contents stay beside the text on wide screens and mark the part being read. In the text, a two-column table becomes a price list, a quote becomes a colour block, list markers are the small squares of the logo, and numbered lists use plain bold numerals. Articles are signed by NextX Agency, never by a person.
 
+## Nexa
+
+Nexa is the virtual assistant in the bottom right corner of every page except the concept demos. She answers questions about services and prices, takes a request for a project, and hands over to a person on WhatsApp. Her face is an orange tile with the two small squares of the logo as eyes. The chat is one script, `nexa.js`, served by the shop (repository Next-X-Dashboard) and shared by both sites; change it there. It has its own styles, and takes only `--nexa-font` and `--nexa-bottom` from this site. It always says that it is an AI.
+
 ## Emails
 
 Our mails look like a letter somebody typed: black text on white, short sentences, the small logo at the end. No card, no button, no icons, no summary table (`src/emails/letter.ts`).
 
 ## Motion and performance
 
-Static content renders first. Motion is limited to one entrance (`Reveal`: a short rise and fade), the hero sequence, the picture that is pulled across the newest blog poster, device frames and tiles that shift on hover, a slight scroll parallax between browser and phone on project stages (`Parallax`), the concept strip, the portfolio board, the animated category filter and card lift, a back-to-top button with a scroll-progress ring, and the circuit traces behind the software statement. Scroll depth is plain CSS (`animation-timeline`, at the end of `globals.css`): a page opening sinks and fades as it leaves, pictures in concept frames sit a little deeper than their frame, and tile visuals travel a little further than their tile. Nothing bounces or overshoots; springs are damped so they settle without wobble. Frames around scroll-driven layers use `overflow: clip`, because `overflow: hidden` would turn the frame into the scroller the timeline measures. All of it has a reduced-motion fallback. Keep images responsive, supply meaningful alt text where images carry information, and avoid loading off-screen media eagerly.
+Static content renders first. Motion is limited to one entrance (`Reveal`: a short rise and fade), the hero sequence, the picture that is pulled across the newest blog poster, device frames and tiles that shift on hover, a slight scroll parallax between browser and phone on project stages (`Parallax`), the concept strip, the portfolio board, the animated category filter and card lift, a back-to-top button with a scroll-progress ring (above Nexa), and the circuit traces behind the software statement. Scroll depth is plain CSS (`animation-timeline`, at the end of `globals.css`): a page opening sinks and fades as it leaves, pictures in concept frames sit a little deeper than their frame, and tile visuals travel a little further than their tile. Nothing bounces or overshoots; springs are damped so they settle without wobble. Frames around scroll-driven layers use `overflow: clip`, because `overflow: hidden` would turn the frame into the scroller the timeline measures. All of it has a reduced-motion fallback. Keep images responsive, supply meaningful alt text where images carry information, and avoid loading off-screen media eagerly.
 
 ## Language
 
