@@ -70,3 +70,8 @@
   .domain dl { grid-template-columns: repeat(3, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .meter span { transition: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .days { animation: record 1.2s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
+  @keyframes record { from { clip-path: inset(0 100% 0 0); } }
+}

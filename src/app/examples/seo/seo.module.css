@@ -88,3 +88,8 @@
   .ideas, .checks { grid-template-columns: 1fr 2.4fr; }
   .report { grid-template-columns: 1fr 1.6fr; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .trend { stroke-dasharray: 1; animation: climb 1.4s cubic-bezier(0.4, 0, 0.1, 1) backwards; }
+  @keyframes climb { from { stroke-dashoffset: 1; } }
+}

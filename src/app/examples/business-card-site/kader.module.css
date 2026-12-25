@@ -82,3 +82,11 @@
   .wide { grid-column: 1 / -1; }
   .footIn { grid-template-columns: 1.3fr 1.5fr auto; align-items: end; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .hero { overflow: clip; }
+    .hero img { animation: approach linear both; animation-timeline: view(); animation-range: exit; }
+    @keyframes approach { to { transform: scale(1.14); } }
+  }
+}

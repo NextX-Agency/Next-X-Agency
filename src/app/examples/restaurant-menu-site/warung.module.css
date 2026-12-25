@@ -95,3 +95,13 @@
 @media (min-width: 72rem) {
   .sign { grid-template-columns: 1fr 17rem; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .front .awning { transform-origin: top; animation: unroll 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
+  @keyframes unroll { from { transform: scaleY(0.35); } }
+  @supports (animation-timeline: view()) {
+    .plate { overflow: clip; }
+    .plate img { animation: serve linear both; animation-timeline: view(); }
+    @keyframes serve { from { transform: scale(1.18) rotate(-2deg); } }
+  }
+}

@@ -99,3 +99,15 @@
 @media (max-width: 23rem) {
   .grid li { grid-template-columns: minmax(0, 1fr); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .window img { animation: hang 1s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
+  .window button:nth-child(2) img { animation-delay: 0.08s; }
+  .window button:nth-child(3) img { animation-delay: 0.16s; }
+  .window button:nth-child(4) img { animation-delay: 0.24s; }
+  @keyframes hang { from { transform: translateY(-9%) scale(1.18); } }
+  @supports (animation-timeline: view()) {
+    .big { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    @keyframes grow { from { transform: translateY(55%); } }
+  }
+}

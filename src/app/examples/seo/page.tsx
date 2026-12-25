@@ -86,7 +86,7 @@ export default function SeoDashboardPage() {
               <rect x="0" y="0" width="480" height={(9 / (max - 1)) * 220} fill="#e3f3e6" />
               <text x="8" y="16" className={s.zone}>First page</text>
               {rows.map((row) => { const y = ((row - 1) / (max - 1)) * 220; return <g key={row}><path d={`M0 ${y}H480`} stroke="#d5dad6" /><text x="-10" y={y + 4} textAnchor="end">{row}</text></g> })}
-              <polyline points={points(keyword.rank, 480, 220, max)} fill="none" stroke="#0a6b35" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" />
+              <polyline key={keyword.word} className={s.trend} pathLength={1} points={points(keyword.rank, 480, 220, max)} fill="none" stroke="#0a6b35" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" />
               {keyword.rank.map((value, index) => <circle key={index} cx={(index / 11) * 480} cy={((value - 1) / (max - 1)) * 220} r="10" fill="transparent"><title>{`${weeks[index]}: position ${value}`}</title></circle>)}
               <circle cx="480" cy={((now - 1) / (max - 1)) * 220} r="6" fill="#0a6b35" />
               <text x="493" y={((now - 1) / (max - 1)) * 220 + 7} className={s.now}>{now}</text>

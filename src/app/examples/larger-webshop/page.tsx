@@ -9,12 +9,17 @@ import s from './techmart.module.css'
 
 type Product = { id: string; name: string; kind: string; price: number; was?: number; stock: number; image: string; specs: [string, string][] }
 const products: Product[] = [
+  { id: 'norda-anc', name: 'Norda headphones', kind: 'Audio', price: 4890, was: 5600, stock: 12, image: '/demo-assets/tech-headphones.jpg', specs: [['Type', 'Noise cancelling'], ['Battery', '32 hours'], ['Charging', 'USB-C'], ['Folds flat', 'Yes']] },
+  { id: 'vector-34', name: 'Vector 34 monitor', kind: 'Screens', price: 18900, stock: 2, image: '/demo-assets/tech-ultrawide.webp', specs: [['Size', '34 inch, curved'], ['Resolution', '3440 × 1440'], ['Input', 'USB-C, HDMI'], ['Stand', 'Height adjustable']] },
+  { id: 'pocket-buds', name: 'Pocket earbuds', kind: 'Audio', price: 1650, stock: 31, image: '/demo-assets/tech-earbuds.webp', specs: [['Fit', 'In-ear'], ['Battery', '24 hours with the case'], ['Charging', 'USB-C'], ['Splashproof', 'Yes']] },
   { id: 'orion-14', name: 'Orion 14 laptop', kind: 'Laptops', price: 24990, was: 27500, stock: 4, image: '/demo-assets/tech-orion.jpg', specs: [['Screen', '14 inch, matte'], ['Memory', '16 GB'], ['Storage', '512 GB SSD'], ['Weight', '1.3 kg']] },
+  { id: 'boom-mini', name: 'Boom Mini speaker', kind: 'Audio', price: 1290, stock: 18, image: '/demo-assets/tech-speaker.webp', specs: [['Size', 'Fits a cup holder'], ['Battery', '14 hours'], ['Charging', 'USB-C'], ['Waterproof', 'Yes, also in the pool']] },
   { id: 'aeropad-11', name: 'AeroPad 11 tablet', kind: 'Tablets', price: 12450, stock: 0, image: '/demo-assets/tech-aeropad.jpg', specs: [['Screen', '11 inch'], ['Storage', '128 GB'], ['Connection', 'Wi-Fi'], ['Pen', 'Included']] },
-  { id: 'norda-anc', name: 'Norda headphones', kind: 'Audio', price: 4890, was: 5600, stock: 12, image: '/demo-assets/tech-headphones.jpg', specs: [['Noise cancelling', 'Yes'], ['Battery', '32 hours'], ['Charging', 'USB-C'], ['Folds flat', 'Yes']] },
-  { id: 'vector-27', name: 'Vector 27 monitor', kind: 'Screens', price: 13800, stock: 2, image: '/demo-assets/tech-display.jpg', specs: [['Size', '27 inch'], ['Resolution', '4K'], ['Input', 'USB-C, HDMI'], ['Stand', 'Height adjustable']] },
+  { id: 'drift-mouse', name: 'Drift gaming mouse', kind: 'Gaming', price: 1480, stock: 9, image: '/demo-assets/tech-mouse.webp', specs: [['Connection', 'Wireless'], ['Weight', '72 grams'], ['Battery', '60 hours'], ['Buttons', '6']] },
+  { id: 'orion-air', name: 'Orion Air laptop', kind: 'Laptops', price: 19750, stock: 6, image: '/demo-assets/tech-slim-laptop.webp', specs: [['Screen', '13 inch'], ['Memory', '8 GB'], ['Storage', '256 GB SSD'], ['Weight', '1.1 kg']] },
   { id: 'core-keys', name: 'Core keyboard', kind: 'Accessories', price: 1950, stock: 23, image: '/demo-assets/tech-keyboard.jpg', specs: [['Layout', 'US, full size'], ['Connection', 'Bluetooth, USB-C'], ['Battery', '3 months'], ['Works with', 'Windows, macOS']] },
-  { id: 'pulse-pad', name: 'Pulse controller', kind: 'Gaming', price: 2750, stock: 8, image: '/demo-assets/tech-controller.jpg', specs: [['Works with', 'PC, console'], ['Connection', 'Wireless'], ['Battery', '30 hours'], ['Headphone jack', 'Yes']] },
+  { id: 'reserve-20', name: 'Reserve power bank', kind: 'Accessories', price: 890, was: 1100, stock: 40, image: '/demo-assets/tech-powerbank.webp', specs: [['Capacity', '20,000 mAh'], ['Ports', 'USB-C and USB-A'], ['Charges a phone', 'About four times'], ['Cable', 'Included']] },
+  { id: 'pulse-pad', name: 'Pulse controller', kind: 'Gaming', price: 2750, stock: 8, image: '/demo-assets/tech-gamepad.webp', specs: [['Works with', 'PC, console'], ['Connection', 'Wireless'], ['Battery', '30 hours'], ['Headphone jack', 'Yes']] },
 ]
 const kinds = ['Laptops', 'Tablets', 'Screens', 'Audio', 'Gaming', 'Accessories']
 const srd = (amount: number) => amount.toLocaleString('en-US')
@@ -83,7 +88,7 @@ export default function TechMartPage() {
             <h1>My orders</h1>
             <p>Signed in as a sample customer.</p>
             <article>
-              <div><h2>Order TM-20418</h2><p>Vector 27 monitor, Core keyboard</p><Price item={{ ...products[3], price: 15750 }} /></div>
+              <div><h2>Order TM-20418</h2><p>Vector 34 monitor, Core keyboard</p><Price item={{ ...products[1], price: 20850 }} /></div>
               <ol className={s.track}>
                 <li data-done>Order received<span>Monday 10:12</span></li>
                 <li data-done>Payment confirmed<span>Monday 14:30</span></li>
@@ -92,7 +97,7 @@ export default function TechMartPage() {
               </ol>
             </article>
             <article>
-              <div><h2>Order TM-19877</h2><p>Norda headphones</p><Price item={{ ...products[2], was: undefined }} /></div>
+              <div><h2>Order TM-19877</h2><p>Norda headphones</p><Price item={{ ...products[0], was: undefined }} /></div>
               <p className={s.stock}>Collected. Warranty runs for another 21 months.</p>
             </article>
           </section>
@@ -102,7 +107,7 @@ export default function TechMartPage() {
               <div>
                 <h1>Norda: silence for the whole flight</h1>
                 <p>Noise cancelling, 32 hours on one charge.</p>
-                <Price item={products[2]} />
+                <Price item={products[0]} />
                 <a href="#/product/norda-anc" className={s.primary}>See the headphones</a>
               </div>
               <div className={s.dealPhoto}><Image src="/demo-assets/tech-headphones.jpg" alt="Black Norda headphones" fill priority sizes="(min-width: 800px) 50vw, 100vw" /></div>
@@ -114,7 +119,7 @@ export default function TechMartPage() {
                   {kinds.map((kind) => <label key={kind}><input type="checkbox" checked={picked.includes(kind)} onChange={() => setPicked(toggle(picked, kind))} />{kind}<span>{products.filter((item) => item.kind === kind).length}</span></label>)}
                 </fieldset>
                 <fieldset><legend>Price up to SRD {srd(max)}</legend>
-                  <input type="range" aria-label="Highest price" min={2000} max={28000} step={500} value={max} onChange={(event) => setMax(Number(event.target.value))} />
+                  <input type="range" aria-label="Highest price" min={1000} max={28000} step={500} value={max} onChange={(event) => setMax(Number(event.target.value))} />
                 </fieldset>
                 <fieldset><legend>Stock</legend>
                   <label><input type="checkbox" checked={inStock} onChange={() => setInStock(!inStock)} />In the shop now</label>

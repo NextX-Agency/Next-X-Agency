@@ -53,7 +53,7 @@
 .mood { padding: clamp(3.5rem, 7vw, 6.5rem) 0 0; }
 .mood h2 { padding: 0 var(--gutter); margin-bottom: 2rem; }
 .mood > div { display: grid; grid-template-columns: 1fr 1fr; }
-.mood figure { position: relative; min-height: 15rem; }
+.mood figure { position: relative; overflow: clip; min-height: 15rem; }
 .mood figure:first-child, .mood figure:last-child { grid-column: 1 / -1; }
 .mood img { object-fit: cover; }
 .mood > div p { grid-column: 1 / -1; order: 1; padding: 2.5rem var(--gutter); background: var(--creek); color: var(--forest); font-family: var(--demo-display), serif; font-size: clamp(1.75rem, 2.8vw, 2.75rem); line-height: 1.1; }
@@ -107,4 +107,14 @@
 @media (max-width: 23rem) {
   .signboard svg { flex-shrink: 0; width: 3rem; }
   .signboard b { font-size: 2.5rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coverMark { animation: stand 1s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
+  @keyframes stand { from { clip-path: inset(100% 0 0 0); transform: translateY(12%); } }
+  @supports (animation-timeline: view()) {
+    .bag { overflow: clip; }
+    .mood img { animation: open linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    @keyframes open { from { transform: scale(1.18); } }
+  }
 }

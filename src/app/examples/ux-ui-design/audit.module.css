@@ -112,3 +112,8 @@
   .call { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .pin { transition: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pin[data-active='true']::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; z-index: -1; animation: ping 1.4s ease-out 2; }
+  @keyframes ping { to { transform: scale(2.6); opacity: 0; } }
+}

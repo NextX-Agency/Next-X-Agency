@@ -56,8 +56,8 @@ export default function SocialAdsPage() {
         </header>
 
         <section id="ads" className={s.month} aria-label="Eight ads">
-          {ads.map((ad) => (
-            <figure key={ad.title} data-tall={ad.size.endsWith('1350')}>
+          {ads.map((ad, i) => (
+            <figure key={ad.title} style={{ '--i': i } as React.CSSProperties} data-tall={ad.size.endsWith('1350')}>
               <div className={s.art} role="img" aria-label={`${ad.title}, ad in ${ad.size}`}>{ad.art}</div>
               <figcaption><b>{ad.title}</b> {ad.day} June, {ad.size}</figcaption>
             </figure>

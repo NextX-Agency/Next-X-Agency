@@ -16,10 +16,23 @@ const treatments = [
 ]
 const slots: Record<string, string[]> = { Mon: ['08:30', '11:15'], Tue: ['09:00', '14:30', '15:45'], Wed: ['10:30'], Thu: ['08:30', '13:00', '16:15'], Fri: ['09:45', '11:00'] }
 const team = [
-  { name: 'Dr. S. Ramdin', role: 'Dentist, root canals', speaks: 'Dutch, English, Sarnami' },
-  { name: 'Dr. M. Pinas', role: 'Dentist, children', speaks: 'Dutch, Sranantongo' },
-  { name: 'L. Wongso', role: 'Oral hygienist', speaks: 'Dutch, English, Javanese' },
+  { name: 'Dr. S. Ramdin', photo: 'denta-ramdin.webp', role: 'Dentist, root canals', speaks: 'Dutch, English, Sarnami' },
+  { name: 'Dr. M. Pinas', photo: 'denta-pinas.webp', role: 'Dentist, children', speaks: 'Dutch, Sranantongo' },
+  { name: 'L. Wongso', photo: 'denta-wongso.webp', role: 'Oral hygienist', speaks: 'Dutch, English, Javanese' },
 ]
+const Team = () => (
+  <section className={s.team}>
+    <h2>Who you will meet</h2>
+    <ul>
+      {team.map((person) => (
+        <li key={person.name}>
+          <span className={s.portrait}><Image src={`/demo-assets/${person.photo}`} alt={`${person.name}, ${person.role.toLowerCase()}`} fill sizes="(min-width: 48rem) 33vw, 100vw" /></span>
+          <h3>{person.name}</h3><p>{person.role}</p><p>Speaks {person.speaks}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)
 const pages = [['home', 'Home'], ['treatments', 'Treatments'], ['practice', 'Practice'], ['contact', 'Contact']] as const
 
 function Logo() {
@@ -87,10 +100,7 @@ export default function DentaCarePage() {
               </div>
               <div className={s.practicePhoto}><Image src="/demo-assets/denta-room.jpg" alt="Treatment room with a turquoise chair and daylight from the left" fill priority sizes="(min-width: 900px) 50vw, 100vw" /></div>
             </section>
-            <section className={s.team}>
-              <h2>Who you will meet</h2>
-              <ul>{team.map((person) => <li key={person.name}><h3>{person.name}</h3><p>{person.role}</p><p>Speaks {person.speaks}</p></li>)}</ul>
-            </section>
+            <Team />
           </>
         ) : page === 'contact' ? (
           <section className={s.contact}>
@@ -145,6 +155,8 @@ export default function DentaCarePage() {
                 <li><b>15 min</b><p>You get a plan with prices. Nothing starts until you say so.</p></li>
               </ol>
             </section>
+
+            <Team />
 
             <section className={s.prices}>
               <h2>What it costs</h2>

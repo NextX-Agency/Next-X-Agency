@@ -20,7 +20,7 @@ figure[data-tall='true'] .art { aspect-ratio: 4 / 5; }
 .month figcaption, .paper figcaption { margin-top: 0.6rem; font-size: 0.9375rem; }
 .month figcaption b, .paper figcaption b { display: block; font-weight: 800; }
 
-.month { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.75rem 1rem; align-items: end; padding: 0 var(--gutter) clamp(3.5rem, 7vw, 6rem); }
+.month { display: grid; overflow-x: clip; grid-template-columns: repeat(2, 1fr); gap: 1.75rem 1rem; align-items: end; padding: 0 var(--gutter) clamp(3.5rem, 7vw, 6rem); }
 
 .roast b { position: absolute; left: 7cqw; bottom: 7cqw; font-size: 15.5cqw; color: #ffe2b8; }
 .roast span { position: absolute; top: 6cqw; right: 6cqw; display: grid; place-content: center; width: 33cqw; aspect-ratio: 1; border-radius: 50%; background: var(--c); color: var(--on-c); font-weight: 700; font-size: 4.6cqw; line-height: 1.15; text-align: center; }
@@ -97,3 +97,8 @@ figure[data-tall='true'] .art { aspect-ratio: 4 / 5; }
   .paper { grid-template-columns: repeat(4, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .art { transition: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .month figure { animation: deal 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) calc(var(--i) * 60ms) backwards; }
+  @keyframes deal { from { transform: translateY(5rem) rotate(calc((var(--i) - 3.5) * 2.5deg)); } }
+}
