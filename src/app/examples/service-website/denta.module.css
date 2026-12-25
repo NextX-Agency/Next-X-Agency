@@ -125,3 +125,8 @@
   .practice { grid-template-columns: 1fr 1fr; min-height: 36rem; }
   .contact { grid-template-columns: 1fr 1fr; }
 }
+
+@media (max-width: 23rem) {
+  .header nav { margin-inline: -0.5rem; gap: 0; }
+  .header nav a { padding-inline: 0.5rem; font-size: 0.875rem; }
+}

@@ -40,21 +40,21 @@ export default function SocialAdsPage() {
 
   return (
     <div className={s.site} id="top" style={{ '--a': theme.a, '--b': theme.b, '--c': theme.c, '--on-c': theme.onC } as React.CSSProperties}>
-      <header className={s.header}>
-        <div>
-          <h1>One month of Savana</h1>
-          <p>Eight ads, four flyers, a story, a profile photo and a cover. Choose the theme and everything follows.</p>
-        </div>
-        <div className={s.themes} role="group" aria-label="Theme">
-          {themes.map((item, i) => (
-            <button key={item.name} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
-              <span style={{ background: `linear-gradient(90deg, ${item.a} 50%, ${item.b} 50% 80%, ${item.c} 80%)` }} />{item.name}
-            </button>
-          ))}
-        </div>
-      </header>
-
       <main>
+        <header className={s.header}>
+          <div>
+            <h1>One month of Savana</h1>
+            <p>Eight ads, four flyers, a story, a profile photo and a cover. Choose the theme and everything follows.</p>
+          </div>
+          <div className={s.themes} role="group" aria-label="Theme">
+            {themes.map((item, i) => (
+              <button key={item.name} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
+                <span style={{ background: `linear-gradient(90deg, ${item.a} 50%, ${item.b} 50% 80%, ${item.c} 80%)` }} />{item.name}
+              </button>
+            ))}
+          </div>
+        </header>
+
         <section id="ads" className={s.month} aria-label="Eight ads">
           {ads.map((ad) => (
             <figure key={ad.title} data-tall={ad.size.endsWith('1350')}>

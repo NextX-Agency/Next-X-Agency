@@ -25,6 +25,10 @@ for (const route of routes) {
   }) => {
     // Every picture at every width: /services alone takes about two minutes.
     test.setTimeout(300_000)
+    // Nexa's chat only accepts the live domains, so answer for it here.
+    await context.route('https://www.shop-nextx.com/api/chat', (route) =>
+      route.fulfill({ json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }),
+    )
     const errors: string[] = []
     for (const width of widths) {
       // Keep each viewport's navigation and native lazy-loading checks independent.

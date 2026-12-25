@@ -33,7 +33,7 @@ test('confirmation failure preserves accepted inquiry; double submission is prev
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Sending…' })).toBeDisabled()
   await page
-    .locator('form')
+    .locator('main form')
     .evaluate((form) =>
       form.dispatchEvent(
         new Event('submit', { bubbles: true, cancelable: true }),

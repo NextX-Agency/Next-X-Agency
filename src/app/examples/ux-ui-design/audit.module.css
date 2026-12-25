@@ -12,7 +12,7 @@
 .intro p { max-width: 40ch; font-size: 1.1875rem; line-height: 1.45; }
 
 .findings { display: grid; background: var(--ink); color: #fff; }
-.stage { display: grid; place-items: center; padding: 2.5rem 1.5rem; background: #a78fff; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 2.5rem 1.5rem; background: #a78fff; }
 .findings ol { padding: 2rem var(--gutter) 2.5rem; align-self: center; }
 .findings li + li { border-top: 1px solid rgb(255 255 255 / 0.22); }
 .findings li button { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1.1rem 0; text-align: left; font-size: clamp(1.15rem, 1.8vw, 1.5rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }

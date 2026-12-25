@@ -95,3 +95,7 @@
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .order { grid-template-columns: 1fr 1fr; gap: 4rem; }
 }
+
+@media (max-width: 23rem) {
+  .grid li { grid-template-columns: minmax(0, 1fr); }
+}
