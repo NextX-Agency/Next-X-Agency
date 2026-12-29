@@ -29,6 +29,9 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/nl" lang="nl" className="link-arrow link-line py-1.5 font-normal !leading-snug">Nederlands</Link>
+              </li>
             </ul>
           </nav>
 

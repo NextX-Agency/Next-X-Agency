@@ -4,6 +4,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { projects } from '@/content/projects'
+import { dutchPages, dutchPath } from '@/content/dutch-pages'
 
 // Every page here opens on a dark section except the projects whose colour is light.
 const darkPaths = [
@@ -14,6 +15,8 @@ const darkPaths = [
   '/blog',
   '/about',
   '/contact',
+  '/nl',
+  ...dutchPages.map(dutchPath),
   ...projects.filter((project) => project.tone.dark).map((project) => `/portfolio/${project.slug}`),
 ]
 

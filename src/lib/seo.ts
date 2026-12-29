@@ -21,18 +21,23 @@ export function pageMetadata({
   path,
   image = socialImage,
   ogTitle = `${title} — ${site.name}`,
+  locale = 'en_US',
+  languages,
 }: {
   title: string
   description: string
   path: string
   image?: Image
   ogTitle?: string
+  locale?: 'en_US' | 'nl_NL'
+  /** Paths of the same page per language, for hreflang. */
+  languages?: Record<string, string>
 }): Metadata {
   return {
     title,
     description,
-    alternates: { canonical: path },
-    openGraph: { title: ogTitle, description, url: path, siteName: site.name, type: 'website', locale: 'en_US', images: [image] },
+    alternates: { canonical: path, languages },
+    openGraph: { title: ogTitle, description, url: path, siteName: site.name, type: 'website', locale, images: [image] },
     twitter: { card: 'summary_large_image', title: ogTitle, description, images: [image.url] },
   }
 }

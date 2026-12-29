@@ -746,6 +746,7 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
   .nx-stage-posters { height: clamp(22rem, 40vw, 38rem); margin-top: clamp(3rem, 5vw, 5rem); }
   .nx-stage-posters-lg { height: clamp(24rem, 44vw, 42rem); }
 }
+.nx-fan-hero { --card-w: 40%; --step: 64%; --fan-top: 6%; aspect-ratio: 16 / 10; }
 .nx-stage-mini .nx-fan-mini { --card-w: 31%; --step: 64%; --fan-top: 6%; aspect-ratio: 16 / 9.5; margin-inline: -1.5rem; }
 
 /* ---------- Work canvas: the design work on a board without edges ---------- */
