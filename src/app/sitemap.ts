@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { site } from '@/content/site'
 import { projects } from '@/content/projects'
 import { getPosts } from '@/lib/blog'
+import { dutchPages, dutchPath } from '@/content/dutch-pages'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const page = (path: string, priority: number, changeFrequency: 'weekly' | 'monthly' = 'monthly') => ({
@@ -13,6 +14,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     page('', 1, 'weekly'),
     page('/services', 0.9, 'weekly'),
+    page('/nl', 0.9),
+    ...dutchPages.map((item) => page(dutchPath(item), 0.9)),
     page('/portfolio', 0.9),
     page('/projects', 0.9),
     ...projects.map((project) => page(`/portfolio/${project.slug}`, 0.7)),

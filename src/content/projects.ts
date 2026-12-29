@@ -527,6 +527,10 @@ export const projectCatalog: Project[] = ([] as Project[]).concat([
     url: 'https://www.bhaggoescarpalace.com/',
     host: 'bhaggoescarpalace.com',
     stack: 'Next.js',
+    seo: {
+      title: 'Bhaggoes Car Palace — car dealer website',
+      description: 'Website for Bhaggoes Car Palace, a car dealer in Suriname: searchable stock, a page for every car and direct contact on WhatsApp.',
+    },
     features: [
       'Search and filter stock by make, model, price, year, body type, fuel and transmission',
       'A page for every car with photo gallery, specifications and prices',
@@ -587,6 +591,10 @@ export const projectCatalog: Project[] = ([] as Project[]).concat([
     host: 'shop-nextx.com',
     stack: 'Next.js',
     year: 2026,
+    seo: {
+      title: 'Shop NextX — webshop in Suriname',
+      description: 'Our own webshop in Paramaribo for in-ear monitors, audio accessories and watches, with prices in SRD and orders sent through WhatsApp.',
+    },
     features: [
       'Catalogue with categories, brand and price filters, and sorting',
       'Search by product or brand',
@@ -654,6 +662,10 @@ export const projectCatalog: Project[] = ([] as Project[]).concat([
     url: 'https://www.indefdesign.com/',
     host: 'indefdesign.com',
     stack: 'Next.js',
+    seo: {
+      title: 'inDEF Design — construction firm website',
+      description: 'Website for inDEF Design & Construction, an architecture and construction firm, with its four specialisms and projects.',
+    },
     features: [
       'Full-width opening image',
       'Four specialisms in one overview',

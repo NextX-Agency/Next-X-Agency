@@ -22,9 +22,10 @@ import {
 } from '@/content/services'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Services and prices: design, web, marketing',
-  description: 'Graphic design, marketing and social media, websites and webshops, and custom software. See what NextX Agency makes, with packages and prices in USD.',
+  title: 'Web design, logos and marketing in Suriname',
+  description: 'Web design, graphic design, social media marketing and custom software for businesses in Suriname, with packages and prices in USD.',
   path: '/services',
+  languages: { en: '/services', nl: '/nl' },
 })
 
 const category = (id: string) => serviceCategories.find((item) => item.id === id)!
