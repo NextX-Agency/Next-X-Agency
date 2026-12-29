@@ -107,7 +107,7 @@ const organization = {
   areaServed: { '@type': 'Country', name: site.location.country },
   knowsAbout: ['Graphic design', 'Branding', 'Marketing', 'Social media marketing', 'Event campaigns', 'Web design', 'Web development', 'E-commerce', 'Custom software'],
   inLanguage: 'en',
-  sameAs: [site.sisterSite.href],
+  sameAs: [site.facebook, site.sisterSite.href],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Services',

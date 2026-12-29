@@ -30,6 +30,7 @@ export const site = {
     href: 'https://www.shop-nextx.com',
     label: 'shop-nextx.com',
   },
+  facebook: 'https://www.facebook.com/nextxagencysuriname',
 } as const
 
 export function whatsappHref(message?: string) {

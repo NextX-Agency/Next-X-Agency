@@ -67,6 +67,12 @@ export function SiteFooter() {
                 </a>
               </li>
               <li>
+                <a href={site.facebook} target="_blank" rel="noopener noreferrer" className="link-arrow link-line">
+                  Facebook
+                  <ArrowOut />
+                </a>
+              </li>
+              <li>
                 <a href={site.sisterSite.href} target="_blank" rel="noopener noreferrer" className="link-arrow link-line">
                   {site.sisterSite.label}
                   <ArrowOut />
