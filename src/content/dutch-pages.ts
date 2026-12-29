@@ -108,7 +108,7 @@ export const dutchPages: DutchPage[] = [
     slug: 'social-media-marketing-suriname',
     label: 'Social media en marketing',
     title: 'Social media marketing in Suriname',
-    description: 'Social media beheer, posts en campagnes voor bedrijven in Suriname. Losse advertentie $12.50, maandpakket $145.99. NextX Agency, Paramaribo.',
+    description: 'Marketingbureau in Paramaribo voor social media beheer, posts en campagnes. Losse advertentie $12.50, maandpakket $145.99. NextX Agency, Suriname.',
     heading: 'Social media marketing in Suriname',
     lead: 'Posts en campagnes in je eigen stijl, zodat jij je met je klanten kunt bezighouden.',
     contact: 'social-media-management',
@@ -122,6 +122,7 @@ export const dutchPages: DutchPage[] = [
     includedTitle: 'Waarmee we helpen',
     included: ['Contentplanning', 'Ontwerp van posts en stories', 'Teksten bij je posts', 'Advertentiebeeld voor Facebook en Instagram', 'Foto’s en korte video’s', 'Campagnes voor events en openingen'],
     questions: [
+      { q: 'Wat doet NextX als marketingbureau?', a: 'We maken contentplannen, posts en campagnes voor bedrijven in Suriname, en plaatsen ze als je dat wilt. Je website en drukwerk kunnen we in dezelfde stijl maken.' },
       { q: 'Wat kost social media beheer?', a: 'Dat hangt af van hoeveel je wilt plaatsen, dus we maken een offerte. Heb je alleen ontwerpen nodig, dan kost het maandpakket $145.99.' },
       { q: 'Plaatsen jullie de posts ook?', a: 'Bij social media beheer wel: we plannen, schrijven, ontwerpen en plaatsen. Bij losse posts en het maandpakket krijg je de ontwerpen en plaats je ze zelf.' },
       { q: 'Voor wie werken jullie al?', a: 'Onder andere voor Mighty Racks, Alegria, Amirah’s en Het Pannekoek & Poffertjes Café in Paramaribo.' },
@@ -131,7 +132,7 @@ export const dutchPages: DutchPage[] = [
     slug: 'software-laten-maken-suriname',
     label: 'Software op maat',
     title: 'Software laten maken in Suriname',
-    description: 'Webapps, dashboards en interne systemen op maat voor bedrijven in Suriname. NextX Agency in Paramaribo geeft de prijs voordat het werk begint.',
+    description: 'Softwarebedrijf in Paramaribo voor webapps, dashboards en interne systemen op maat. Je krijgt de prijs voordat het werk begint. NextX Agency, Suriname.',
     heading: 'Software laten maken in Suriname',
     lead: 'Voor werk dat nu in Excel, op papier of in losse appjes zit.',
     contact: 'web-software',
@@ -143,6 +144,7 @@ export const dutchPages: DutchPage[] = [
     includedTitle: 'Dit bouwen we',
     included: ['Webapps', 'Dashboards en beheerpanelen', 'Interne systemen', 'Koppelingen tussen systemen'],
     questions: [
+      { q: 'Wat voor softwarebedrijf is NextX?', a: 'We zijn een studio in Paramaribo die webapps, dashboards en interne systemen bouwt. Je hebt één aanspreekpunt, van het eerste gesprek tot de livegang.' },
       { q: 'Wat kost software op maat?', a: `Dat hangt af van wat het systeem moet doen. We bespreken eerst wat je nodig hebt. ${fixedPrice}` },
       { q: 'Is er hulp na de oplevering?', a: `Fouten herstellen we de eerste 14 dagen gratis. Daarna kost werk $${standardHourlyRate} per uur, of je kiest een SLA met snellere reactie vanaf $75 per maand.` },
     ],

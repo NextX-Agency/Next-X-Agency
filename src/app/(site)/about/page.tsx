@@ -10,9 +10,9 @@ import { SpecialtyTiles } from '@/components/SpecialtyTiles'
 import { AllWorkTile, ProjectMini } from '@/components/work/ProjectShowcase'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Creative agency in Paramaribo, Suriname',
+  title: 'Design and marketing agency in Suriname',
   description:
-    'NextX is a creative agency in Paramaribo. Graphic design, marketing, websites and custom software, with one point of contact and clear agreements up front.',
+    'NextX is a design and marketing agency in Paramaribo for graphic design, websites and custom software, with one point of contact and clear agreements up front.',
   path: '/about',
 })
 
