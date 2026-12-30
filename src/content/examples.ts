@@ -55,8 +55,8 @@ export const examples: Example[] = [
     kind: 'Webshop',
     serviceId: 'starter-webshop',
     summary: 'A small clothing shop, from the first dress to an order paid by bank transfer.',
-    image: '/demo-previews/starter-webshop-2026.webp',
-    demonstrates: 'Add something to the bag and check out.',
+    image: '/demo-previews/starter-webshop-2026-12.webp',
+    demonstrates: 'Dye the dress, then put it in the bag.',
     seen: {
       'Up to 25 products': '#shop',
       'Cart and checkout': '#order',
@@ -114,8 +114,8 @@ export const examples: Example[] = [
     kind: 'Large webshop',
     serviceId: 'large-webshop',
     summary: 'An electronics shop with search, filters, comparison and a customer account.',
-    image: '/demo-previews/larger-webshop-2026.webp',
-    demonstrates: 'Filter on what you need and compare two products.',
+    image: '/demo-previews/larger-webshop-2026-12.webp',
+    demonstrates: 'Compare two laptops and see what the extra money buys.',
     seen: {
       'Up to 100 products': '#/shop',
       'Categories, filters and search': '#/shop',
@@ -129,8 +129,8 @@ export const examples: Example[] = [
     kind: 'Brand identity',
     serviceId: 'logo',
     summary: 'The full identity of a coffee roaster: logo, colours, type, moodboard and mockups.',
-    image: '/demo-previews/logo-branding-2026.webp',
-    demonstrates: 'Try the logo on every colour and download it.',
+    image: '/demo-previews/logo-branding-2026-12.webp',
+    demonstrates: 'Slide the logo together, then download it.',
     seen: {
       'One logo concept, as PNG and SVG': '#logo',
       'Brand identity document': '#colour',
@@ -145,8 +145,8 @@ export const examples: Example[] = [
     kind: 'Social media design',
     serviceId: 'monthly-design',
     summary: 'One month of design for a coffee roaster: eight ads, four flyers, a story and a profile.',
-    image: '/demo-previews/social-ads-2026.webp',
-    demonstrates: 'Switch the theme and watch the whole month change.',
+    image: '/demo-previews/social-ads-2026-12.webp',
+    demonstrates: 'Switch the theme and the whole month turns over.',
     seen: {
       '8 social media ads per month (2 per week), story format optional': '#ads',
       '4 printable A4 flyers': '#flyers',
