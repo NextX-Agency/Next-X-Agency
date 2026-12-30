@@ -80,8 +80,12 @@ export function WorkCanvas({ projects }: { projects: Project[] }) {
     const stopY = y.on('change', placeColumns)
 
     // Left alone, the row drifts slowly sideways, which shows the board has no end. Browsers stop frames in a hidden tab; off screen we stop them here.
+    const touch = window.matchMedia('(hover: none)').matches
     const drift = ({ delta }: { delta: number }) => {
-      if (!held.current && !x.isAnimating()) x.set(x.get() - delta * 0.012)
+      if (held.current || x.isAnimating()) return
+      x.set(x.get() - delta * 0.012)
+      // Fingers cannot move it down, so there the board brings the lower pieces up by itself.
+      if (touch) y.set(y.get() - delta * 0.012)
     }
     const onScreen = new IntersectionObserver((entries) => {
       cancelFrame(drift)
@@ -141,7 +145,7 @@ export function WorkCanvas({ projects }: { projects: Project[] }) {
           <Column key={`${copy}-${i}`} pieces={column} shift={(i * 0.37) % 1} first={copy === 0} />
         )))}
       </div>
-      <p className="nx-canvas-hint" data-gone={moved || undefined} aria-hidden="true">Drag to look around</p>
+      <p className="nx-canvas-hint" data-gone={moved || undefined} aria-hidden="true">Drag around, tap to open</p>
     </motion.div>
   )
 }

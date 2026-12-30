@@ -5,13 +5,13 @@ import { socialImage } from '@/lib/seo'
 const display = Onest({ subsets: ['latin'], variable: '--demo-display', display: 'swap' })
 
 export const metadata: Metadata = {
-  title: 'ShopPlaza Redesign - UX/UI Concept Case',
-  description: 'Concept case with a before and after interface, design decisions and a mobile check, without invented research.',
+  title: 'ShopPlaza UX Audit - Concept Case',
+  description: 'Try to buy headphones in a fictional webshop, feel where the checkout goes wrong and try the repaired version.',
   openGraph: {
     siteName: 'NextX Agency',
     images: [socialImage],
-    title: 'ShopPlaza Redesign - UX/UI Concept Case - NextX Agency',
-    description: 'A demonstration of product and interface decisions for a fictional webshop.',
+    title: 'ShopPlaza UX Audit - Concept Case - NextX Agency',
+    description: 'A concept audit: five reasons people leave the cart behind, before and after on the same phone.',
     url: '/examples/ux-ui-design',
   },
   alternates: { canonical: '/examples/ux-ui-design' },

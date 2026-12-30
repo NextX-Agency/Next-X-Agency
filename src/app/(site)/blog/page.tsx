@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { JsonLd } from '@/components/JsonLd'
+import { PaperPlay } from '@/components/PaperFold'
 import { PostCard } from '@/components/PostCard'
 import { Reveal } from '@/components/Reveal'
 import { getPosts } from '@/lib/blog'
@@ -27,11 +28,12 @@ export default async function BlogPage() {
           {newest ? (
             <PostCard post={newest} lead />
           ) : (
-            <div className="nx-story" data-topic="web">
-              <div className="nx-story-copy min-h-[24rem]">
-                <h2 className="nx-story-title">The first article is on its way.</h2>
-                <div className="mt-auto"><Link href="/projects" className="btn bg-ink text-paper">See our projects</Link></div>
+            <div className="grid items-center gap-x-12 gap-y-8 md:grid-cols-[1fr_1.2fr]">
+              <div>
+                <h2 className="t-h2 max-w-[12ch]">The first article is on its way.</h2>
+                <Link href="/projects" className="btn btn-primary mt-8">See our projects</Link>
               </div>
+              <PaperPlay frames={['flat', 'corners', 'point', 'half', 'plane']} />
             </div>
           )}
         </div>
