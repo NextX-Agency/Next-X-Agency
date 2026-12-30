@@ -705,7 +705,7 @@ textarea.field {
 
 
 /* ---------- Project stage: one project, one colour, full width ---------- */
-.nx-stage { position: relative; isolation: isolate; overflow: hidden; background-color: var(--tone-bg, var(--bg-2)); color: var(--tone-fg, var(--fg)); box-shadow: 0 1px 0 var(--tone-bg, var(--bg-2)); }
+.nx-stage { position: relative; isolation: isolate; overflow: clip; background-color: var(--tone-bg, var(--bg-2)); color: var(--tone-fg, var(--fg)); box-shadow: 0 1px 0 var(--tone-bg, var(--bg-2)); }
 /* Stacked colour blocks can end on half a pixel, which lets the page colour through as a hairline. One pixel of their own colour closes the seam. */
 main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1px 0 var(--bg); }
 /* The glow is a layer of its own so the stage keeps one solid colour that contrast checkers can read. */
@@ -824,7 +824,7 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-posters .nx-marquee-item:nth-child(even) .nx-marquee-media { transform: rotate(1.5deg) translateY(1rem); }
 
 /* Compact stage, used for "next project" and the studio page. */
-.nx-stage-mini { display: grid; align-content: space-between; gap: 1.5rem; overflow: hidden; border-radius: var(--r-lg); padding: 1.5rem 1.5rem 0; background: var(--tone-bg, var(--bg-2)); color: var(--tone-fg, var(--fg)); }
+.nx-stage-mini { display: grid; align-content: space-between; gap: 1.5rem; overflow: clip; border-radius: var(--r-lg); padding: 1.5rem 1.5rem 0; background: var(--tone-bg, var(--bg-2)); color: var(--tone-fg, var(--fg)); }
 .nx-stage-mini strong { font-size: clamp(1.5rem, 2.4vw, 2.25rem); }
 .nx-stage-mini .nx-browser { margin-bottom: -18%; transition: transform 900ms var(--ease); }
 .nx-stage-mini:hover .nx-browser { transform: translateY(-.6rem); }
@@ -1254,6 +1254,10 @@ body:has(> #nexa) .nx-to-top { bottom: calc(clamp(1rem, 2.5vw, 2rem) + 4.25rem);
     /* Pictures sit a little deeper than their frames. They grow from the left edge, so a headline in the screenshot is never cut off. */
     @keyframes nx-deep { from { translate: 0 -6%; scale: 1.06; } to { translate: 0 0; scale: 1.06; } }
     .nx-concept-media img { transform-origin: 0 0; animation: nx-deep linear both; animation-timeline: view(); }
+
+    /* A fan comes in as one stack and opens like a hand of cards. */
+    @keyframes nx-fan-open { from { translate: calc(var(--o) * var(--step) * -.86) calc(var(--d) * 5%); } }
+    .nx-fan:not(.nx-fan-hero) .nx-fan-pose { animation: nx-fan-open linear both; animation-timeline: view(); animation-range: entry 10% cover 38%; }
 
     /* Small layers in front travel further than what is behind them. */
     @keyframes nx-near { from { translate: 0 2.5rem; } to { translate: 0 -2.5rem; } }

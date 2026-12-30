@@ -28,6 +28,7 @@ export function ConceptBrowser({
   packages,
   priorityFirst = false,
   headingLevel: Heading = 'h3',
+  last,
 }: {
   items: Example[]
   /** Show at most this many per filter (homepage teaser). */
@@ -37,6 +38,8 @@ export function ConceptBrowser({
   priorityFirst?: boolean
   /** The cards sit one level under the page's own heading: h2 on /examples, h3 under a section heading. */
   headingLevel?: 'h2' | 'h3'
+  /** A closing tile after the concepts, whatever the filter. */
+  last?: React.ReactNode
 }) {
   const [picked, setPicked] = useState<ExampleGroup | 'all' | null>(null)
   const requested = useSyncExternalStore(never, categoryInUrl, () => null)
@@ -125,6 +128,7 @@ export function ConceptBrowser({
             </motion.li>
           ))}
         </AnimatePresence>
+        {last && <motion.li layout className="nx-concept">{last}</motion.li>}
       </motion.ul>
     </div>
   )

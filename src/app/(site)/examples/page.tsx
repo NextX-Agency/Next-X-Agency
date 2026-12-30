@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { examples } from '@/content/examples'
 import { findService, formatPrice } from '@/content/services'
 import { whatsappHref } from '@/content/site'
+import { PaperFold } from '@/components/PaperFold'
 import { ConceptBrowser } from '@/components/concepts/ConceptBrowser'
 import { WhatsAppIcon } from '@/components/concepts/WantThis'
 
@@ -38,20 +39,30 @@ export default function ExamplesPage() {
       </header>
 
       <div className="wrap">
-        <ConceptBrowser items={examples} packages={packages} priorityFirst headingLevel="h2" />
-
-        <aside className="nx-cta-card mt-20 md:mt-28" aria-labelledby="custom-title">
-          <h2 id="custom-title" className="t-h2 max-w-[18ch]">Nothing quite right? We will design it with you</h2>
-          <a
-            href={whatsappHref('Hi NextX! I have an idea for a website or app and would like to talk it through.')}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-whatsapp"
-          >
-            <WhatsAppIcon />
-            Message us on WhatsApp
-          </a>
-        </aside>
+        <ConceptBrowser
+          items={examples}
+          packages={packages}
+          priorityFirst
+          headingLevel="h2"
+          last={
+            <>
+              <div className="grid aspect-[16/10] place-items-center overflow-clip rounded-[var(--r-md)] bg-bg-2">
+                <PaperFold frames={['flat', 'shop-half', 'shop']} className="w-[72%]" sizes="(min-width: 64rem) 24vw, 70vw" />
+              </div>
+              <h2 className="t-h3 mt-5">Your business</h2>
+              <p className="t-small mt-2 max-w-[44ch]">Nothing quite right? We will design it with you.</p>
+              <a
+                href={whatsappHref('Hi NextX! I have an idea for a website or app and would like to talk it through.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp mt-5"
+              >
+                <WhatsAppIcon />
+                Message us on WhatsApp
+              </a>
+            </>
+          }
+        />
       </div>
     </div>
   )
