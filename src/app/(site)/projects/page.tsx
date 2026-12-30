@@ -22,7 +22,7 @@ export default function WorkPage() {
           <h1 className="t-display max-w-[11ch]">Projects<span className="text-accent">.</span></h1>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <p className="t-lead max-w-[34ch] text-fg">Campaigns, websites and software for our clients, and for our own shop.</p>
-            <Link href="/portfolio" className="btn btn-quiet">Portfolio</Link>
+            <Link href="/portfolio" className="btn btn-quiet">Posts and flyers</Link>
           </div>
         </div>
       </header>

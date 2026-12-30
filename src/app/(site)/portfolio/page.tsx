@@ -18,7 +18,7 @@ export default function PortfolioPage() {
       <JsonLd data={breadcrumbLd([{ name: 'Portfolio', path: '/portfolio' }])} />
       <header className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-4 pb-2 pt-[calc(var(--nav-h)+1.5rem)]">
         <h1 className="t-h2">Portfolio<span className="text-accent">.</span></h1>
-        <Link href="/projects" className="link-arrow link-line">All projects <Arrow /></Link>
+        <Link href="/projects" className="link-arrow link-line">Projects and websites <Arrow /></Link>
       </header>
       <WorkCanvas projects={projects} />
     </>
