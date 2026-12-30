@@ -166,3 +166,4 @@
   .story > i > i { animation: play 7s linear; }
   @keyframes play { from { transform: scaleX(0); } }
 }
+@media (max-width: 22.4rem) { .themes { gap: 0; } .themes button { gap: 0.35rem; padding-inline: 0.4rem; } .themes span { width: 1.6rem; } }

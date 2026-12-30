@@ -18,7 +18,7 @@
 .switch { display: flex; width: max-content; max-width: 100%; padding: 0.3rem; border-radius: 99px; background: #fff; color: var(--ink); }
 .switch button { min-height: 2.75rem; padding: 0 1.15rem; border-radius: 99px; font-weight: 700; transition: background 0.2s, color 0.2s; }
 .switch button[aria-pressed='true'] { background: var(--ink); color: #fff; }
-.play { display: grid; gap: 1.25rem; margin-inline: calc(var(--gutter) * -1); padding: 1rem var(--gutter) 2rem; background: #ffd21f; }
+.play { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-inline: calc(var(--gutter) * -1); padding: 1rem var(--gutter) 2rem; background: #ffd21f; }
 /* Stays in view while you tap at the bottom of the phone. */
 .says { position: sticky; top: 4rem; z-index: 3; display: flex; align-items: center; min-height: 4rem; padding: 0.6rem 1.1rem; border-radius: 1rem 1rem 1rem 0.25rem; box-shadow: 0 0.6rem 1.2rem -0.6rem rgb(30 17 71 / 0.45); background: var(--ink); color: #fff; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; transition: background 0.2s, color 0.2s; }
 .says[data-reason='true'] { background: var(--hot); color: #2a0010; }

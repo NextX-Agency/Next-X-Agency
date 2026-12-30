@@ -6,12 +6,12 @@ const display = Saira({ subsets: ['latin'], variable: '--demo-display', display:
 
 export const metadata: Metadata = {
   title: 'KaderBouw NV - Construction Website Demo',
-  description: 'Concept demo of a project-led construction site with a project filter and quote form.',
+  description: 'Concept demo of a builder on one page: a house that goes up while you scroll, finished work and a quote form.',
   openGraph: {
     siteName: 'NextX Agency',
     images: [socialImage],
     title: 'KaderBouw NV - Construction Website Demo - NextX Agency',
-    description: 'Project-led concept website for a fictional construction company.',
+    description: 'Concept website for a fictional construction company, built up from sand to key.',
     url: '/examples/business-card-site',
   },
   alternates: { canonical: '/examples/business-card-site' },

@@ -41,8 +41,8 @@ export const examples: Example[] = [
     kind: 'Service website',
     serviceId: 'service-website',
     summary: 'A dental practice with its own pages for treatments, the team and contact, and booking by free slot.',
-    image: '/demo-previews/service-website-2026.webp',
-    demonstrates: 'Pick a free slot and book it.',
+    image: '/demo-previews/service-website-2026-12.webp',
+    demonstrates: 'Point at the tooth that hurts and pick a time.',
     seen: {
       'Home, services, about and contact': '#/treatments',
       'Contact form': '#/contact',
@@ -70,8 +70,8 @@ export const examples: Example[] = [
     kind: 'Restaurant website',
     serviceId: 'restaurant-website',
     summary: 'A warung with its menu, opening hours, a map and a table in three choices.',
-    image: '/demo-previews/restaurant-menu-site-2026.webp',
-    demonstrates: 'See whether the kitchen is open, then book a table.',
+    image: '/demo-previews/restaurant-menu-site-2026-12.webp',
+    demonstrates: 'Fill your order slip, then keep a table.',
     seen: {
       'Digital menu up to 50 dishes': '#menu',
       'Opening hours and map': '#find',
@@ -85,8 +85,8 @@ export const examples: Example[] = [
     kind: 'Business website',
     serviceId: 'one-page',
     summary: 'A builder on one page: finished work, how a job runs and a quote request.',
-    image: '/demo-previews/business-card-site-2026.webp',
-    demonstrates: 'Walk a house through its four phases.',
+    image: '/demo-previews/business-card-site-2026-12.webp',
+    demonstrates: 'Scroll a house together, then choose its colours.',
     seen: {
       'WhatsApp button': '#quote',
       'Contact form': '#quote',
@@ -99,8 +99,8 @@ export const examples: Example[] = [
     kind: 'Portfolio website',
     serviceId: 'portfolio-website',
     summary: 'A design studio where every project has its own page and its own colour.',
-    image: '/demo-previews/portfolio-website-2026.webp',
-    demonstrates: 'Open a project and click through to the next.',
+    image: '/demo-previews/portfolio-website-2026-12.webp',
+    demonstrates: 'Pull a project from the stack.',
     seen: {
       'Up to 20 projects': '#/work',
       'Project pages': '#/tropica',

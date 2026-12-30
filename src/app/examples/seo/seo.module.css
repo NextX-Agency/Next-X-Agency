@@ -154,3 +154,4 @@
   .trend { stroke-dasharray: 1; animation: draw 1s cubic-bezier(0.4, 0, 0.1, 1) backwards; }
   @keyframes draw { from { stroke-dashoffset: 1; } }
 }
+@media (max-width: 22.4rem) { .keywords :is(th, td) { padding-inline: 0.25rem; } .keywords :is(th, td):first-child { padding-left: 0.4rem; } .header nav { gap: 0 0.5rem; } }

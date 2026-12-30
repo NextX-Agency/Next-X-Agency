@@ -2,56 +2,71 @@
 
 import Image from 'next/image'
 import { useState, useSyncExternalStore } from 'react'
+import { DemoDialog } from '../_components/DemoDialog'
 import { DemoMap } from '../_components/DemoMap'
 import { DemoOutro } from '../_components/DemoOutro'
+import { showResult } from '../_components/showResult'
+import { change, countOf, days, hours, menu, openStatus, priceOf, tableTimes, totalOf, type Order } from './slip'
 import s from './warung.module.css'
 
-const menu = [
-  { title: 'Roti', dishes: [['Roti kip', 'Chicken masala, potato, yardlong beans, egg', 165], ['Roti lam', 'Slow-cooked lamb, potato, yardlong beans', 210], ['Vegetarian roti', 'Pumpkin, potato, yardlong beans, egg', 140]] },
-  { title: 'Javanese', dishes: [['Saoto', 'Clear chicken soup, rice, bean sprouts, crispy potato', 120], ['Nasi goreng', 'Fried rice, sweet soy chicken, fried plantain', 150], ['Bami goreng', 'Fried noodles, sweet soy chicken, pickle', 150], ['Petjel', 'Steamed vegetables with peanut sauce', 95]] },
-  { title: 'Creole', dishes: [['Moksi alesi', 'Rice cooked with salted meat, chicken and coconut', 170], ['Pom', 'Oven dish of pomtayer and chicken, on bread or with rice', 135]] },
-  { title: 'Drinks and sweet', dishes: [['Dawet', 'Coconut milk, lemongrass syrup, ice', 55], ['Ginger beer', 'Made here. It bites.', 45], ['Bojo', 'Cassava and coconut cake', 50]] },
-] as const
-
-/** Opening hours in Paramaribo (UTC-3 all year). Index 0 is Sunday. */
-const hours: ([number, number] | null)[] = [[16, 22], null, [11, 21], [11, 21], [11, 21], [11, 23], [11, 23]]
-const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-
-/** The day and minute it is in Paramaribo, or null while the server renders. */
+/** The minute it is in Paramaribo, or null while the server renders. */
 const subscribe = (tick: () => void) => {
   const timer = setInterval(tick, 30_000)
   return () => clearInterval(timer)
 }
 const paramariboMinute = () => Math.floor((Date.now() - 3 * 3_600_000) / 60_000)
 
-function openStatus(minute: number) {
-  const now = new Date(minute * 60_000)
-  const day = now.getUTCDay()
-  const today = hours[day]
-  const time = now.getUTCHours()
-  if (today && time >= today[0] && time < today[1]) return { day, open: true, text: `Open now, until ${today[1]}:00` }
-  if (today && time < today[0]) return { day, open: false, text: `Opens today at ${today[0]}:00` }
-  let next = (day + 1) % 7
-  while (!hours[next]) next = (next + 1) % 7
-  return { day, open: false, text: `Closed now, opens ${days[next]} at ${hours[next]![0]}:00` }
-}
+const sambal = ['No sambal', 'A little sambal', 'Sambal like grandmother']
+const photos = menu.flatMap((group) => group.dishes).filter((dish) => dish[3])
 
-const board = [
-  { name: 'Saoto', image: '/demo-assets/warung-saoto.webp' },
-  { name: 'Nasi goreng', image: '/demo-assets/warung-nasi.webp' },
-  { name: 'Pom', image: '/demo-assets/warung-pom.webp' },
-  { name: 'Dawet', image: '/demo-assets/warung-dawet.webp' },
-]
+function Stepper({ dish, count, onChange }: { dish: string; count: number; onChange: (by: number) => void }) {
+  return (
+    <span className={s.stepper}>
+      {count > 0 && <><button type="button" aria-label={`One ${dish} less`} onClick={() => onChange(-1)}>−</button><output key={count} aria-label={`${dish} on your slip`}>{count}</output></>}
+      <button type="button" aria-label={`Add ${dish}`} onClick={() => onChange(1)}>+</button>
+    </span>
+  )
+}
 
 export default function WarungIndahPage() {
   const minute = useSyncExternalStore<number | null>(subscribe, paramariboMinute, () => null)
   const status = minute === null ? null : openStatus(minute)
+  const [lifted, setLifted] = useState(false)
+  const [order, setOrder] = useState<Order>({})
+  const [heat, setHeat] = useState(1)
+  const [reading, setReading] = useState(false)
   const [guests, setGuests] = useState(2)
-  const [changing, setChanging] = useState(false)
-  const [booked, setBooked] = useState<{ day: string; time: string; name: string } | null>(null)
+  const [day, setDay] = useState('Friday')
+  const [time, setTime] = useState('19:00')
+  const [name, setName] = useState('')
+  const [booked, setBooked] = useState(false)
+
+  const count = countOf(order)
+  const add = (dish: string, by: number) => { setOrder((now) => change(now, dish, by)); setBooked(false) }
+  const times = tableTimes(day)
+  const down = status !== null && !status.open && !lifted
+
+  const slip = (
+    <div className={s.slip}>
+      <p className={s.slipName}>Warung Indah</p>
+      {count === 0 ? <p className={s.empty}>Nothing on your slip yet. Tap + next to a dish.</p> : (
+        <>
+          <ul>
+            {Object.entries(order).map(([dish, number]) => (
+              <li key={dish}><span>{dish}</span><Stepper dish={dish} count={number} onChange={(by) => add(dish, by)} /><b>{number * priceOf(dish)}</b></li>
+            ))}
+          </ul>
+          <label className={s.heat}><span>{sambal[heat]}</span><input type="range" min={0} max={2} step={1} value={heat} aria-label="Sambal" aria-valuetext={sambal[heat]} onChange={(event) => setHeat(Number(event.target.value))} /></label>
+          <p className={s.total}><span>Together</span><b>SRD {totalOf(order)}</b></p>
+          <a href="#book" onClick={() => setReading(false)}>Take it to a table</a>
+          <p className={s.how}>You pay at the counter. For take-away, call and read out your slip.</p>
+        </>
+      )}
+    </div>
+  )
 
   return (
-    <div className={s.site} id="top">
+    <div className={s.site} id="top" data-slip={count > 0 || undefined}>
       <header className={s.front}>
         <div className={s.awning} aria-hidden="true" />
         <nav aria-label="Warung Indah">
@@ -66,39 +81,51 @@ export default function WarungIndahPage() {
             <h1>Warung Indah</h1>
             <p>Roti, saoto and pom from one small kitchen in Blauwgrond.</p>
           </div>
-          <div className={s.plate}>
+          <div className={s.plate} data-down={down || undefined}>
             <Image src="/demo-assets/warung-roti-table.webp" alt="Roti with chicken masala, potato and yardlong beans" fill priority sizes="100vw" />
+            <div className={s.steam} aria-hidden="true"><i /><i /><i /></div>
+            <div className={s.shutter} aria-hidden={!down}>
+              <p>The pans are resting</p>
+              <button type="button" tabIndex={down ? 0 : -1} onClick={() => setLifted(true)}>Look inside</button>
+            </div>
+            <button type="button" className={s.today} onClick={() => { add('Roti kip', 1); document.getElementById('menu')?.scrollIntoView() }}>Roti kip <b>SRD 165</b><span>Put it on my slip</span></button>
           </div>
-          <a href="#menu" className={s.today}>Today: roti kip <b>SRD 165</b></a>
         </section>
 
         <section id="menu" className={s.menu}>
-          <h2>Menu</h2>
-          <div className={s.columns}>
-            {menu.map((group) => (
-              <div key={group.title}>
-                <h3>{group.title}</h3>
-                <ul>
-                  {group.dishes.map(([name, what, price]) => (
-                    <li key={name}><p><b>{name}</b><i aria-hidden="true" /><b>{price}</b></p><p>{what}</p></li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className={s.menuHead}><h2>Menu</h2><p>Tap + and your order writes itself on the slip.</p></div>
+          <div className={s.table}>
+            <div className={s.columns}>
+              {menu.map((group) => (
+                <div key={group.title}>
+                  <h3>{group.title}</h3>
+                  <ul>
+                    {group.dishes.map(([dish, what, price]) => (
+                      <li key={dish} data-on={order[dish] ? '' : undefined}><div><p><b>{dish}</b><i aria-hidden="true" /><b>{price}</b></p><p>{what}</p></div><Stepper dish={dish} count={order[dish] ?? 0} onChange={(by) => add(dish, by)} /></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <p className={s.small}>Prices in SRD. Sambal is free. Ask for it mild if you are not sure.</p>
+            </div>
+            <aside className={s.side} aria-label="Your slip">{slip}</aside>
           </div>
-          <p className={s.small}>Prices in SRD. Sambal is free. Ask for it mild if you are not sure.</p>
         </section>
 
         <section className={s.photos} aria-label="From the kitchen">
-          {board.map((dish) => <figure key={dish.name}><Image src={dish.image} alt={dish.name} fill sizes="(min-width: 700px) 25vw, 50vw" /><figcaption>{dish.name}</figcaption></figure>)}
+          {photos.map(([dish, , price, photo]) => (
+            <button key={dish} type="button" data-on={order[dish] ? '' : undefined} aria-label={`Add ${dish}, SRD ${price}`} onClick={() => add(dish, 1)}>
+              <Image src={`/demo-assets/warung-${photo}.webp`} alt="" fill sizes="(min-width: 700px) 25vw, 60vw" /><span>{dish}<b>{order[dish] ? `${order[dish]} on your slip` : price}</b></span>
+            </button>
+          ))}
         </section>
 
         <section id="find" className={s.find}>
           <div className={s.hours}>
             <h2>We cook when</h2>
             <table><tbody>
-              {[1, 2, 3, 4, 5, 6, 0].map((day) => (
-                <tr key={day} data-today={status?.day === day || undefined}><th scope="row">{days[day]}</th><td>{hours[day] ? `${hours[day]![0]}:00 – ${hours[day]![1]}:00` : 'Closed'}</td></tr>
+              {[1, 2, 3, 4, 5, 6, 0].map((index) => (
+                <tr key={index} data-today={status?.day === index || undefined}><th scope="row">{days[index]}</th><td>{hours[index] ? `${hours[index]![0]}:00 – ${hours[index]![1]}:00` : 'Closed'}</td></tr>
               ))}
             </tbody></table>
           </div>
@@ -106,36 +133,35 @@ export default function WarungIndahPage() {
         </section>
 
         <section id="book" className={s.book}>
-          {booked && !changing ? (
-            <div role="status">
-              <h2>See you {booked.day}, {booked.name}</h2>
-              <p>A table for {guests} at {booked.time}. This is a demo, so no table is really waiting.</p>
-              <button type="button" onClick={() => setChanging(true)}>Change the booking</button>
+          {booked ? (
+            <div role="status" ref={showResult}>
+              <h2>See you {day}, {name.trim()}</h2>
+              <p>A table for {guests} at {time}.{count > 0 && ` We know what you want: ${Object.entries(order).map(([dish, number]) => `${number} × ${dish.toLowerCase()}`).join(', ')}, ${sambal[heat].toLowerCase()}.`} This is a demo, so no table is really waiting.</p>
+              <button type="button" onClick={() => setBooked(false)}>Change the booking</button>
             </div>
           ) : (
-            <form onSubmit={(event) => {
-              event.preventDefault()
-              const data = new FormData(event.currentTarget)
-              setBooked({ day: String(data.get('day')), time: String(data.get('time')), name: String(data.get('name')) })
-              setChanging(false)
-            }}>
+            <form onSubmit={(event) => { event.preventDefault(); setBooked(true) }}>
               <h2>Keep a table for us</h2>
               <p className={s.sentence}>
                 <span>We are with
-                  <span className={s.stepper}>
+                  <span className={s.guests}>
                     <button type="button" aria-label="One guest less" disabled={guests === 1} onClick={() => setGuests(guests - 1)}>−</button>
                     <output aria-label="Guests">{guests}</output>
                     <button type="button" aria-label="One guest more" disabled={guests === 12} onClick={() => setGuests(guests + 1)}>+</button>
                   </span></span>{' '}
-                <label>on <select name="day" defaultValue={booked?.day ?? 'Friday'}>{days.filter((_, index) => hours[index]).map((day) => <option key={day}>{day}</option>)}</select></label>{' '}
-                <label>at <select name="time" defaultValue={booked?.time ?? '19:00'}><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option></select></label>{' '}
-                <label>under the name <input name="name" defaultValue={booked?.name} required autoComplete="name" placeholder="your name" /></label>
+                <label>on <select value={day} onChange={(event) => { setDay(event.target.value); if (!tableTimes(event.target.value).includes(time)) setTime('19:00') }}>{days.filter((_, index) => hours[index]).map((item) => <option key={item}>{item}</option>)}</select></label>{' '}
+                <label>at <select value={time} onChange={(event) => setTime(event.target.value)}>{times.map((item) => <option key={item}>{item}</option>)}</select></label>{' '}
+                <label>under the name <input value={name} onChange={(event) => setName(event.target.value)} required pattern=".*\S.*" title="Your name" maxLength={24} autoComplete="name" placeholder="your name" /></label>
               </p>
+              {count > 0 && <p className={s.along}>Your slip goes along: {count} {count === 1 ? 'dish' : 'dishes'}, SRD {totalOf(order)}. We start cooking when you walk in.</p>}
               <button type="submit">Book the table</button>
             </form>
           )}
         </section>
       </main>
+
+      {count > 0 && <button type="button" className={s.bar} onClick={() => setReading(true)}><span key={count}>{count}</span>Your slip<b>SRD {totalOf(order)}</b></button>}
+      {reading && <DemoDialog label="Your slip" className={s.dialog} onClose={() => setReading(false)}>{slip}<button type="button" className={s.close} onClick={() => setReading(false)}>Back to the menu</button></DemoDialog>}
 
       <footer className={s.footer}>
         <p className={s.footName}>Warung Indah</p>

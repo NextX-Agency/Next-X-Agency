@@ -1,40 +1,21 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { DemoMap } from '../_components/DemoMap'
 import { DemoOutro } from '../_components/DemoOutro'
 import { showResult } from '../_components/showResult'
-import { useDemoPage } from '../_components/useDemoPage'
+import { openDemoPage, useDemoPage } from '../_components/useDemoPage'
+import { complaints, findTreatment, freeSlots, team, toothName, treatments, type Person, type Slot } from './practice'
+import { Smile } from './Smile'
 import s from './denta.module.css'
 
-const treatments = [
-  { name: 'Check-up', minutes: 30, price: 'SRD 450', short: 'Twice a year, with X-rays when needed.', steps: ['We look at teeth, gums and old fillings.', 'You see the X-ray on the screen next to the chair.', 'You go home with a written plan and its price.'] },
-  { name: 'Cleaning', minutes: 40, price: 'SRD 600', short: 'Tartar and stains, plus advice for at home.', steps: ['The hygienist removes tartar above and under the gum line.', 'We polish away coffee and tea stains.', 'You get the right brush size for the gaps between your teeth.'] },
-  { name: 'Filling', minutes: 45, price: 'from SRD 850', short: 'White fillings, matched to your tooth.', steps: ['We numb the tooth and wait until you feel nothing.', 'The decay comes out and the filling goes in, layer by layer.', 'We check your bite before you leave the chair.'] },
-  { name: 'Root canal', minutes: 90, price: 'from SRD 3,200', short: 'Saves a tooth that would otherwise be pulled.', steps: ['An X-ray shows how deep the infection goes.', 'We clean and seal the canals, often in one visit.', 'A crown can follow later. You decide after we give the price.'] },
-  { name: 'Braces and aligners', minutes: 60, price: 'after intake', short: 'For children and adults.', steps: ['A scan replaces the bite of putty.', 'You see the expected result before you say yes.', 'Check-ups every six weeks, on a fixed weekday.'] },
-]
-const slots: Record<string, string[]> = { Mon: ['08:30', '11:15'], Tue: ['09:00', '14:30', '15:45'], Wed: ['10:30'], Thu: ['08:30', '13:00', '16:15'], Fri: ['09:45', '11:00'] }
-const team = [
-  { name: 'Dr. S. Ramdin', photo: 'denta-ramdin.webp', role: 'Dentist, root canals', speaks: 'Dutch, English, Sarnami' },
-  { name: 'Dr. M. Pinas', photo: 'denta-pinas.webp', role: 'Dentist, children', speaks: 'Dutch, Sranantongo' },
-  { name: 'L. Wongso', photo: 'denta-wongso.webp', role: 'Oral hygienist', speaks: 'Dutch, English, Javanese' },
-]
-const Team = () => (
-  <section className={s.team}>
-    <h2>Who you will meet</h2>
-    <ul>
-      {team.map((person) => (
-        <li key={person.name}>
-          <span className={s.portrait}><Image src={`/demo-assets/${person.photo}`} alt={`${person.name}, ${person.role.toLowerCase()}`} fill sizes="(min-width: 48rem) 33vw, 100vw" /></span>
-          <h3>{person.name}</h3><p>{person.role}</p><p>Speaks {person.speaks}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-)
 const pages = [['home', 'Home'], ['treatments', 'Treatments'], ['practice', 'Practice'], ['contact', 'Contact']] as const
+const reasons = [['Check-up', 'Check-up'], ['Cleaning', 'Cleaning'], ['Braces and aligners', 'Braces']] as const
+
+/** Today as text, empty while the server renders, so a free time always lies in the future. */
+const never = () => () => {}
+const useToday = () => useSyncExternalStore(never, () => new Date().toDateString(), () => '')
 
 function Logo() {
   return (
@@ -45,25 +26,52 @@ function Logo() {
   )
 }
 
+function Team({ today, onBook }: { today: string; onBook: (slot: Slot) => void }) {
+  return (
+    <section className={s.team}>
+      <h2>Who you will meet</h2>
+      <ul>
+        {(Object.keys(team) as Person[]).map((key) => {
+          const person = team[key]
+          const first = today ? freeSlots(new Date(today), key === 'wongso' ? 'Cleaning' : 'Check-up').find((slot) => slot.who === key) : undefined
+          return (
+            <li key={key}>
+              <span className={s.portrait}><Image src={person.photo} alt="" fill sizes="(min-width: 48rem) 33vw, 40vw" /></span>
+              <div>
+                <h3>{person.name}</h3><p>{person.role}</p><p>Speaks {person.speaks}</p>
+                <button type="button" onClick={() => first && onBook(first)}>{first ? `Free ${first.day} ${first.time}` : 'See free times'}</button>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 export default function DentaCarePage() {
   const page = useDemoPage('home')
-  const [slot, setSlot] = useState('')
+  const today = useToday()
+  const [tooth, setTooth] = useState(0)
   const [treatment, setTreatment] = useState('')
+  const [slotId, setSlotId] = useState('')
+  const [patient, setPatient] = useState('')
+  const [phone, setPhone] = useState('')
   const [sent, setSent] = useState(false)
+  const mouth = useRef<HTMLDivElement>(null)
 
-  const board = (
-    <div className={s.board} role="group" aria-label="Free times this week">
-      {Object.entries(slots).map(([day, times]) => (
-        <div key={day}>
-          <b>{day}</b>
-          {times.map((time) => {
-            const value = `${day} ${time}`
-            return <button key={time} type="button" aria-pressed={slot === value} aria-label={value} onClick={() => { setSlot(value); setSent(false) }}>{time}</button>
-          })}
-        </div>
-      ))}
-    </div>
-  )
+  const chosen = findTreatment(treatment)
+  const free = today ? freeSlots(new Date(today), treatment) : []
+  // A time that does not fit the new treatment falls away by itself.
+  const slot = free.find((item) => item.id === slotId)
+  const reason = complaints.find((item) => item.plan === treatment)
+
+  const choose = (name: string) => { setTreatment(name); setSent(false) }
+  const point = (id: number) => { setTooth(id); choose('') }
+  /** On a phone the answer sits under the mouth: bring both into view. */
+  const watch = () => { if (matchMedia('(max-width: 59.99rem)').matches) mouth.current?.scrollIntoView({ block: 'start' }) }
+  const book = (item: Slot, name = treatment) => { choose(name); setSlotId(item.id); openDemoPage('contact') }
+  const meet = (item: Slot) => { setTooth(0); book(item, item.who === 'wongso' ? 'Cleaning' : 'Check-up') }
 
   return (
     <div className={s.site}>
@@ -82,11 +90,14 @@ export default function DentaCarePage() {
             <p className={s.lead}>You hear the exact price before we start. These are the prices for adults without insurance.</p>
             <div className={s.treatments}>
               {treatments.map((item, index) => (
-                <details key={item.name} open={index === 0} name="treatment">
+                <details key={item.name} open={index === 0}>
                   <summary><h2>{item.name}</h2><span>{item.minutes} min</span><b>{item.price}</b></summary>
                   <div>
-                    <ol>{item.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-                    <a className={s.button} href="#/contact" onClick={() => setTreatment(item.name)}>Book {item.name.toLowerCase()}</a>
+                    <div>
+                      <ol>{item.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+                      <a className={s.button} href="#/contact" onClick={() => choose(item.name)}>Choose a time</a>
+                    </div>
+                    <div className={s.shown}><Smile show={item.show} /></div>
                   </div>
                 </details>
               ))}
@@ -101,34 +112,62 @@ export default function DentaCarePage() {
               </div>
               <div className={s.practicePhoto}><Image src="/demo-assets/denta-room.jpg" alt="Treatment room with a turquoise chair and daylight from the left" fill priority sizes="(min-width: 900px) 50vw, 100vw" /></div>
             </section>
-            <Team />
+            <Team today={today} onBook={meet} />
           </>
         ) : page === 'contact' ? (
           <section className={s.contact}>
             <div>
-              <h1>Make an appointment</h1>
-              {sent ? (
+              {sent && slot ? (
                 <div ref={showResult} className={s.done} role="status">
-                  <h2>{slot} is set aside for you</h2>
-                  <p>On the real site you would now get a confirmation by WhatsApp. In this demo nothing was sent.</p>
-                  <button type="button" className={s.button} onClick={() => { setSent(false); setSlot('') }}>Choose another time</button>
+                  <h1>Thank you, {patient.trim()}</h1>
+                  <p>Your request is on its way to the practice. They call to confirm the time.</p>
+                  <div className={s.card}>
+                    <div className={s.cardSmile}><Smile show={chosen?.show} tooth={tooth} /></div>
+                    <p className={s.cardTime}><b>{slot.time}</b>{slot.day} {slot.date}</p>
+                    <dl>
+                      <div><dt>For</dt><dd>{chosen ? `${chosen.name}, ${chosen.minutes} min` : 'A first look, 30 min'}</dd></div>
+                      {tooth > 0 && <div><dt>Tooth</dt><dd>{toothName(tooth)}</dd></div>}
+                      <div><dt>With</dt><dd>{team[slot.who].name}</dd></div>
+                      <div><dt>Price</dt><dd>{chosen?.price ?? 'SRD 450'}</dd></div>
+                      <div><dt>Bring</dt><dd>ID and insurance card</dd></div>
+                    </dl>
+                  </div>
+                  <p>This is a demo, so nothing was really sent.</p>
+                  <button type="button" className={s.button} onClick={() => setSent(false)}>Change the request</button>
                 </div>
               ) : (
-                <form onSubmit={(event) => { event.preventDefault(); if (slot) setSent(true) }}>
-                  <fieldset><legend>Pick a free time</legend>{board}</fieldset>
-                  <label>What is it for?
-                    <select required value={treatment} onChange={(event) => setTreatment(event.target.value)}>
-                      <option value="">Choose a treatment</option>
-                      {treatments.map((item) => <option key={item.name}>{item.name}</option>)}
-                      <option>I am not sure</option>
-                    </select>
-                  </label>
-                  <div className={s.pair}>
-                    <label>Name<input required autoComplete="name" /></label>
-                    <label>Phone or WhatsApp<input required type="tel" autoComplete="tel" /></label>
-                  </div>
-                  <button type="submit" className={s.button} disabled={!slot}>{slot ? `Book ${slot}` : 'Pick a time first'}</button>
-                </form>
+                <>
+                  <h1>Make an appointment</h1>
+                  <form onSubmit={(event) => { event.preventDefault(); if (slot) setSent(true) }}>
+                    <label>What is it for?
+                      <select value={treatment} onChange={(event) => choose(event.target.value)}>
+                        <option value="">I am not sure, take a look</option>
+                        {treatments.map((item) => <option key={item.name}>{item.name}</option>)}
+                      </select>
+                    </label>
+                    {tooth > 0 && <p className={s.about}>About your {toothName(tooth)}. <button type="button" onClick={() => setTooth(0)}>Not about a tooth</button></p>}
+                    <fieldset>
+                      <legend>Pick a free time</legend>
+                      <div className={s.board}>
+                        {[...new Set(free.map((item) => item.date))].map((date) => {
+                          const times = free.filter((item) => item.date === date)
+                          return (
+                            <div key={date}>
+                              <b>{times[0].day}<span>{date}</span></b>
+                              {times.map((item) => <button key={item.id} type="button" aria-pressed={slotId === item.id} aria-label={`${item.id}, ${team[item.who].name}`} onClick={() => setSlotId(item.id)}>{item.time}</button>)}
+                            </div>
+                          )
+                        })}
+                      </div>
+                      <p className={s.with} aria-live="polite">{slot ? `${slot.id} with ${team[slot.who].name}` : 'Tap a time to see who you get.'}</p>
+                    </fieldset>
+                    <div className={s.pair}>
+                      <label>First name<input required pattern=".*\S.*" title="Your first name" autoComplete="given-name" maxLength={24} value={patient} onChange={(event) => setPatient(event.target.value)} /></label>
+                      <label>Phone or WhatsApp<input required type="tel" autoComplete="tel" pattern=".*[0-9].*" title="A phone number" value={phone} onChange={(event) => setPhone(event.target.value)} /></label>
+                    </div>
+                    <button type="submit" className={s.button} disabled={!slot}>{slot ? `Ask for ${slot.day} ${slot.time}` : 'Pick a time first'}</button>
+                  </form>
+                </>
               )}
             </div>
             <div className={s.map}><DemoMap street="Kwattaweg" crossing="Tweede Zijstraat" place="DentaCare" /></div>
@@ -137,14 +176,40 @@ export default function DentaCarePage() {
           <>
             <section className={s.hero}>
               <div className={s.heroCopy}>
-                <h1>Your dentist on the Kwattaweg</h1>
-                <p className={s.lead}>Check-ups, cleanings and fillings. You know the price before we start.</p>
+                <h1>Point at the tooth. We do the rest.</h1>
+                <p className={s.lead}>Your dentist on the Kwattaweg. You know the price before we start.</p>
               </div>
-              <div className={s.heroPhoto}><Image src="/demo-assets/denta-room.jpg" alt="Treatment room with a turquoise chair" fill priority sizes="(min-width: 900px) 42vw, 100vw" /></div>
-              <div className={s.heroBoard}>
-                <h2>Free this week</h2>
-                {board}
-                <a className={s.button} href="#/contact">{slot ? `Book ${slot}` : 'Make an appointment'}</a>
+              <div className={s.heroSmile} ref={mouth}><Smile open show={chosen?.show} tooth={tooth} onPick={(id) => { point(id); watch() }} /></div>
+              <div className={s.ask}>
+                <div className={s.reasons} role="group" aria-label="What brings you here?">
+                  <button type="button" aria-pressed={tooth > 0} onClick={() => { point(tooth || 23); watch() }}>It hurts</button>
+                  {reasons.map(([name, label]) => <button key={name} type="button" aria-pressed={!tooth && treatment === name} onClick={() => { setTooth(0); choose(name); watch() }}>{label}</button>)}
+                </div>
+                <div aria-live="polite" className={s.answer}>
+                  {chosen ? (
+                    <div key={treatment}>
+                      <h2>{chosen.name}</h2>
+                      <p>{tooth ? reason?.why : chosen.short}</p>
+                      <p className={s.facts}><b>{chosen.price}</b><b>{chosen.minutes} min</b></p>
+                      <div className={s.soon}>
+                        {free.slice(0, 3).map((item) => <button key={item.id} type="button" onClick={() => book(item)}>{item.day}<b>{item.time}</b></button>)}
+                      </div>
+                      <a className={s.button} href="#/contact">All free times</a>
+                    </div>
+                  ) : tooth ? (
+                    <div key={tooth}>
+                      <h2>{toothName(tooth).replace(/^./, (letter) => letter.toUpperCase())}</h2>
+                      <p>When does it hurt?</p>
+                      <div className={s.complaints}>{complaints.map((item) => <button key={item.says} type="button" onClick={() => { choose(item.plan); watch() }}>{item.says}</button>)}</div>
+                    </div>
+                  ) : (
+                    <div>
+                      <h2>Tap the tooth that bothers you</h2>
+                      <p>No pain? Choose what you come for and see what happens in the chair.</p>
+                      <a className={s.button} href="#/contact">Make an appointment</a>
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
 
@@ -157,7 +222,7 @@ export default function DentaCarePage() {
               </ol>
             </section>
 
-            <Team />
+            <Team today={today} onBook={meet} />
 
             <section className={s.prices}>
               <h2>What it costs</h2>
