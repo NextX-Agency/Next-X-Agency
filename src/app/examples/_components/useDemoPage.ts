@@ -34,7 +34,8 @@ export function useDemoPage(home: string) {
       const target = link.getAttribute('href')!.slice(2)
       if (target === page) return window.scrollTo({ top: 0, behavior: 'instant' })
       places.set(page, window.scrollY)
-      places.delete(target)
+      // A "back to the list" link carries data-return and lands where the visitor left the list.
+      if (!link.hasAttribute('data-return')) places.delete(target)
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)

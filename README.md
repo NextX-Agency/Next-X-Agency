@@ -23,10 +23,13 @@ Playwright needs Chromium: `pnpm exec playwright install chromium`. Set `TEST_BA
 | Services, package prices and enquiry options | `src/content/services.ts`    |
 | Portfolio catalogue                          | `src/content/projects.ts`    |
 | Clearly fictional example sites              | `src/content/examples.ts`    |
+| Questions and answers on `/services`         | `src/content/questions.ts`   |
+| Price calculator choices and totals          | `src/content/price-builder.ts` |
+| "Ask the paper" problems and answers         | `src/content/advice.ts`      |
 | Shared visual system                         | `src/app/globals.css`        |
 | Blog posts                                   | Directus, cms.nextxagency.com |
 
-The social image is a static PNG, `public/social/nextx-share-v10.png` (1200×630), showing the NextX site itself; it is made in NextX Studio (`posters/nextx/2026-12-19-a3-wall-poster/share-cover/`). Bump the file name when it changes so WhatsApp and Facebook fetch the new one.
+The social image is a static JPEG, `public/social/nextx-share-v11.jpg` (1200×630), showing the NextX site itself; it is made in NextX Studio (`posters/nextx/2026-12-19-a3-wall-poster/share-cover/`). Bump the file name when it changes so WhatsApp and Facebook fetch the new one.
 
 Pages under `src/app/(site)` share the header and footer. Demos under `src/app/examples` retain their independent designs. Design decisions are in [DESIGN.md](DESIGN.md).
 

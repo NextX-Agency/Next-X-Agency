@@ -210,38 +210,44 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="fixed inset-0 z-10 flex flex-col pt-[var(--nav-h)] md:hidden"
+            className="fixed inset-0 z-10 flex scroll-pt-[var(--nav-h)] flex-col overflow-y-auto overscroll-contain pt-[var(--nav-h)] md:hidden"
             initial={reduced ? false : { clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             exit={reduced ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.45, ease: [0.2, 0.7, 0.1, 1] }}
           >
-            <nav aria-label="Mobile menu" className="wrap flex-1 overflow-y-auto pt-6">
+            <nav aria-label="Mobile menu" className="wrap flex-1 pt-[clamp(0rem,2svh,1.5rem)]">
+              {/* Type and rows follow the screen height, so all eight fit from 560px up; below that the menu scrolls. */}
               <ul>
                 {[{ href: '/', label: 'Home' }, ...navigation].map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       aria-current={(item.href === '/' ? pathname === '/' : isActive(pathname, item.href)) ? 'page' : undefined}
-                      className="flex items-baseline justify-between py-2.5"
+                      className="flex min-h-[clamp(2.25rem,6.6svh,3.6rem)] items-center justify-between"
                       onClick={() => setOpen(false)}
                     >
-                      <span className="t-h1">{item.label}</span>
+                      <span className="t-h1 text-[length:clamp(1.5rem,5svh,2.5rem)]">{item.label}</span>
                       <span className="text-accent" aria-hidden="true">↗</span>
                     </Link>
                   </li>
                 ))}
               </ul>
             </nav>
-            <div className="wrap grid gap-1 pb-8 pt-6">
-              <Link href="/contact" className="btn btn-primary mb-5 w-full justify-between" onClick={() => setOpen(false)}>
+            <div className="wrap pb-[clamp(0.5rem,2svh,2rem)] pt-[clamp(0.5rem,2.5svh,1.5rem)]">
+              <Link href="/contact" className="btn btn-primary mb-[clamp(0.25rem,1.5svh,1rem)] w-full justify-between" onClick={() => setOpen(false)}>
                 Start a project
                 <span aria-hidden="true">→</span>
               </Link>
-              <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="t-small text-fg">
-                WhatsApp {site.phone.display}
-              </a>
-              <a href={mailHref} className="t-small text-fg">
+              <div className="flex items-center justify-between gap-4">
+                <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="t-small flex min-h-11 items-center text-fg">
+                  WhatsApp {site.phone.display}
+                </a>
+                <Link href="/nl" lang="nl" className="t-small flex min-h-11 items-center" onClick={() => setOpen(false)}>
+                  Nederlands
+                </Link>
+              </div>
+              <a href={mailHref} className="t-small flex min-h-11 items-center text-fg">
                 {site.email}
               </a>
             </div>

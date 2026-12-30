@@ -1,15 +1,10 @@
 'use client'
 
-import { useState } from 'react'
 import Image from 'next/image'
-import dynamic from 'next/dynamic'
-import { useReducedMotion } from 'framer-motion'
-import 'yet-another-react-lightbox/styles.css'
 import type { ProjectImage, ProjectSet } from '@/content/projects'
 import { Reveal } from '@/components/Reveal'
 import { cn } from '@/lib/utils'
-
-const Lightbox = dynamic(() => import('yet-another-react-lightbox'), { ssr: false })
+import { useViewer } from './ProjectGallery'
 
 /**
  * The pieces of a design project, grouped by kind: a wall of posts, and
@@ -17,14 +12,12 @@ const Lightbox = dynamic(() => import('yet-another-react-lightbox'), { ssr: fals
  * one shared lightbox, so a visitor can page through the whole campaign.
  */
 export function CampaignBoard({ sets }: { sets: ProjectSet[] }) {
-  const [index, setIndex] = useState(-1)
-  const reduced = useReducedMotion()
-  const slides = sets.flatMap((set) => set.images)
+  const { open, viewer } = useViewer(sets.flatMap((set) => set.images), 'piece')
   const offsets = sets.map((_, i) => sets.slice(0, i).reduce((sum, set) => sum + set.images.length, 0))
 
   const piece = (image: ProjectImage, at: number, sizes: string, className?: string) => (
     <figure className={cn('nx-piece', className)}>
-      <button type="button" className="nx-piece-open" aria-label={`Enlarge: ${image.alt}`} onClick={() => setIndex(at)}>
+      <button type="button" className="nx-piece-open" aria-label={`Enlarge: ${image.alt}`} onClick={() => open(at)}>
         <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizes} />
         <span className="gallery-enlarge" aria-hidden="true">↗</span>
       </button>
@@ -80,17 +73,7 @@ export function CampaignBoard({ sets }: { sets: ProjectSet[] }) {
         )
       })}
 
-      {index >= 0 && (
-        <Lightbox
-          open
-          index={index}
-          close={() => setIndex(-1)}
-          slides={slides}
-          controller={{ aria: true }}
-          animation={reduced ? { fade: 0, swipe: 0, navigation: 0 } : undefined}
-          labels={{ Close: 'Close', Next: 'Next piece', Previous: 'Previous piece' }}
-        />
-      )}
+      {viewer}
     </div>
   )
 }

@@ -287,3 +287,32 @@ test('demo dialogs close with Escape', async ({ page }) => {
     await expect(page.getByRole('dialog')).toHaveCount(0)
   }
 })
+
+test('ask the paper answers with a service and its price', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/services')
+  const advice = page.getByRole('region', { name: 'Not sure? Ask the paper' })
+  await advice.getByRole('button', { name: 'We want to sell online' }).click()
+  await expect(advice.getByText('Starter webshop')).toBeInViewport()
+  await advice.getByRole('link', { name: 'Ask for this' }).click()
+  await expect(page).toHaveURL(/service=starter-webshop/)
+  await expect(page.locator('#service_type')).toHaveValue('Starter webshop')
+})
+
+test('back closes the picture viewer and stays on the project', async ({ page }) => {
+  await page.goto('/projects')
+  await page.goto('/portfolio/shop-nextx')
+  await page.getByRole('button', { name: /^Enlarge image 1:/ }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page).toHaveURL(/shop-nextx$/)
+})
+
+test('a half-written message is still there after leaving the page', async ({ page }) => {
+  await page.goto('/contact')
+  await page.locator('#message').fill('We are opening a bakery and need a logo.')
+  await page.goto('/about')
+  await page.goBack()
+  await expect(page.locator('#message')).toHaveValue('We are opening a bakery and need a logo.')
+})

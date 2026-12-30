@@ -218,8 +218,7 @@ export function findExample(slug: string) {
 
 /** Pre-filled WhatsApp text for "I want a website like this", so the request arrives with context. */
 export function wantThisMessage(example: Pick<Example, 'slug' | 'business' | 'kind'>, origin: string = site.url) {
-  const article = /^[aeiou]/i.test(example.kind) ? 'an' : 'a'
-  return `Hi NextX! I want ${article} ${example.kind.toLowerCase()} like the "${example.business}" concept. ${origin}/examples/${example.slug}
+  return `Hi NextX! I want something like the "${example.business}" concept (${example.kind}). ${origin}/examples/${example.slug}
 
 My business: 
 What I need: `

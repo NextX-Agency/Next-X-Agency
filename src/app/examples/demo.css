@@ -1,8 +1,9 @@
+html:has(dialog[open]) { overflow: hidden; }
 /* Shared by every concept demo: the NextX band that closes it. The demos style themselves. */
 .demo-pack {
   background: #0e0d0c;
   color: #eeebe5;
-  padding: clamp(3.5rem, 7vw, 6rem) var(--gutter) 2rem;
+  padding: clamp(3.5rem, 7vw, 6rem) var(--gutter) 6rem;
   font-family: var(--font-sans);
   letter-spacing: normal;
 }

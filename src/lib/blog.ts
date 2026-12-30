@@ -1,3 +1,4 @@
+import { unstable_noStore } from 'next/cache'
 import { getImageProps } from 'next/image'
 import sanitizeHtml from 'sanitize-html'
 import { specialties } from '@/content/disciplines'
@@ -49,6 +50,8 @@ async function readPosts<T>(params: Record<string, string>): Promise<T[]> {
   } catch (error) {
     if (process.env.NEXT_PHASE !== 'phase-production-build') throw error
     console.warn('Blog posts are missing from this build:', error)
+    // Without this the empty page is stored as a good one; now it is made again on the first visit.
+    unstable_noStore()
     return []
   }
 }

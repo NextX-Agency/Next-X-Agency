@@ -82,7 +82,7 @@ export function ProjectShowcase({
         <Link href={href} className="nx-stage-devices" tabIndex={-1} aria-hidden="true">
           <Parallax className="nx-stage-browser" distance={70}>
             <BrowserFrame label={project.host}>
-              <Image src={project.cover.src} alt="" fill priority={priority} sizes="(min-width: 90rem) 66rem, (min-width: 48rem) 74vw, 88vw" className="object-cover object-top" />
+              <Image src={project.cover.src} alt={project.cover.alt} fill priority={priority} sizes="(min-width: 90rem) 66rem, (min-width: 48rem) 74vw, 88vw" className="object-cover object-top" />
             </BrowserFrame>
           </Parallax>
           {project.mobile && (
@@ -128,7 +128,7 @@ export function ProjectMini({ project, className }: { project: Project; classNam
 export function AllWorkTile({ projects, className }: { projects: Project[]; className?: string }) {
   return (
     <Link href="/projects" className={cn('nx-action', className)} style={{ '--card': 'var(--orange)', '--card-fg': 'var(--ink)' } as React.CSSProperties}>
-      <strong>All {projects.length} projects</strong>
+      <span><strong>All {projects.length} projects</strong><span className="mt-2 block font-medium">What we made, client by client</span></span>
       <Arrow className="mb-2 h-4 w-7 flex-none" />
     </Link>
   )

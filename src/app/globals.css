@@ -129,7 +129,7 @@ body {
 }
 
 /* Titles and big words in the wide display face; running text in Alte Haas Grotesk. */
-:is(h1, h2, h3, h4, .t-display, .t-h1, .t-h2, .t-h3, .nx-stage-name, .nx-board-title, .nx-stage-mini strong, .nx-tile-word, .nx-campaigns-title, .nx-bigwords, .nx-subscriptions-title, .nx-flow, .nx-price-amount, .nx-section-word, .nx-action strong) {
+:is(h1, h2, h3, h4, .t-display, .t-h1, .t-h2, .t-h3, .nx-stage-name, .nx-board-title, .nx-stage-mini strong, .nx-tile-word, .nx-campaigns-title, .nx-bigwords, .nx-subscriptions-title, .nx-price-amount, .nx-section-word, .nx-action strong) {
   font-family: var(--font-display);
 }
 
@@ -185,6 +185,13 @@ p {
   margin-top: 2rem;
 }
 
+/* A linked section lands with its own colour under the bar; its padding keeps the title clear of the section bar. */
+@media (min-width: 48rem) {
+  .nx-anchor {
+    scroll-margin-top: -2rem;
+  }
+}
+
 /* 12-column grid used by most compositions */
 .grid-12 {
   display: grid;
@@ -215,7 +222,7 @@ p {
   text-wrap: balance;
 }
 
-.t-h1, .nx-stage-name, .nx-section-word, .nx-campaigns-title, .nx-subscriptions-title, .nx-board-title, .nx-flow {
+.t-h1, .nx-stage-name, .nx-section-word, .nx-campaigns-title, .nx-subscriptions-title, .nx-board-title {
   font-size: clamp(2.5rem, 6vw, 6rem);
   font-weight: 780;
   font-variation-settings: 'wdth' 112;
@@ -698,14 +705,14 @@ textarea.field {
 
 
 /* ---------- Project stage: one project, one colour, full width ---------- */
-/* Sections below the first screen skip layout and paint until they near the viewport. Their content stays in the page. */
-.nx-defer { content-visibility: auto; contain-intrinsic-size: auto 48rem; }
 .nx-stage { position: relative; isolation: isolate; overflow: hidden; background-color: var(--tone-bg, var(--bg-2)); color: var(--tone-fg, var(--fg)); box-shadow: 0 1px 0 var(--tone-bg, var(--bg-2)); }
 /* Stacked colour blocks can end on half a pixel, which lets the page colour through as a hairline. One pixel of their own colour closes the seam. */
 main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1px 0 var(--bg); }
 /* The glow is a layer of its own so the stage keeps one solid colour that contrast checkers can read. */
 .nx-stage::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(75% 65% at 50% 100%, var(--tone-glow, transparent), transparent 72%); }
 .nx-stage-head { display: grid; gap: 1.5rem; padding-top: clamp(3.5rem, 8vw, 8rem); }
+/* On a project page the stage opens the page, so its title has to clear the bar. */
+.nx-stage-head.nx-page-hero { padding-top: calc(var(--nav-h) + clamp(4rem, 8vw, 7rem)); }
 .nx-stage-name { text-wrap: balance; }
 .nx-stage-kind { margin-top: .75rem; font-size: .9375rem; font-weight: 600; opacity: .75; }
 .nx-stage-line { max-width: 26ch; font-size: clamp(1.0625rem, 1.5vw, 1.375rem); line-height: 1.35; letter-spacing: -.01em; }
@@ -750,7 +757,7 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-stage-mini .nx-fan-mini { --card-w: 31%; --step: 64%; --fan-top: 6%; aspect-ratio: 16 / 9.5; margin-inline: -1.5rem; }
 
 /* ---------- Work canvas: the design work on a board without edges ---------- */
-.nx-canvas { --w: clamp(11rem, 15vw, 15rem); --g: clamp(.75rem, 1.2vw, 1.25rem); position: relative; overflow: hidden; height: max(30rem, calc(100svh - var(--nav-h) - 5.5rem)); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; 
+.nx-canvas { --w: clamp(11rem, 15vw, 15rem); --g: clamp(.75rem, 1.2vw, 1.25rem); position: relative; overflow: hidden; height: max(30rem, calc(100svh - var(--nav-h) - 5.5rem)); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; 
   /* No hard edge: the board fades into the page on all four sides. */
   --fade: clamp(2rem, 6vw, 6rem);
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
@@ -772,7 +779,7 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-canvas-hint { position: absolute; left: 50%; bottom: 1.25rem; z-index: 2; translate: -50% 0; padding: .55rem 1rem; border-radius: var(--r-pill); background: var(--fg); color: var(--bg); font-size: .8125rem; font-weight: 600; pointer-events: none; transition: opacity var(--t-base) var(--ease); }
 .nx-canvas-hint[data-gone] { opacity: 0; }
 @media (max-width: 47.99rem) {
-  .nx-canvas { --w: 9.5rem; touch-action: pan-y; }
+  .nx-canvas { --w: 9.5rem; }
 }
 
 /* Swatches sampled from a project's own work */
@@ -904,7 +911,6 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-software-signal { position: relative; isolation: isolate; display: grid; place-items: center; min-height: clamp(24rem, 46vw, 36rem); overflow: hidden; padding: 4rem var(--gutter); }
 .nx-software-core { position: relative; z-index: 1; width: min(100%, 50rem); padding: clamp(2rem, 5vw, 3.75rem); border: 1.5px solid var(--line-strong); border-radius: var(--r-lg); background: var(--bg); text-align: center; pointer-events: none; }
 .nx-bigwords { display: flex; flex-wrap: wrap; justify-content: center; gap: .1em .55em; line-height: 1.05; }
-.nx-bigwords > span:nth-child(even) { color: var(--accent-text); }
 
 /* ---------- Conceptlab strip ---------- */
 .nx-marquee { overflow: hidden; }
@@ -927,8 +933,65 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-subscriptions-price strong { font-size: clamp(1.5rem, 2.7vw, 2.5rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
 
 /* ---------- Process ---------- */
-.nx-flow { display: flex; flex-wrap: wrap; align-items: center; gap: .15em .4em; }
-.nx-flow svg { width: .55em; height: auto; color: var(--accent); }
+
+/* ---------- How we work: one sheet of paper, folded while the page scrolls ---------- */
+.nx-fold { height: 440svh; }
+.nx-fold-stage { position: sticky; top: 0; display: grid; align-items: center; height: 100svh; min-height: 34rem; padding-block: calc(var(--nav-h) + 1rem) 2rem; overflow: clip; }
+.nx-fold-grid { display: grid; gap: 1rem; }
+.nx-fold-steps { margin-block: clamp(1rem, 3svh, 2.5rem); }
+.nx-fold-steps li { color: color-mix(in srgb, var(--fg) 42%, var(--bg)); transition: color 300ms var(--ease); }
+.nx-fold-steps li.is-now { color: var(--fg); }
+.nx-fold-steps .t-h1 { padding-block: .08em; }
+.nx-fold-text { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 450ms var(--ease), opacity 300ms var(--ease); }
+.nx-fold-text > * { overflow: hidden; max-width: 30ch; }
+.nx-fold-text > .t-lead { margin: 0; }
+.is-now > .nx-fold-text { padding-block: .35rem 1.1rem; }
+.is-now > .nx-fold-text { grid-template-rows: 1fr; opacity: 1; }
+.nx-fold-paper { order: -1; height: 32svh; transition: transform 1100ms cubic-bezier(.6, 0, .8, .4); }
+/* Short phones: the button below the steps has to stay on the screen. */
+@media (max-height: 46rem) {
+  .nx-fold-stage { padding-block: calc(var(--nav-h) + .25rem) 1rem; }
+  .nx-fold-steps { margin-block: .5rem .75rem; }
+  .nx-fold-paper { height: 22svh; }
+}
+/* Stop motion: no crossfade, each photo snaps in with a small jolt. */
+.nx-paper { position: relative; aspect-ratio: 3 / 2; pointer-events: none; }
+.nx-paper.h-full { aspect-ratio: auto; }
+.nx-paper img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
+.nx-paper img.is-now { visibility: visible; animation: nx-paper-snap 260ms steps(3) both; }
+@keyframes nx-paper-snap { from { transform: rotate(-3deg) scale(.95); } }
+@media (prefers-reduced-motion: reduce) {
+  .nx-paper img { visibility: hidden !important; animation: none !important; }
+  .nx-paper img:last-child { visibility: visible !important; }
+}
+.nx-fold-paper[data-frame='5'] { transform: translate(75vw, -85svh) rotate(-10deg) scale(1.25); }
+@media (min-width: 64rem) {
+  .nx-fold-grid { grid-template-columns: 5fr 7fr; align-items: center; }
+  .nx-fold-paper { order: 0; height: 72svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-fold { height: auto; }
+  .nx-fold-stage { position: static; height: auto; padding-block: var(--section); }
+  .nx-fold-steps li { color: var(--fg); }
+  .nx-fold-text { grid-template-rows: 1fr; opacity: 1; margin-bottom: 1.25rem; }
+  .nx-fold-paper { transform: none !important; }
+}
+
+/* ---------- Bar that follows a long page ---------- */
+.nx-section-nav { position: sticky; top: calc(var(--nav-h) + .5rem); z-index: 40; display: flex; justify-content: center; height: 0; padding-inline: var(--gutter); }
+.nx-section-nav ul { position: relative; display: flex; align-self: flex-start; max-width: 100%; padding: .25rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: var(--r-pill); background: var(--ink-2); box-shadow: 0 0 0 1px rgba(242, 240, 235, .16), 0 16px 34px -14px rgba(14, 13, 12, .6); }
+.nx-section-nav ul::-webkit-scrollbar { display: none; }
+.nx-section-nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: var(--r-pill); color: #cbc5bc; font-size: .9375rem; font-weight: 600; white-space: nowrap; transition: background-color var(--t-base) var(--ease), color var(--t-base) var(--ease); }
+.nx-section-nav a:hover { color: #fff; }
+.nx-section-nav a:focus-visible { outline-color: var(--paper); outline-offset: -4px; }
+.nx-section-nav a.is-active { background: var(--paper); color: var(--ink); }
+
+/* ---------- Names of the businesses we worked for ---------- */
+.nx-clients { padding-block: 1.25rem 2.5rem; overflow: clip; }
+.nx-clients .nx-marquee-track { gap: clamp(2rem, 4vw, 4rem); animation: nx-clients 60s linear infinite; }
+.nx-client { flex: none; padding-block: .35rem; font-family: var(--font-display); font-size: clamp(1.5rem, 2.6vw, 2.5rem); font-weight: 760; font-variation-settings: 'wdth' 110; letter-spacing: -.035em; line-height: 1.1; white-space: nowrap; transition: color var(--t-base) var(--ease); }
+.nx-client:hover { color: var(--accent); }
+@keyframes nx-clients { to { transform: translateX(calc(-50% - clamp(1rem, 2vw, 2rem))); } }
 
 /* ---------- Prices as tiles ---------- */
 .nx-prices { display: grid; gap: .75rem; align-items: stretch; }
@@ -988,6 +1051,18 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-action { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; min-height: 9.5rem; padding: 1.5rem; border-radius: var(--r-lg); background: var(--card, var(--bg-2)); color: var(--card-fg, var(--fg)); transition: transform var(--t-base) var(--ease); }
 .nx-action:hover { transform: translateY(-.25rem); }
 .nx-action strong { display: block; font-size: clamp(1.75rem, 3vw, 2.75rem); }
+.nx-action-brand { position: relative; overflow: clip; }
+.nx-action-cards { position: absolute; inset: 0; }
+.nx-action-cards img { position: absolute; width: min(52%, 19rem); height: auto; padding: 2.75rem 2rem; border-radius: var(--r-md); background: var(--paper); box-shadow: 0 1.5rem 3rem -1.25rem rgba(14, 13, 12, .55); transform: rotate(-7deg); left: 9%; top: 9%; transition: transform 500ms var(--ease); }
+.nx-action-cards img + img { left: auto; right: 8%; top: 20%; background: var(--ink); transform: rotate(6deg); }
+.nx-action-brand:hover .nx-action-cards img { transform: rotate(-10deg) translateY(-.4rem); }
+.nx-action-brand:hover .nx-action-cards img + img { transform: rotate(9deg) translateY(.3rem); }
+.nx-action-brand > :not(.nx-action-cards) { position: relative; }
+
+/* The missing page: the crumpled sheet rolls in. */
+.nx-ball { animation: nx-ball 1.4s cubic-bezier(.2, .7, .1, 1) both; }
+@keyframes nx-ball { from { transform: translateX(-90vw) rotate(-420deg); } }
+@media (prefers-reduced-motion: reduce) { .nx-ball { animation: none; } }
 
 @media (max-width: 47.99rem) {
   .nx-subscriptions-inner { display: block; }
@@ -1121,6 +1196,7 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-chip { position: relative; display: inline-flex; align-items: center; gap: .55rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: .9375rem; font-weight: 550; color: var(--fg-2); cursor: pointer; transition: color var(--t-base) var(--ease), border-color var(--t-base) var(--ease); }
 .nx-chip:hover { color: var(--fg); border-color: var(--line-strong); }
 .nx-chip.is-active { color: var(--bg); border-color: transparent; }
+.nx-advice { animation: nx-paper-snap 260ms steps(3) both; }
 .nx-chip-bg { position: absolute; inset: -1px; border-radius: inherit; background: var(--fg); }
 .nx-chip-count { font-size: .75rem; opacity: .6; }
 
@@ -1169,9 +1245,11 @@ body:has(> #nexa) .nx-to-top { bottom: calc(clamp(1rem, 2.5vw, 2rem) + 4.25rem);
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     /* A page opening sinks and fades as it leaves, so the next section slides over it. */
-    @keyframes nx-leave { to { translate: 0 4rem; opacity: .1; } }
-    /* Every opening sits at the top of its page, so plain scroll distance drives it: untouched at rest, gone after most of a screen. */
-    .nx-hero > .wrap, .nx-page-hero > * { animation: nx-leave linear both; animation-timeline: scroll(root); animation-range: 0px 85vh; }
+    @keyframes nx-leave { to { translate: 0 var(--sink, 4rem); opacity: .1; } }
+    /* Each piece fades only while it leaves the screen itself. Tiles, buttons and links in an opening never fade:
+       on a phone the opening is taller than the screen, and they would be gone before anyone reached them. */
+    .nx-hero > .wrap, .nx-page-hero :is(h1, .t-lead) { animation: nx-leave linear both; animation-timeline: view(block var(--nav-h) 0px); animation-range: exit 0% exit 100%; }
+    .nx-page-hero :is(h1, .t-lead) { --sink: 1rem; }
 
     /* Pictures sit a little deeper than their frames. They grow from the left edge, so a headline in the screenshot is never cut off. */
     @keyframes nx-deep { from { translate: 0 -6%; scale: 1.06; } to { translate: 0 0; scale: 1.06; } }

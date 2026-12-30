@@ -1,17 +1,67 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import dynamic from 'next/dynamic'
 import { RowsPhotoAlbum } from 'react-photo-album'
 import 'react-photo-album/rows.css'
 import 'yet-another-react-lightbox/styles.css'
 import { useReducedMotion } from 'framer-motion'
+import type { LightboxExternalProps } from 'yet-another-react-lightbox'
 import type { ProjectImage } from '@/content/projects'
 
-const Lightbox = dynamic(() => import('yet-another-react-lightbox'), {
-  ssr: false,
-})
+// The viewer and its zoom only load once somebody opens a picture.
+const Lightbox = dynamic(
+  async () => {
+    const [{ default: Viewer }, { default: Zoom }] = await Promise.all([
+      import('yet-another-react-lightbox'),
+      import('yet-another-react-lightbox/plugins/zoom'),
+    ])
+    const plugins = [Zoom]
+    return function ZoomLightbox(props: LightboxExternalProps) {
+      return <Viewer {...props} plugins={plugins} />
+    }
+  },
+  { ssr: false },
+)
+
+/**
+ * Full-screen viewing for a set of pictures. Opening adds a step to the
+ * browser history, so Back closes the viewer instead of leaving the page.
+ */
+export function useViewer(slides: ProjectImage[], noun: 'image' | 'piece') {
+  const [index, setIndex] = useState(-1)
+  const reduced = useReducedMotion()
+
+  useEffect(() => {
+    const onBack = () => setIndex(-1)
+    window.addEventListener('popstate', onBack)
+    return () => window.removeEventListener('popstate', onBack)
+  }, [])
+
+  const open = (at: number) => {
+    // A second tap while the viewer still loads must not add a second step.
+    if (index < 0) window.history.pushState({ viewer: true }, '')
+    setIndex(at)
+  }
+  const close = () => {
+    setIndex(-1)
+    if (window.history.state?.viewer) window.history.back()
+  }
+
+  const viewer = index >= 0 && (
+    <Lightbox
+      open
+      index={index}
+      close={close}
+      slides={slides}
+      controller={{ aria: true, closeOnPullDown: true, closeOnBackdropClick: true }}
+      animation={reduced ? { fade: 0, swipe: 0, navigation: 0, zoom: 0 } : undefined}
+      labels={{ Close: 'Close', Next: `Next ${noun}`, Previous: `Previous ${noun}` }}
+    />
+  )
+  return { open, viewer }
+}
 
 export function ProjectGallery({
   images,
@@ -20,8 +70,7 @@ export function ProjectGallery({
   images: ProjectImage[]
   layout?: 'editorial' | 'album'
 }) {
-  const [index, setIndex] = useState(-1)
-  const reduced = useReducedMotion()
+  const { open, viewer } = useViewer(images, 'image')
   if (!images.length) return null
   return (
     <div className="project-gallery">
@@ -30,7 +79,7 @@ export function ProjectGallery({
           photos={images}
           targetRowHeight={350}
           defaultContainerWidth={1200}
-          onClick={({ index }) => setIndex(index)}
+          onClick={({ index }) => open(index)}
           render={{
             image: (props, { photo, width, height }) => (
               <Image
@@ -57,7 +106,7 @@ export function ProjectGallery({
                 type="button"
                 className="gallery-open group"
                 aria-label={`Enlarge image ${i + 1}: ${image.alt}`}
-                onClick={() => setIndex(i)}
+                onClick={() => open(i)}
               >
                 <Image
                   src={image.src}
@@ -78,21 +127,7 @@ export function ProjectGallery({
           ))}
         </div>
       )}
-      {index >= 0 && (
-        <Lightbox
-          open
-          index={index}
-          close={() => setIndex(-1)}
-          slides={images}
-          controller={{ aria: true }}
-          animation={reduced ? { fade: 0, swipe: 0, navigation: 0 } : undefined}
-          labels={{
-            Close: 'Close',
-            Next: 'Next image',
-            Previous: 'Previous image',
-          }}
-        />
-      )}
+      {viewer}
     </div>
   )
 }

@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   findService,
   serviceCategories,
@@ -19,9 +21,47 @@ const OTHER = "Something else";
 
 const budgets = contactBudgets;
 
+// The disciplines have their own group; a category with nothing else in it is left out.
+const serviceGroups = serviceCategories.map((category) => ({
+  ...category,
+  services: category.services.filter(
+    (service) => !disciplines.some((discipline) => discipline.name === service.name),
+  ),
+})).filter((category) => category.services.length > 0);
+
 type Values = import("@/lib/contact-validation").ContactValues;
 type Errors = import("@/lib/contact-validation").ContactErrors;
 const validate = validateContact;
+
+const empty: Values = {
+  name: "",
+  email: "",
+  phone: "",
+  service_type: "",
+  budget: "",
+  message: "",
+};
+
+// What was typed, kept in this tab until it is sent, so Back does not lose it.
+const DRAFT = "nx-contact-draft";
+const never = () => () => {};
+
+function readDraft() {
+  try {
+    return sessionStorage.getItem(DRAFT);
+  } catch {
+    return null;
+  }
+}
+
+function keepDraft(values: Values | null) {
+  try {
+    if (values) sessionStorage.setItem(DRAFT, JSON.stringify(values));
+    else sessionStorage.removeItem(DRAFT);
+  } catch {
+    // Storage is off or full: the form works the same, only without a draft.
+  }
+}
 
 const order: (keyof Values)[] = [
   "name",
@@ -67,11 +107,14 @@ export function ContactForm() {
   const params = useSearchParams();
   // ?dienst= is the parameter from before the site went English; old links still use it.
   const requested = params.get("service") ?? params.get("dienst") ?? "";
-  const preset = findService(requested);
+  // Ids, names and old names; "logo-design" is the name "Logo design" written as a link.
+  const preset =
+    findService(requested) ?? findService(requested.replaceAll("-", " "));
   const presetDiscipline = disciplines.find(
     (discipline) =>
       discipline.id === requested || discipline.name === requested,
   );
+  const presetName = preset?.name ?? presetDiscipline?.name;
   const formRef = useRef<HTMLFormElement>(null);
   const sendingRef = useRef(false);
   const requestIdRef = useRef("");
@@ -81,16 +124,17 @@ export function ContactForm() {
   const [failureMessage, setFailureMessage] = useState("");
   const doneRef = useRef<HTMLDivElement>(null);
 
-  const [values, setValues] = useState<Values>({
-    name: "",
-    email: "",
-    phone: "",
-    service_type: preset
-      ? preset.name
-      : (presetDiscipline?.name ?? ""),
-    budget: "",
-    message: "",
-  });
+  const reduced = useReducedMotion();
+  const [planeReady, setPlaneReady] = useState(false);
+
+  // Until something is typed here, the form shows the draft, with the service the link asked for.
+  const draft = useSyncExternalStore(never, readDraft, () => null);
+  const [typed, setValues] = useState<Values | null>(null);
+  const values: Values = typed ?? {
+    ...empty,
+    ...(draft && (JSON.parse(draft) as Values)),
+    ...(presetName && { service_type: presetName }),
+  };
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">(
@@ -111,6 +155,14 @@ export function ContactForm() {
     requestIdRef.current = "";
     submittedAtRef.current = 0;
     setValues(next);
+    keepDraft(next);
+    // A choice made here replaces the one in the link, also after Back.
+    if (e.target.name === "service_type" && requested) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("service");
+      url.searchParams.delete("dienst");
+      window.history.replaceState(null, "", url);
+    }
     // After a first submit attempt, errors clear as soon as a field is fixed.
     if (touched) setErrors(validate(next));
   };
@@ -133,6 +185,8 @@ export function ContactForm() {
     }
 
     sendingRef.current = true;
+    // Hold on to a restored draft: the confirmation still needs it once the draft is cleared.
+    setValues(values);
     requestIdRef.current ||= crypto.randomUUID();
     submittedAtRef.current ||= Date.now();
     setStatus("sending");
@@ -159,6 +213,7 @@ export function ContactForm() {
         throw new Error(result.error || "Sending was not confirmed.");
       }
       setConfirmationAccepted(result.confirmationAccepted === true);
+      keepDraft(null);
       setStatus("sent");
     } catch (error) {
       setFailureMessage(
@@ -177,9 +232,30 @@ export function ContactForm() {
       <div
         ref={doneRef}
         tabIndex={-1}
-        className="scroll-mt-28 rounded-[var(--r-lg)] bg-bg-2 p-8 outline-none"
+        className="relative isolate scroll-mt-28 overflow-clip rounded-[var(--r-lg)] bg-bg-2 p-8 outline-none"
         role="status"
       >
+        {/* The paper plane of the homepage takes the message away, behind the text and inside this card. */}
+        {!reduced && (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10"
+            initial={{ x: "0%", y: "0%" }}
+            animate={planeReady ? { x: "110%", y: "-130%" } : undefined}
+            transition={{ duration: 1.3, ease: [0.6, 0, 0.8, 0.4] }}
+          >
+            <Image
+              src="/paper/plane.webp"
+              alt=""
+              width={1200}
+              height={800}
+              sizes="13rem"
+              loading="eager"
+              className="absolute bottom-4 left-4 h-auto w-52"
+              onLoad={() => setPlaneReady(true)}
+            />
+          </motion.div>
+        )}
         <p className="meta mb-5 text-ok">Sent</p>
         <p className="t-h2 max-w-[16ch]">
           Thank you, {values.name.split(" ")[0]}.
@@ -196,14 +272,7 @@ export function ContactForm() {
           type="button"
           className="link-arrow link-line mt-8 py-1"
           onClick={() => {
-            setValues({
-              name: "",
-              email: "",
-              phone: "",
-              service_type: "",
-              budget: "",
-              message: "",
-            });
+            setValues(empty);
             requestIdRef.current = "";
             submittedAtRef.current = 0;
             setErrors({});
@@ -225,6 +294,11 @@ export function ContactForm() {
       aria-busy={status === "sending"}
       className="grid gap-8"
     >
+      {presetName && values.service_type === presetName && (
+        <p className="t-lead">
+          About: <strong className="font-semibold text-fg">{presetDiscipline?.label ?? presetName}</strong>
+        </p>
+      )}
       <fieldset disabled={status === "sending"} className="contents">
         <div className="sr-only" aria-hidden="true">
           <label htmlFor="website">Leave this field empty</label>
@@ -287,24 +361,13 @@ export function ContactForm() {
                   </option>
                 ))}
               </optgroup>
-              {serviceCategories.map((category) => (
+              {serviceGroups.map((category) => (
                 <optgroup key={category.id} label={category.title}>
-                  {category.services
-                    .filter(
-                      (service) =>
-                        !disciplines.some(
-                          (discipline) =>
-                            discipline.name === service.name,
-                        ),
-                    )
-                    .map((service) => (
-                      <option
-                        key={service.id}
-                        value={service.name}
-                      >
-                        {service.name}
-                      </option>
-                    ))}
+                  {category.services.map((service) => (
+                    <option key={service.id} value={service.name}>
+                      {service.name}
+                    </option>
+                  ))}
                 </optgroup>
               ))}
               <option value={OTHER}>{OTHER}</option>

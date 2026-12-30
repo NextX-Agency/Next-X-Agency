@@ -16,7 +16,7 @@ export const disciplines = [
     word: 'Design',
     line: 'Logos, campaigns and print',
     short: 'A recognisable brand, in every detail.',
-    description: 'Logos, posts, flyers and full campaigns that people stop scrolling for.',
+    description: 'Graphic design that people stop scrolling for, from logos to full campaigns.',
     services: [
       'Logo and visual identity',
       'Social media and campaign visuals',
@@ -33,7 +33,7 @@ export const disciplines = [
     word: 'Marketing',
     line: 'Social media, content and campaigns',
     short: 'Get your brand seen, and talked about.',
-    description: 'Campaigns and content that get people talking and get them to the door.',
+    description: 'Social media marketing that gets people talking and gets them to the door.',
     services: [
       'Social media management',
       'Content creation and campaign visuals',
@@ -50,7 +50,7 @@ export const disciplines = [
     word: 'Websites',
     line: 'Business sites and webshops',
     short: 'Websites and webshops that work.',
-    description: 'Designed and built by the same studio.',
+    description: 'Web design for businesses in Suriname, built by the same studio.',
     services: [
       'Business websites',
       'Webshops and ordering through WhatsApp',
@@ -66,7 +66,7 @@ export const disciplines = [
     word: 'Software',
     line: 'Web apps, dashboards and systems',
     short: 'Systems built around the way you work.',
-    description: 'For work that does not fit an off-the-shelf package.',
+    description: 'Custom software for work that does not fit an off-the-shelf package.',
     services: [
       'Web applications',
       'Dashboards and admin panels',

@@ -85,7 +85,7 @@ export default async function ProjectPage({ params }: Props) {
             <div>
               <p className="nx-stage-line">{project.tagline}</p>
               <p className="nx-stage-kind">
-                <Link href="/projects" className="link-line">Projects</Link> / {project.type}
+                <Link href="/projects" className="link-line">Projects</Link> / <Link href={`/services#${project.discipline}`} className="link-line">{project.type}</Link>
               </p>
               {project.url && (
                 <div className="nx-stage-actions">
@@ -191,7 +191,7 @@ export default async function ProjectPage({ params }: Props) {
                 </>
               )}
             </div>
-            <Link href={`/contact?service=${project.discipline}`} className="btn btn-accent">{project.presentation === 'marketing' ? 'Start your posts' : 'Start your campaign'}</Link>
+            <Link href={`/contact?service=${project.discipline}#form-title`} className="btn btn-accent">{project.presentation === 'marketing' ? 'Start your posts' : 'Start your campaign'}</Link>
           </div>
         )}
 

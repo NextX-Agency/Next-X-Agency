@@ -4,8 +4,19 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 
 /**
+ * Whether the button shows after a scroll from `last` to `y`; undefined leaves it as it is.
+ * On phones it would cover prices and form fields, so there it only comes with a scroll back up.
+ */
+export function showToTop(y: number, last: number, screen: number, phone: boolean) {
+  const far = y > screen * 0.9
+  if (!phone || !far) return far
+  // A finger is never quite still.
+  return Math.abs(y - last) < 8 ? undefined : y < last
+}
+
+/**
  * A round "back to top" button that appears once the reader is well into the
- * page. The ring around it fills with scroll progress.
+ * page, on phones only while they scroll back up. The ring around it fills with scroll progress.
  */
 export function ScrollToTop() {
   const [shown, setShown] = useState(false)
@@ -14,7 +25,16 @@ export function ScrollToTop() {
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, restDelta: 0.001 })
 
   useEffect(() => {
-    const read = () => setShown(window.scrollY > window.innerHeight * 0.9)
+    const phone = window.matchMedia('(max-width: 47.99rem)')
+    let last = window.scrollY
+    const read = () => {
+      // iOS scrolls past the end and springs back, which is not a scroll up.
+      const y = Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight)
+      const show = showToTop(y, last, window.innerHeight, phone.matches)
+      if (show === undefined) return
+      last = y
+      setShown(show)
+    }
     read()
     window.addEventListener('scroll', read, { passive: true })
     return () => window.removeEventListener('scroll', read)

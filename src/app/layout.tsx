@@ -42,7 +42,7 @@ const description =
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: 'NextX Agency · Design, marketing and websites from Suriname',
+    default: 'NextX Agency · Design, web and marketing agency in Suriname',
     template: '%s — NextX Agency',
   },
   description,
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     apple: { url: '/apple-touch-icon-v5.png', sizes: '180x180', type: 'image/png' },
   },
   openGraph: {
-    title: 'NextX Agency · Design, marketing and websites from Suriname',
+    title: 'NextX Agency · Design, web and marketing agency in Suriname',
     description,
     url: site.url,
     siteName: site.name,
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'NextX Agency · Design, marketing and websites from Suriname',
+    title: 'NextX Agency · Design, web and marketing agency in Suriname',
     description,
     images: [socialImage.url],
   },
@@ -107,7 +107,7 @@ const organization = {
   areaServed: { '@type': 'Country', name: site.location.country },
   knowsAbout: ['Graphic design', 'Branding', 'Marketing', 'Social media marketing', 'Event campaigns', 'Web design', 'Web development', 'E-commerce', 'Custom software'],
   inLanguage: 'en',
-  sameAs: [site.facebook, site.sisterSite.href],
+  sameAs: [site.facebook],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Services',

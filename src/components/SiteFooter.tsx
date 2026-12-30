@@ -82,7 +82,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <p className="meta py-6">© {new Date().getFullYear()} {site.name} · {site.location.city}, {site.location.country}</p>
+        <p className="meta pb-24 pt-6 lg:pb-6">© {new Date().getFullYear()} {site.name} · {site.location.city}, {site.location.country}</p>
       </div>
     </footer>
   )

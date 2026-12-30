@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useState, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -11,9 +11,16 @@ import { WantThis } from './WantThis'
 
 const ease = [0.2, 0.7, 0.1, 1] as const
 
+// The address is read when the page opens; after that the chips lead.
+const never = () => () => {}
+const categoryInUrl = () => new URLSearchParams(window.location.search).get('category')
+
 /**
+ * Links to the demos do not prefetch: each demo brings its own fonts.
  * The concept lab as one filterable grid. Server-rendered with every concept
  * visible, so the categories only narrow the list once JavaScript runs.
+ * The full list keeps its category in the address, so Back from a demo finds
+ * it again; a teaser (`limit`) leaves the address of its page alone.
  */
 export function ConceptBrowser({
   items,
@@ -31,9 +38,19 @@ export function ConceptBrowser({
   /** The cards sit one level under the page's own heading: h2 on /examples, h3 under a section heading. */
   headingLevel?: 'h2' | 'h3'
 }) {
-  const [filter, setFilter] = useState<ExampleGroup | 'all'>('all')
+  const [picked, setPicked] = useState<ExampleGroup | 'all' | null>(null)
+  const requested = useSyncExternalStore(never, categoryInUrl, () => null)
   const listId = useId()
   const categories = exampleCategories.filter((category) => items.some((item) => item.group === category.id))
+  const filter = picked ?? (limit ? undefined : categories.find((category) => category.id === requested)?.id) ?? 'all'
+  const pick = (id: ExampleGroup | 'all') => {
+    setPicked(id)
+    if (limit) return
+    const url = new URL(window.location.href)
+    if (id === 'all') url.searchParams.delete('category')
+    else url.searchParams.set('category', id)
+    window.history.replaceState(null, '', url)
+  }
   const filtered = filter === 'all' ? items : items.filter((item) => item.group === filter)
   const visible = limit ? filtered.slice(0, limit) : filtered
   const active = exampleCategories.find((category) => category.id === filter)
@@ -50,7 +67,7 @@ export function ConceptBrowser({
                 key={category.id}
                 type="button"
                 aria-pressed={pressed}
-                onClick={() => setFilter(category.id)}
+                onClick={() => pick(category.id)}
                 className={cn('nx-chip', pressed && 'is-active')}
               >
                 {pressed && (
@@ -79,7 +96,7 @@ export function ConceptBrowser({
               transition={{ duration: 0.55, ease, delay: index * 0.05 }}
               className="nx-concept"
             >
-              <Link href={`/examples/${example.slug}`} className="nx-concept-media group">
+              <Link href={`/examples/${example.slug}`} prefetch={false} className="nx-concept-media group">
                 <Image
                   src={example.image}
                   alt={`Screenshot of the ${example.business} concept demo`}
@@ -95,7 +112,7 @@ export function ConceptBrowser({
               </Link>
               <div className="mt-5 flex items-baseline justify-between gap-4">
                 <Heading className="t-h3">
-                  <Link href={`/examples/${example.slug}`} className="link-line">{example.business}</Link>
+                  <Link href={`/examples/${example.slug}`} prefetch={false} className="link-line">{example.business}</Link>
                 </Heading>
                 <span className="shrink-0 text-[0.8125rem] font-semibold text-fg-2">{example.kind}</span>
               </div>
@@ -103,7 +120,7 @@ export function ConceptBrowser({
               {packages?.[example.slug] && <p className="mt-3 text-[0.9375rem] font-semibold">{packages[example.slug]}</p>}
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <WantThis example={example} label="I want this" variant="quiet" />
-                <Link href={`/examples/${example.slug}`} className="link-arrow link-line text-[0.9375rem]">Open demo <Arrow /></Link>
+                <Link href={`/examples/${example.slug}`} prefetch={false} className="link-arrow link-line text-[0.9375rem]">Open demo <Arrow /></Link>
               </div>
             </motion.li>
           ))}

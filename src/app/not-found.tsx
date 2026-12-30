@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { navigation } from '@/content/site'
 import { SiteHeader } from '@/components/SiteHeader'
@@ -21,6 +22,7 @@ export default function NotFound() {
           <div className="col-span-4 md:col-span-7">
             <h1 className="t-display max-w-[10ch]">This page does not exist<span className="text-accent">.</span></h1>
             <p className="t-lead max-w-[38ch]">The link is out of date or the address has a typo.</p>
+            <Image src="/paper/ball.webp" alt="" width={1200} height={800} priority sizes="(min-width: 48rem) 34vw, 70vw" className="nx-ball mt-8 h-auto w-[min(70%,26rem)]" />
           </div>
           <nav aria-label="Go to" className="col-span-4 self-end md:col-span-4 md:col-start-9">
             <ul>

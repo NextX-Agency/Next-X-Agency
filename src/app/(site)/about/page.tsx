@@ -6,6 +6,7 @@ import { site } from '@/content/site'
 import { projects } from '@/content/projects'
 import { IdentitySheet } from '@/components/IdentitySheet'
 import { LocalTime } from '@/components/LocalTime'
+import { PaperFold } from '@/components/PaperFold'
 import { SpecialtyTiles } from '@/components/SpecialtyTiles'
 import { AllWorkTile, ProjectMini } from '@/components/work/ProjectShowcase'
 
@@ -31,7 +32,7 @@ export default function AboutPage() {
         <div className="wrap nx-page-hero grid-12 items-center gap-y-12">
           <div className="col-span-4 md:col-span-7">
             <h1 className="t-display max-w-[9ch]">Seen, heard and built<span className="text-accent">.</span></h1>
-            <p className="t-lead max-w-[30ch] text-fg">A creative agency from {site.location.city} with design, marketing, websites and software under one roof.</p>
+            <p className="t-lead max-w-[30ch] text-fg">We are a design and marketing agency in {site.location.city}, {site.location.country}. We also build websites and custom software.</p>
           </div>
           <div className="col-span-4 md:col-span-5 md:col-start-8">
             <div className="aspect-[4/3] md:rotate-[3deg]"><IdentitySheet /></div>
@@ -48,7 +49,11 @@ export default function AboutPage() {
 
       <section className="section bg-bg-2" aria-labelledby="principles-title">
         <div className="wrap grid-12 gap-y-10">
-          <h2 id="principles-title" className="t-h1 col-span-4 md:col-span-5">How we work</h2>
+          <div className="col-span-4 md:col-span-5">
+            <h2 id="principles-title" className="t-h1">How we work</h2>
+            {/* The first idea gets crumpled up and folded again until it flies. */}
+            <PaperFold frames={['ball', 'flat', 'half', 'plane']} className="mt-10 max-w-[30rem]" sizes="(min-width: 48rem) 36vw, 90vw" />
+          </div>
           <ul className="col-span-4 grid gap-9 md:col-span-7 md:gap-12">
             {principles.map((item) => (
               <li key={item.title}>

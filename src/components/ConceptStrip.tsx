@@ -1,22 +1,23 @@
 'use client'
 
-import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { examples } from '@/content/examples'
+import { useStrip } from './work/PosterStrip'
 
 /**
  * Every concept demo in one moving strip. It pauses on hover, on keyboard
- * focus and with the button; under reduced motion it becomes a plain
- * horizontal scroller.
+ * focus and with the button, and a thumb can swipe it; under reduced motion
+ * it becomes a plain horizontal scroller.
  */
 export function ConceptStrip() {
-  const [paused, setPaused] = useState(false)
+  const { ref, paused, setPaused } = useStrip()
   const items = (copy: boolean) =>
     examples.map((example) => (
       <Link
         key={`${copy}-${example.slug}`}
         href={`/examples/${example.slug}`}
+        prefetch={false} // each demo brings its own fonts
         className="nx-marquee-item"
         aria-hidden={copy || undefined}
         tabIndex={copy ? -1 : undefined}
@@ -31,8 +32,8 @@ export function ConceptStrip() {
 
   return (
     <div>
-      <div className="nx-marquee" data-paused={paused}>
-        <div className="nx-marquee-track">
+      <div ref={ref} className="nx-marquee overscroll-x-contain pointer-coarse:!overflow-x-auto pointer-coarse:[scrollbar-width:none]" data-paused={paused}>
+        <div className="nx-marquee-track pointer-coarse:!animate-none">
           {items(false)}
           {items(true)}
         </div>
