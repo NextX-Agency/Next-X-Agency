@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { DemoOutro } from '../_components/DemoOutro'
 import { SavanaMark } from '../_components/SavanaMark'
+import { Construction } from './Construction'
 import s from './savana.module.css'
 
 const colours = [
@@ -13,12 +14,46 @@ const colours = [
   { name: 'Creek', hex: '#8FD0C0', fg: '#17402C', use: 'Cold drinks only', share: 8 },
 ]
 const lockups = ['Full', 'Mark', 'Name'] as const
+const line = 'Tastes like cocoa, orange peel and a day off.'
+
+function save(blob: Blob, name: string) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000)
+}
+
+/** The mark in one colour on a transparent ground, as the visitor chose it. */
+async function download(kind: 'svg' | 'png', colour: string, name: string) {
+  const path = (await (await fetch('/demo-assets/savana-mark.svg')).text()).replace(/fill="#[0-9A-Fa-f]{6}"/, `fill="${colour}"`)
+  const file = new Blob([path.replace('<svg ', '<svg width="1000" height="1200" ')], { type: 'image/svg+xml' })
+  if (kind === 'svg') return save(file, `savana-mark-${name}.svg`)
+  const image = new window.Image()
+  image.src = URL.createObjectURL(file)
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = 1000
+  canvas.height = 1200
+  canvas.getContext('2d')!.drawImage(image, 0, 0, 1000, 1200)
+  URL.revokeObjectURL(image.src)
+  canvas.toBlob((blob) => blob && save(blob, `savana-mark-${name}.png`))
+}
 
 export default function SavanaBrandPage() {
   const [ground, setGround] = useState(1)
   const [lockup, setLockup] = useState<(typeof lockups)[number]>('Full')
   const [copied, setCopied] = useState('')
+  const [failed, setFailed] = useState(false)
+  const [words, setWords] = useState(line)
+  const [stamps, setStamps] = useState(6)
   const colour = colours[ground]
+  const count = words.trim().split(/\s+/).filter(Boolean).length
+
+  const get = (kind: 'svg' | 'png') => { setFailed(false); download(kind, colour.fg, colour.name.toLowerCase()).catch(() => setFailed(true)) }
+  const grounds = (label: string) => (
+    <div role="group" aria-label={label}>{colours.map((item, index) => <button key={item.name} type="button" aria-pressed={ground === index} onClick={() => setGround(index)}>{item.name}</button>)}</div>
+  )
 
   return (
     <div className={s.site} id="top">
@@ -29,10 +64,14 @@ export default function SavanaBrandPage() {
 
       <main>
         <section className={s.cover}>
-          <SavanaMark className={s.coverMark} />
-          <h1>Savana</h1>
-          <p>The complete identity of a small coffee roaster: one logo, four colours, two typefaces and the rules to use them.</p>
+          <div className={s.sky}>
+            <i className={s.sun} />
+            <h1>Savana</h1>
+          </div>
+          <p>The complete identity of a small coffee roaster in Paramaribo: one logo, four colours, two typefaces and the rules to use them.</p>
         </section>
+
+        <Construction />
 
         <section id="logo" className={s.logoLab} style={{ background: colour.hex, color: colour.fg }}>
           <div className={s.stage}>
@@ -40,19 +79,20 @@ export default function SavanaBrandPage() {
             {lockup !== 'Mark' && <b>Savana</b>}
           </div>
           <div className={s.controls}>
-            <div>
-              <h2>The logo</h2>
-              <p>An arch, like the label on the bag. In it a sun that is also the top of a cup. Try it on every colour.</p>
-            </div>
+            <h2>Try it on every colour</h2>
             <div role="group" aria-label="Version">{lockups.map((item) => <button key={item} type="button" aria-pressed={lockup === item} onClick={() => setLockup(item)}>{item === 'Full' ? 'Mark and name' : `${item} only`}</button>)}</div>
-            <div role="group" aria-label="Background">{colours.map((item, index) => <button key={item.name} type="button" aria-pressed={ground === index} onClick={() => setGround(index)}>{item.name}</button>)}</div>
-            <a href="/demo-assets/savana-mark.svg" download="savana-mark.svg">Download the mark as SVG</a>
+            {grounds('Background')}
+            <p>
+              <button type="button" onClick={() => get('png')}>Download the mark as PNG</button>
+              <button type="button" onClick={() => get('svg')}>Download as SVG</button>
+              <span role="status">{failed && 'That did not work, please try again.'}</span>
+            </p>
           </div>
         </section>
 
-        <section className={s.rules}>
+        <section className={s.rules} aria-label="Rules for the logo">
           <figure>
-            <svg viewBox="0 0 300 260" role="img" aria-label="Clear space around the mark equals the height of the sun">
+            <svg viewBox="0 0 300 260" role="img" aria-label="Clear space around the mark: a third of its width on every side">
               <path d="M50 20h200v220H50z" fill="none" stroke="#D8341F" strokeWidth="2" strokeDasharray="6 6" />
               <path d="M90 60h120v140H90z" fill="none" stroke="#D8341F" strokeWidth="1.5" />
               <g transform="translate(90 60) scale(1.2 1.1667)" color="#17402C"><SavanaMark raw /></g>
@@ -77,7 +117,7 @@ export default function SavanaBrandPage() {
         <section id="colour" className={s.colours} aria-labelledby="colour-title">
           <h2 id="colour-title" className="sr-only">Colour</h2>
           {colours.map((item) => (
-            <button key={item.name} type="button" style={{ background: item.hex, color: item.fg, flexGrow: item.share }}
+            <button key={item.name} type="button" style={{ background: item.hex, color: item.fg, flexGrow: item.share }} aria-label={`Copy ${item.name}, ${item.hex}`}
               onClick={() => { navigator.clipboard?.writeText(item.hex).then(() => setCopied(item.hex), () => setCopied('')) }}>
               <b>{item.name}</b>
               <span>{copied === item.hex ? 'Copied' : item.hex}</span>
@@ -87,9 +127,12 @@ export default function SavanaBrandPage() {
         </section>
 
         <section id="type" className={s.type}>
-          <div><p className={s.specimen}>Aa</p><h2>Caprasimo</h2><p>For names, prices and short lines. Never more than eight words.</p></div>
+          <label className={s.write}>
+            <textarea rows={3} maxLength={90} value={words} spellCheck={false} onChange={(event) => setWords(event.target.value)} aria-describedby="words" />
+            <span id="words" aria-live="polite">{count > 9 ? `${count} words is too long for Caprasimo. Say it in nine.` : 'Type your own line. Caprasimo carries nine words at most.'}</span>
+          </label>
+          <div><p className={s.specimen}>Aa</p><h2>Caprasimo</h2><p>For names, prices and short lines. It is loud, so it says little.</p></div>
           <div><p className={`${s.specimen} ${s.plain}`}>Aa</p><h2>Hanken Grotesk</h2><p>For everything you read: labels, menus, the website and this page.</p></div>
-          <blockquote>Tastes like cocoa, orange peel and a day off.</blockquote>
         </section>
 
         <section id="mood" className={s.mood}>
@@ -109,9 +152,31 @@ export default function SavanaBrandPage() {
             <span className={s.onBag} aria-hidden="true"><SavanaMark /><b>Savana</b><small>Dark roast<br />250 g</small></span>
           </figure>
           <div className={s.goods}>
-            <div className={s.card}><SavanaMark /><p><b>Savana</b>Saturday tasting, 10:00<br />Saramaccastraat 00</p></div>
-            <div className={s.stamp} aria-label="Loyalty card, ten coffees">{Array.from({ length: 10 }, (_, index) => <span key={index} data-full={index < 6}><SavanaMark /></span>)}<b>The tenth is ours</b></div>
-            <div className={s.signboard}><SavanaMark /><b>Savana</b></div>
+            <div className={s.takeaway}>
+              <svg viewBox="0 0 300 380" role="img" aria-label={`Takeaway cup in ${colour.name}`}>
+                <defs>
+                  <linearGradient id="round"><stop stopColor="#000" stopOpacity=".28" /><stop offset=".3" stopColor="#fff" stopOpacity=".12" /><stop offset=".62" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".32" /></linearGradient>
+                </defs>
+                <ellipse cx="156" cy="364" rx="104" ry="11" fill="#2a1208" opacity=".28" />
+                {['fill', 'shade'].map((layer) => <path key={layer} d="M52 74h196l-25 284q-1 8-9 8H86q-8 0-9-8Z" fill={layer === 'fill' ? colour.hex : 'url(#round)'} />)}
+                {['fill', 'shade'].map((layer) => <path key={layer} d="M66 20h168q8 0 9 8l3 22h6q7 0 7 7v11q0 7-7 7H48q-7 0-7-7V57q0-7 7-7h6l3-22q1-8 9-8Z" fill={layer === 'fill' ? '#fff7ea' : 'url(#round)'} />)}
+                <g transform="translate(106 128) scale(.88)" color={colour.fg}><SavanaMark raw /></g>
+                <text x="150" y="284" textAnchor="middle" fill={colour.fg} fontSize="42" letterSpacing="-1.4" className={s.svgName}>Savana</text>
+              </svg>
+              <div className={s.controls}><h2>To go</h2>{grounds('Colour of the cup')}</div>
+            </div>
+            <div className={s.street}>
+              <div className={s.sign}><i /><i /><div><SavanaMark /><b>Savana</b><span>Coffee, roasted here</span></div></div>
+            </div>
+            <div className={s.loyalty}>
+              <div className={s.stamps} role="group" aria-label="Loyalty card, ten coffees">
+                {Array.from({ length: 10 }, (_, index) => (
+                  <button key={index} type="button" aria-label={`Coffee ${index + 1}`} aria-pressed={index < stamps} onClick={() => setStamps(index + 1 === stamps ? index : index + 1)}><SavanaMark /></button>
+                ))}
+              </div>
+              <p aria-live="polite"><b>{stamps === 10 ? 'This one is ours.' : stamps === 9 ? 'The next one is free.' : 'The tenth is ours.'}</b>{stamps === 10 ? <button type="button" onClick={() => setStamps(0)}>Take a new card</button> : 'Tap a cup to stamp the card.'}</p>
+            </div>
+            <div className={s.invite}><SavanaMark /><p><b>Sip, guess, win a bag</b>Saturday tasting, 10:00<br />Saramaccastraat 00</p></div>
           </div>
         </section>
       </main>
@@ -119,7 +184,8 @@ export default function SavanaBrandPage() {
       <footer className={s.footer}>
         <SavanaMark />
         <p>In the folder: the logo as PNG and SVG, this document as PDF, the moodboard and the mockups.</p>
-        <a href="/demo-assets/savana-mark.svg" download="savana-mark.svg">Download the mark</a>
+        <p>Savana Coffee<br />Saramaccastraat 00, Paramaribo<br />Monday to Saturday, 07:00 to 18:00</p>
+        <a href="#logo">Download the mark</a>
       </footer>
       <DemoOutro />
     </div>

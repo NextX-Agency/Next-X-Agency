@@ -41,6 +41,9 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 .demo-pack-list li + li { border-top: 1px solid rgb(238 235 229 / 0.14); }
 .demo-pack-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   flex-shrink: 0;
   border-radius: 99px;
   background: #25221f;

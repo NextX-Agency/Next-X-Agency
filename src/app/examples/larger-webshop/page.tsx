@@ -2,237 +2,304 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
-import { DemoDialog } from '../_components/DemoDialog'
 import { DemoOutro } from '../_components/DemoOutro'
 import { openDemoPage, useDemoPage } from '../_components/useDemoPage'
+import { useStored } from '../_components/useStored'
+import { findProduct, kinds, matches, products, showSpec, srd, topPrice, type Product } from './catalogue'
+import { Compare } from './Compare'
+import { PriceBoard } from './PriceBoard'
 import s from './techmart.module.css'
 
-type Product = { id: string; name: string; kind: string; price: number; was?: number; stock: number; image: string; specs: [string, string][] }
-const products: Product[] = [
-  { id: 'norda-anc', name: 'Norda headphones', kind: 'Audio', price: 4890, was: 5600, stock: 12, image: '/demo-assets/tech-headphones.jpg', specs: [['Type', 'Noise cancelling'], ['Battery', '32 hours'], ['Charging', 'USB-C'], ['Folds flat', 'Yes']] },
-  { id: 'vector-34', name: 'Vector 34 monitor', kind: 'Screens', price: 18900, stock: 2, image: '/demo-assets/tech-ultrawide.webp', specs: [['Size', '34 inch, curved'], ['Resolution', '3440 × 1440'], ['Input', 'USB-C, HDMI'], ['Stand', 'Height adjustable']] },
-  { id: 'pocket-buds', name: 'Pocket earbuds', kind: 'Audio', price: 1650, stock: 31, image: '/demo-assets/tech-earbuds.webp', specs: [['Fit', 'In-ear'], ['Battery', '24 hours with the case'], ['Charging', 'USB-C'], ['Splashproof', 'Yes']] },
-  { id: 'orion-14', name: 'Orion 14 laptop', kind: 'Laptops', price: 24990, was: 27500, stock: 4, image: '/demo-assets/tech-orion.jpg', specs: [['Screen', '14 inch, matte'], ['Memory', '16 GB'], ['Storage', '512 GB SSD'], ['Weight', '1.3 kg']] },
-  { id: 'boom-mini', name: 'Boom Mini speaker', kind: 'Audio', price: 1290, stock: 18, image: '/demo-assets/tech-speaker.webp', specs: [['Size', 'Fits a cup holder'], ['Battery', '14 hours'], ['Charging', 'USB-C'], ['Waterproof', 'Yes, also in the pool']] },
-  { id: 'aeropad-11', name: 'AeroPad 11 tablet', kind: 'Tablets', price: 12450, stock: 0, image: '/demo-assets/tech-aeropad.jpg', specs: [['Screen', '11 inch'], ['Storage', '128 GB'], ['Connection', 'Wi-Fi'], ['Pen', 'Included']] },
-  { id: 'drift-mouse', name: 'Drift gaming mouse', kind: 'Gaming', price: 1480, stock: 9, image: '/demo-assets/tech-mouse.webp', specs: [['Connection', 'Wireless'], ['Weight', '72 grams'], ['Battery', '60 hours'], ['Buttons', '6']] },
-  { id: 'orion-air', name: 'Orion Air laptop', kind: 'Laptops', price: 19750, stock: 6, image: '/demo-assets/tech-slim-laptop.webp', specs: [['Screen', '13 inch'], ['Memory', '8 GB'], ['Storage', '256 GB SSD'], ['Weight', '1.1 kg']] },
-  { id: 'core-keys', name: 'Core keyboard', kind: 'Accessories', price: 1950, stock: 23, image: '/demo-assets/tech-keyboard.jpg', specs: [['Layout', 'US, full size'], ['Connection', 'Bluetooth, USB-C'], ['Battery', '3 months'], ['Works with', 'Windows, macOS']] },
-  { id: 'reserve-20', name: 'Reserve power bank', kind: 'Accessories', price: 890, was: 1100, stock: 40, image: '/demo-assets/tech-powerbank.webp', specs: [['Capacity', '20,000 mAh'], ['Ports', 'USB-C and USB-A'], ['Charges a phone', 'About four times'], ['Cable', 'Included']] },
-  { id: 'pulse-pad', name: 'Pulse controller', kind: 'Gaming', price: 2750, stock: 8, image: '/demo-assets/tech-gamepad.webp', specs: [['Works with', 'PC, console'], ['Connection', 'Wireless'], ['Battery', '30 hours'], ['Headphone jack', 'Yes']] },
-]
-const kinds = ['Laptops', 'Tablets', 'Screens', 'Audio', 'Gaming', 'Accessories']
-const srd = (amount: number) => amount.toLocaleString('en-US')
 /** You cannot buy more than there is; what is on order has no shelf to empty. */
-const most = (item: Product) => Math.min(item.stock || 10, 10)
+const most = (item: Product) => Math.min(item.stock || 5, 10)
 const stockText = (stock: number) => (stock === 0 ? 'On order, about 3 weeks' : stock < 5 ? `Last ${stock} in the shop` : 'In the shop now')
 
-const Price = ({ item }: { item: Product }) => (
-  <p className={s.price} data-sale={Boolean(item.was)}><small>SRD</small>{srd(item.price)}{item.was && <s>{srd(item.was)}</s>}</p>
+const areas = [{ name: 'Paramaribo', fee: 150 }, { name: 'Wanica', fee: 225 }, { name: 'Commewijne', fee: 275 }]
+const payments = { transfer: 'Bank transfer', counter: 'Card or cash at the counter' }
+type Order = { number: number; names: string; total: number; pay: keyof typeof payments; area: string }
+const noCart: Record<string, number> = {}
+const noOrders: Order[] = []
+const noCompare: string[] = []
+
+const Price = ({ amount, was }: { amount: number; was?: number }) => (
+  <p className={s.price} data-sale={Boolean(was)}><small>SRD</small>{srd(amount)}{was && <s>{srd(was)}</s>}</p>
 )
+
+/** The button becomes the counter, so the shelf itself shows what is already in the cart. */
+function Buy({ item, count, onChange, big }: { item: Product; count: number; onChange: (count: number) => void; big?: boolean }) {
+  if (!count) return <button type="button" className={big ? s.primary : s.add} onClick={() => onChange(1)} aria-label={`Add ${item.name} to cart`}>{item.stock ? 'Add to cart' : 'Order for me'}</button>
+  return (
+    <div className={s.stepper} role="group" aria-label={`${item.name} in your cart`}>
+      <button type="button" aria-label="One less" onClick={() => onChange(count - 1)}>−</button>
+      <span aria-live="polite" key={count}>{count}</span>
+      <button type="button" aria-label="One more" disabled={count >= most(item)} onClick={() => onChange(count + 1)}>+</button>
+    </div>
+  )
+}
 
 export default function TechMartPage() {
   const page = useDemoPage('shop')
   const [search, setSearch] = useState('')
   const [picked, setPicked] = useState<string[]>([])
   const [inStock, setInStock] = useState(false)
-  const [max, setMax] = useState(28000)
+  const [max, setMax] = useState(topPrice)
   const [sort, setSort] = useState('popular')
-  const [compare, setCompare] = useState<string[]>([])
-  const [cart, setCart] = useState<Record<string, number>>({})
-  const [cartOpen, setCartOpen] = useState(false)
-  const [ordered, setOrdered] = useState(false)
-  const [orders, setOrders] = useState<{ number: number; names: string; total: number }[]>([])
-  // A search or a department puts the products first; the deal is for people who are still looking around.
+  const [compare, setCompare] = useStored('techmart-compare', noCompare)
+  const [full, setFull] = useState(false)
+  const [cart, setCart] = useStored('techmart-cart', noCart)
+  const [orders, setOrders] = useStored('techmart-orders', noOrders)
+  const [form, setForm] = useState({ name: '', phone: '', area: '', address: '', pay: 'transfer' as keyof typeof payments })
+  // A search or a department puts the products first; the price board is for people who are still looking around.
   const [browsing, setBrowsing] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   const list = products
-    .filter((item) => (!picked.length || picked.includes(item.kind)) && (!inStock || item.stock > 0) && item.price <= max)
-    .filter((item) => `${item.name} ${item.kind} ${item.specs.flat().join(' ')}`.toLowerCase().includes(search.trim().toLowerCase()))
+    .filter((item) => (!picked.length || picked.includes(item.kind)) && (!inStock || item.stock > 0) && item.price <= max && matches(item, search))
     .sort((a, b) => (sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : 0))
   const product = products.find((item) => page === `product/${item.id}`)
   const lines = products.filter((item) => cart[item.id])
   const count = lines.reduce((sum, item) => sum + cart[item.id], 0)
   const total = lines.reduce((sum, item) => sum + item.price * cart[item.id], 0)
-  const toggle = (values: string[], value: string) => (values.includes(value) ? values.filter((item) => item !== value) : [...values, value])
-  const add = (item: Product) => { setCart({ ...cart, [item.id]: Math.min((cart[item.id] ?? 0) + 1, most(item)) }); setOrdered(false); setCartOpen(true) }
-  const reset = () => { setPicked([]); setInStock(false); setMax(28000); setSearch('') }
+  const fee = areas.find((area) => area.name === form.area)?.fee ?? 0
+  const compared = compare.map(findProduct)
+  const filtered = picked.length > 0 || inStock || max < topPrice
+
+  const put = (id: string, amount: number) => setCart({ ...cart, [id]: Math.min(amount, most(findProduct(id))) })
+  const add = (id: string) => { put(id, (cart[id] ?? 0) + 1); openDemoPage('cart') }
+  const toggleCompare = (id: string) => {
+    setFull(!compare.includes(id) && compare.length === 3)
+    if (compare.includes(id)) setCompare(compare.filter((item) => item !== id))
+    else if (compare.length < 3) setCompare([...compare, id])
+  }
+  const reset = () => { setPicked([]); setInStock(false); setMax(topPrice); setSearch('') }
   const home = () => { reset(); setBrowsing(false) }
   const find = (value: string) => {
+    reset()
     setSearch(value)
-    setPicked([])
     setBrowsing(true)
     if (page !== 'shop') openDemoPage('shop')
+    else window.scrollTo({ top: 0, behavior: 'instant' })
   }
-  const order = () => {
-    setOrders([{ number: 20431 + orders.length, names: lines.map((item) => (cart[item.id] > 1 ? `${cart[item.id]} × ${item.name}` : item.name)).join(', '), total }, ...orders])
-    setCart({})
-    setOrdered(true)
+  const order = (event: React.FormEvent) => {
+    event.preventDefault()
+    setOrders([{ number: 20431 + orders.length, names: lines.map((item) => (cart[item.id] > 1 ? `${cart[item.id]} × ${item.name}` : item.name)).join(', '), total: total + fee, pay: form.area ? 'transfer' : form.pay, area: form.area }, ...orders])
+    setCart(noCart)
+    openDemoPage('ordered')
   }
-  const compared = compare.map((id) => products.find((item) => item.id === id)!)
   const Count = browsing ? 'h1' : 'h2'
-  const active = (picked.length ? 1 : 0) + (inStock ? 1 : 0) + (max < 28000 ? 1 : 0)
+  const active = (picked.length ? 1 : 0) + (inStock ? 1 : 0) + (max < topPrice ? 1 : 0)
+  const field = (name: 'name' | 'phone' | 'address') => ({ value: form[name], onChange: (event: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [name]: event.target.value }) })
 
   return (
     <div className={s.site}>
-      <header className={s.header}>
-        <a href="#/shop" className={s.logo} onClick={home}>TechMart<span>SUR</span></a>
-        <form role="search" onSubmit={(event) => { event.preventDefault(); find(search) }}>
-          <input aria-label="Search products" type="search" value={search} onChange={(event) => find(event.target.value)} placeholder="Search, for example USB-C" />
-        </form>
-        <nav aria-label="Account and cart">
-          <a href="#/account">My orders</a>
-          <button type="button" onClick={() => setCartOpen(true)}>Cart <b>{count}</b></button>
+      <div>
+        <header className={s.header}>
+          <a href="#/shop" className={s.logo} onClick={home}>TechMart<span>SUR</span></a>
+          <form role="search" onSubmit={(event) => { event.preventDefault(); find(search); if (document.activeElement instanceof HTMLElement) document.activeElement.blur() }}>
+            <input aria-label="Search products" type="search" enterKeyHint="search" value={search} onChange={(event) => find(event.target.value)} placeholder="Search, for example USB-C" />
+          </form>
+          <a href="#/account" className={s.orders}>My orders</a>
+          <a href="#/cart" className={s.cartLink} aria-label={`Cart, ${count} ${count === 1 ? 'product' : 'products'}`}>Cart <b key={count}>{count}</b></a>
+        </header>
+        <nav className={s.kinds} aria-label="Departments">
+          {kinds.map((kind) => <a key={kind} href="#/shop" aria-current={page === 'shop' && picked.length === 1 && picked[0] === kind ? 'true' : undefined} onClick={() => { reset(); setPicked([kind]); setBrowsing(true) }}>{kind}</a>)}
         </nav>
-      </header>
-      <nav className={s.kinds} aria-label="Departments">
-        {kinds.map((kind) => <a key={kind} href="#/shop" aria-current={page === 'shop' && picked.length === 1 && picked[0] === kind ? 'true' : undefined} onClick={() => { reset(); setPicked([kind]); setBrowsing(true) }}>{kind}</a>)}
-      </nav>
 
-      <main>
-        {product ? (
-          <article className={s.product}>
-            <div className={s.productPhoto}><Image src={product.image} alt={product.name} fill priority sizes="(min-width: 800px) 50vw, 100vw" /></div>
-            <div>
-              <a href="#/shop" className={s.link}>Back to all products</a>
-              <h1>{product.name}</h1>
-              <Price item={product} />
-              <p className={s.stock} data-out={product.stock === 0}>{stockText(product.stock)}</p>
-              <button type="button" className={s.primary} onClick={() => add(product)}>{product.stock ? 'Add to cart' : 'Order it for me'}</button>
-              <table className={s.specs}><tbody>{product.specs.map(([label, value]) => <tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table>
-              <p>Two years of warranty, handled in our own shop. You do not have to ship anything abroad.</p>
-            </div>
-          </article>
-        ) : page === 'account' ? (
-          <section className={s.account}>
-            <h1>My orders</h1>
-            <p>Signed in as a sample customer.</p>
-            {orders.map((item) => (
-              <article key={item.number}>
-                <div><h2>Order TM-{item.number}</h2><p>{item.names}</p><Price item={{ ...products[0], was: undefined, price: item.total }} /></div>
+        <main>
+          {product ? (
+            <article className={s.product} key={product.id}>
+              <div className={s.productPhoto}><Image src={product.image} alt={product.name} fill priority sizes="(min-width: 800px) 50vw, 100vw" /></div>
+              <div>
+                <a href="#/shop" data-return className={s.link}>Back to all products</a>
+                <h1>{product.name}</h1>
+                <Price amount={product.price} was={product.was} />
+                <p className={s.stock} data-out={product.stock === 0}>{stockText(product.stock)}</p>
+                <div className={s.buyRow}>
+                  <Buy item={product} count={cart[product.id] ?? 0} onChange={(amount) => put(product.id, amount)} big />
+                  {cart[product.id] > 0 && <a href="#/cart" className={s.primary}>Go to cart</a>}
+                </div>
+                {cart[product.id] === product.stock && <p>That is all we have in the shop.</p>}
+                <table className={s.specs}><tbody>{product.specs.map((spec) => <tr key={spec[0]}><th scope="row">{spec[0]}</th><td>{showSpec(spec)}</td></tr>)}</tbody></table>
+                {products.some((item) => item !== product && item.kind === product.kind) && (
+                  <div className={s.versus}>
+                    <h2>Not sure? Put it next to</h2>
+                    {products.filter((item) => item !== product && item.kind === product.kind).slice(0, 2).map((item) => (
+                      <a key={item.id} href="#/compare" onClick={() => { setCompare([product.id, item.id]); setFull(false) }}><Image src={item.image} alt="" width="96" height="96" /><span><b>{item.name}</b>SRD {srd(item.price)}</span></a>
+                    ))}
+                  </div>
+                )}
+                <p>Two years of warranty, handled in our own shop. You do not have to ship anything abroad.</p>
+              </div>
+            </article>
+          ) : page === 'compare' ? (
+            <Compare items={compared} onToggle={toggleCompare} onAdd={add} onClear={() => setCompare(noCompare)} />
+          ) : page === 'cart' ? (
+            <section className={s.desk}>
+              <h1>{count ? 'Your cart' : 'Your cart is empty'}</h1>
+              {count === 0 ? <div><p>{orders.length ? 'Your last order is safe, you can follow it under My orders.' : 'The price drops of this week are a good place to start.'}</p><a href="#/shop" className={s.primary} onClick={home}>To the products</a></div> : (
+                <>
+                  <ul className={s.lines}>{lines.map((item) => (
+                    <li key={item.id}>
+                      <a href={`#/product/${item.id}`} className={s.thumb} aria-label={`See ${item.name}`}><Image src={item.image} alt="" fill sizes="6rem" /></a>
+                      <div><h2>{item.name}</h2><p className={s.stock} data-out={item.stock === 0}>{item.stock > 0 && cart[item.id] === item.stock ? 'That is all we have in the shop' : stockText(item.stock)}</p></div>
+                      <Price amount={item.price * cart[item.id]} />
+                      <div className={s.lineEdit}>
+                        <Buy item={item} count={cart[item.id]} onChange={(amount) => put(item.id, amount)} />
+                        <button type="button" className={s.link} aria-label={`Remove ${item.name}`} onClick={() => put(item.id, 0)}>Remove</button>
+                      </div>
+                    </li>
+                  ))}</ul>
+                  <div className={s.sum}>
+                    <p className={s.total}>Total <b>SRD {srd(total)}</b></p>
+                    <p>Collecting on the Hermitageweg is free. Delivery starts at SRD {areas[0].fee}.</p>
+                    <a href="#/checkout" className={s.primary}>Check out</a>
+                    <a href="#/shop" data-return className={s.link}>Keep shopping</a>
+                  </div>
+                </>
+              )}
+            </section>
+          ) : page === 'checkout' && count > 0 ? (
+            <form className={s.desk} onSubmit={order}>
+              <h1>Almost yours</h1>
+              <div className={s.fields}>
+                <label>Your name<input required autoComplete="name" {...field('name')} /></label>
+                <label>Phone number<input required type="tel" autoComplete="tel" placeholder="000 0000" {...field('phone')} /></label>
+                <label>Collect or deliver
+                  <select value={form.area} onChange={(event) => setForm({ ...form, area: event.target.value })}>
+                    <option value="">I collect it on the Hermitageweg, free</option>
+                    {areas.map((area) => <option key={area.name} value={area.name}>Deliver in {area.name}, SRD {area.fee}</option>)}
+                  </select>
+                </label>
+                {form.area ? <label>Street and number<input required autoComplete="street-address" {...field('address')} /></label> : (
+                  <fieldset><legend>How do you want to pay?</legend>
+                    {(Object.keys(payments) as (keyof typeof payments)[]).map((key) => <label key={key}><input type="radio" name="pay" checked={form.pay === key} onChange={() => setForm({ ...form, pay: key })} />{payments[key]}</label>)}
+                  </fieldset>
+                )}
+              </div>
+              <div className={s.sum}>
+                {lines.map((item) => <p key={item.id} className={s.item}>{cart[item.id]} × {item.name}<span>{srd(item.price * cart[item.id])}</span></p>)}
+                {fee > 0 && <p className={s.item}>Delivery in {form.area}<span>{srd(fee)}</span></p>}
+                <p className={s.total}>To pay <b>SRD {srd(total + fee)}</b></p>
+                <button type="submit" className={s.primary}>Place my order</button>
+                <a href="#/cart" className={s.link}>Change my cart</a>
+              </div>
+            </form>
+          ) : page === 'checkout' ? (
+            <section className={s.desk}><h1>Nothing to pay</h1><div><p>Your cart is empty.</p><a href="#/shop" className={s.primary}>To the products</a></div></section>
+          ) : page === 'ordered' && orders.length > 0 ? (
+            <section className={s.desk}>
+              <h1>Order TM-{orders[0].number} is in</h1>
+              <div>
+                <p>{orders[0].names}</p>
+                <p>{orders[0].pay === 'transfer' ? `Transfer the amount and mention TM-${orders[0].number}. We ${orders[0].area ? `bring it to you in ${orders[0].area}` : 'have it ready at the counter'} as soon as it is in.` : `We keep it at the counter for three days. Mention TM-${orders[0].number} and pay there.`}</p>
+                <a href="#/account" className={s.primary}>Follow my order</a>
+              </div>
+              <div className={s.sum}>
+                <p className={s.total}>To pay <b>SRD {srd(orders[0].total)}</b></p>
+                {orders[0].pay === 'transfer' && <><p className={s.item}>Bank<span>Sample Bank N.V.</span></p><p className={s.item}>Account<span>00.00.00.000</span></p></>}
+                <p>This is a demo order, so there is nothing to pay.</p>
+              </div>
+            </section>
+          ) : page === 'account' ? (
+            <section className={s.account}>
+              <h1>My orders</h1>
+              <p>Signed in as a sample customer.</p>
+              {orders.map((item) => (
+                <article key={item.number}>
+                  <div><h2>Order TM-{item.number}</h2><p>{item.names}</p><Price amount={item.total} /></div>
+                  <ol className={s.track}>
+                    <li data-done>Order received<span>Just now</span></li>
+                    {item.pay === 'transfer' && <li data-done aria-current="step">Waiting for your transfer<span>Mention TM-{item.number}</span></li>}
+                    <li data-done={item.pay === 'counter' || undefined} aria-current={item.pay === 'counter' ? 'step' : undefined}>{item.area ? `On its way to ${item.area}` : 'Ready at the counter'}<span>{item.pay === 'counter' ? 'Pay when you collect' : 'You get a message'}</span></li>
+                    <li>{item.area ? 'Delivered' : 'Collected'}<span>{item.area ? 'At your door' : 'Bring your ID'}</span></li>
+                  </ol>
+                </article>
+              ))}
+              <article>
+                <div><h2>Order TM-20418</h2><p>Vector 34 monitor, Core keyboard</p><Price amount={20850} /></div>
                 <ol className={s.track}>
-                  <li data-done>Order received<span>Just now</span></li>
-                  <li data-done aria-current="step">Waiting for your transfer<span>Mention TM-{item.number}</span></li>
-                  <li>Ready at the counter<span>You get a message</span></li>
+                  <li data-done>Order received<span>Monday 10:12</span></li>
+                  <li data-done>Payment confirmed<span>Monday 14:30</span></li>
+                  <li data-done aria-current="step">Ready at the counter<span>Tuesday 09:05</span></li>
                   <li>Collected<span>Bring your ID</span></li>
                 </ol>
               </article>
-            ))}
-            <article>
-              <div><h2>Order TM-20418</h2><p>Vector 34 monitor, Core keyboard</p><Price item={{ ...products[1], price: 20850 }} /></div>
-              <ol className={s.track}>
-                <li data-done>Order received<span>Monday 10:12</span></li>
-                <li data-done>Payment confirmed<span>Monday 14:30</span></li>
-                <li data-done aria-current="step">Ready at the counter<span>Tuesday 09:05</span></li>
-                <li>Collected<span>Bring your ID</span></li>
-              </ol>
-            </article>
-            <article>
-              <div><h2>Order TM-19877</h2><p>Norda headphones</p><Price item={{ ...products[0], was: undefined }} /></div>
-              <p className={s.stock}>Collected. Warranty runs for another 21 months.</p>
-            </article>
-          </section>
-        ) : (
-          <>
-            {!browsing && <section className={s.deal}>
-              <div>
-                <h1>Norda: silence for the whole flight</h1>
-                <p>Noise cancelling, 32 hours on one charge.</p>
-                <Price item={products[0]} />
-                <a href="#/product/norda-anc" className={s.primary}>See the headphones</a>
+              <article>
+                <div><h2>Order TM-19877</h2><p>Norda headphones</p><Price amount={5600} /></div>
+                <p className={s.stock}>Collected. Warranty runs for another 21 months.</p>
+              </article>
+            </section>
+          ) : (
+            <>
+              {!browsing && <PriceBoard onAdd={add} />}
+
+              <div className={s.catalogue}>
+                <button type="button" className={s.filterToggle} aria-expanded={filtersOpen} aria-controls="filters" onClick={() => setFiltersOpen(!filtersOpen)}>{filtersOpen ? 'Hide filters' : active ? `Filters (${active})` : 'Filters'}</button>
+                <form id="filters" className={s.filters} data-open={filtersOpen} aria-label="Filters" onSubmit={(event) => event.preventDefault()}>
+                  <fieldset><legend>Department</legend>
+                    {kinds.map((kind) => <label key={kind}><input type="checkbox" checked={picked.includes(kind)} onChange={() => setPicked(picked.includes(kind) ? picked.filter((one) => one !== kind) : [...picked, kind])} />{kind}<span>{products.filter((item) => item.kind === kind).length}</span></label>)}
+                  </fieldset>
+                  <fieldset><legend>Price up to SRD {srd(max)}</legend>
+                    <input type="range" aria-label="Highest price" aria-valuetext={`SRD ${srd(max)}`} min={1000} max={topPrice} step={500} value={max} onChange={(event) => setMax(Number(event.target.value))} />
+                  </fieldset>
+                  <fieldset><legend>Stock</legend>
+                    <label><input type="checkbox" checked={inStock} onChange={() => setInStock(!inStock)} />In the shop now</label>
+                  </fieldset>
+                  {filtered && <button type="button" className={s.link} onClick={reset}>Clear filters</button>}
+                </form>
+
+                <section aria-labelledby="count">
+                  <div className={s.bar}>
+                    <Count id="count" aria-live="polite">{list.length} {list.length === 1 ? 'product' : 'products'}{picked.length === 1 && ` in ${picked[0]}`}{search.trim() && ` for “${search.trim()}”`}</Count>
+                    <label>Sort by <select value={sort} onChange={(event) => setSort(event.target.value)}><option value="popular">Most sold</option><option value="low">Lowest price</option><option value="high">Highest price</option></select></label>
+                  </div>
+                  {list.length === 0 ? (
+                    <div className={s.empty}>
+                      <h3>{search.trim() ? `We do not sell “${search.trim()}”${filtered ? ' with these filters' : ''}` : 'Nothing matches these filters'}</h3>
+                      <p>{search.trim() ? 'Try one word, like laptop, speaker or USB-C.' : 'Raise the price or clear the filters to see everything again.'}</p>
+                      <button type="button" className={s.primary} onClick={reset}>Show all products</button>
+                    </div>
+                  ) : (
+                    <ul className={s.grid}>
+                      {list.map((item) => (
+                        <li key={item.id} data-deal={Boolean(item.was)}>
+                          <a href={`#/product/${item.id}`} className={s.photo} tabIndex={-1} aria-hidden="true"><Image src={item.image} alt="" fill sizes="(min-width: 1100px) 25vw, 50vw" /></a>
+                          <div>
+                            <h3><a href={`#/product/${item.id}`}>{item.name}</a></h3>
+                            <p>{item.specs.slice(0, 2).map(showSpec).join(', ')}</p>
+                            <Price amount={item.price} was={item.was} />
+                            <p className={s.stock} data-out={item.stock === 0}>{stockText(item.stock)}</p>
+                            <div className={s.buy}>
+                              <Buy item={item} count={cart[item.id] ?? 0} onChange={(amount) => put(item.id, amount)} />
+                              <label><input type="checkbox" checked={compare.includes(item.id)} onChange={() => toggleCompare(item.id)} aria-label={`Compare ${item.name}`} />Compare</label>
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
               </div>
-              <div className={s.dealPhoto}><Image src="/demo-assets/tech-headphones.jpg" alt="Black Norda headphones" fill priority sizes="(min-width: 800px) 50vw, 100vw" /></div>
-            </section>}
 
-            <div className={s.catalogue}>
-              <button type="button" className={s.filterToggle} aria-expanded={filtersOpen} aria-controls="filters" onClick={() => setFiltersOpen(!filtersOpen)}>{filtersOpen ? 'Hide filters' : active ? `Filters (${active})` : 'Filters'}</button>
-              <form id="filters" className={s.filters} data-open={filtersOpen} aria-label="Filters" onSubmit={(event) => event.preventDefault()}>
-                <fieldset><legend>Department</legend>
-                  {kinds.map((kind) => <label key={kind}><input type="checkbox" checked={picked.includes(kind)} onChange={() => setPicked(toggle(picked, kind))} />{kind}<span>{products.filter((item) => item.kind === kind).length}</span></label>)}
-                </fieldset>
-                <fieldset><legend>Price up to SRD {srd(max)}</legend>
-                  <input type="range" aria-label="Highest price" min={1000} max={28000} step={500} value={max} onChange={(event) => setMax(Number(event.target.value))} />
-                </fieldset>
-                <fieldset><legend>Stock</legend>
-                  <label><input type="checkbox" checked={inStock} onChange={() => setInStock(!inStock)} />In the shop now</label>
-                </fieldset>
-                <button type="button" className={s.link} onClick={reset}>Clear filters</button>
-              </form>
-
-              <section aria-labelledby="count">
-                <div className={s.bar}>
-                  <Count id="count" aria-live="polite">{list.length} {list.length === 1 ? 'product' : 'products'}{picked.length === 1 && ` in ${picked[0]}`}{search.trim() && ` for “${search.trim()}”`}</Count>
-                  <label>Sort by <select value={sort} onChange={(event) => setSort(event.target.value)}><option value="popular">Most sold</option><option value="low">Lowest price</option><option value="high">Highest price</option></select></label>
+              {compare.length > 0 && (
+                <div className={s.tray}>
+                  <div>{compared.map((item) => <Image key={item.id} src={item.image} alt="" width="96" height="96" />)}</div>
+                  <p role="status">{full ? 'Three is the most. Take one out first.' : compared.length === 1 ? 'Tick another product to compare' : compared.map((item) => item.name).join(', ')}</p>
+                  <a href="#/compare">{compared.length === 1 ? 'Open' : `Compare ${compared.length}`}</a>
                 </div>
-                {list.length === 0 ? <div className={s.empty}><h3>Nothing matches these filters</h3><p>Raise the price or clear the filters to see everything again.</p><button type="button" className={s.primary} onClick={reset}>Clear filters</button></div> : (
-                  <ul className={s.grid}>
-                    {list.map((item) => (
-                      <li key={item.id}>
-                        <a href={`#/product/${item.id}`}><span className={s.photo}><Image src={item.image} alt="" fill sizes="(min-width: 1100px) 25vw, 50vw" /></span><h3>{item.name}</h3></a>
-                        <p>{item.specs[0][1]}, {item.specs[1][1]}</p>
-                        <Price item={item} />
-                        <p className={s.stock} data-out={item.stock === 0}>{stockText(item.stock)}</p>
-                        <div className={s.buy}>
-                          <button type="button" className={s.add} onClick={() => add(item)} aria-label={`Add ${item.name} to cart`}>Add</button>
-                          <label><input type="checkbox" checked={compare.includes(item.id)} disabled={!compare.includes(item.id) && compare.length === 3} onChange={() => setCompare(toggle(compare, item.id))} />Compare</label>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            </div>
+              )}
+            </>
+          )}
+        </main>
 
-            {compare.length > 0 && (
-              <div className={s.tray}>
-                <p>{compared.map((item) => item.name).join(', ')}{compared.length === 1 && <span>Tick another product to compare it with</span>}</p>
-                {compared.length > 1 && <button type="button" onClick={() => document.getElementById('compare')?.scrollIntoView()}>Compare {compared.length}</button>}
-              </div>
-            )}
-            {compare.length > 0 && (
-              <section id="compare" className={s.compare} aria-label="Compare products">
-                <div className={s.bar}><h2>Side by side</h2><button type="button" className={s.link} onClick={() => setCompare([])}>Clear</button></div>
-                <div>
-                  {compared.map((item) => (
-                    <article key={item.id}><h3>{item.name}</h3><Price item={item} /><dl>{item.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></article>
-                  ))}
-                  {compare.length === 1 && <p>Tick a second product to compare it with this one.</p>}
-                </div>
-              </section>
-            )}
-          </>
-        )}
-      </main>
-
-      <footer className={s.footer}>
-        <div><h2>Come and try it</h2><p>Hermitageweg 00, Paramaribo<br />Mon to Sat, 09:00 – 19:00<br />Sunday, 10:00 – 15:00</p></div>
-        <div><h2>Paying</h2><p>Bank transfer in SRD or USD<br />Card at the counter<br />Cash on delivery in Paramaribo</p></div>
-        <div><h2>Something broken?</h2><p>Bring it with your order number. The repair desk is open until 17:00.</p></div>
-        <nav aria-label="Footer"><a href="#/shop" onClick={home}>All products</a><a href="#/account">My orders</a></nav>
-      </footer>
+        <footer className={s.footer}>
+          <div><h2>Come and try it</h2><p>Hermitageweg 00, Paramaribo<br />Mon to Sat, 09:00 to 19:00<br />Sunday, 10:00 to 15:00</p></div>
+          <div><h2>Paying</h2><p>Bank transfer in SRD or USD<br />Card or cash at the counter</p></div>
+          <div><h2>Something broken?</h2><p>Bring it with your order number. The repair desk is open until 17:00.</p></div>
+          <nav aria-label="Footer"><a href="#/shop" onClick={home}>All products</a><a href="#/compare">Compare</a><a href="#/account">My orders</a></nav>
+        </footer>
+      </div>
       <DemoOutro />
-
-      {cartOpen && (
-        <DemoDialog label="Cart" className={s.cart} onClose={() => setCartOpen(false)}>
-          <div className={s.cartIn}>
-            <div className={s.bar}><h2>{ordered ? 'Order placed' : 'Cart'}</h2><button type="button" className={s.link} onClick={() => setCartOpen(false)}>Close</button></div>
-            {ordered ? <><p>We pack order TM-{orders[0].number} as soon as your transfer is in. This is a demo, so there is nothing to pay.</p><a href="#/account" className={s.primary} onClick={() => setCartOpen(false)}>Follow my orders</a></> : lines.length === 0 ? <p>Your cart is empty.</p> : (
-              <>
-                <ul>{lines.map((item) => (
-                  <li key={item.id}>
-                    <span className={s.thumb}><Image src={item.image} alt="" fill sizes="4rem" /></span>
-                    <div><h3>{item.name}</h3><p>SRD {srd(item.price * cart[item.id])}</p>{item.stock > 0 && cart[item.id] === item.stock && <p>That is all we have in the shop</p>}</div>
-                    <label>Qty <select value={cart[item.id]} onChange={(event) => setCart({ ...cart, [item.id]: Number(event.target.value) })}>{Array.from({ length: most(item) + 1 }, (_, n) => <option key={n} value={n}>{n || 'Remove'}</option>)}</select></label>
-                  </li>
-                ))}</ul>
-                <p className={s.total}>Total <b>SRD {srd(total)}</b></p>
-                <button type="button" className={s.primary} onClick={order}>Order, pay by bank transfer</button>
-              </>
-            )}
-          </div>
-        </DemoDialog>
-      )}
     </div>
   )
 }
