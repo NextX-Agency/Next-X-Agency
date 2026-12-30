@@ -2,26 +2,25 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useReducedMotion } from 'framer-motion'
+import { animate, useMotionValue, useReducedMotion } from 'framer-motion'
 import { PaperFrames } from '@/components/PaperFold'
 import { advice } from '@/content/advice'
 import { allServices, formatPrice } from '@/content/services'
 import { cn } from '@/lib/utils'
 
-const frames = ['teller-closed', 'teller-wide', 'teller-tall'] as const
-/** Closed, then open one way and the other, as you count with a paper fortune teller. */
-const shuffle = [0, 1, 0, 2, 0, 1, 0, 2]
+/** Open one way and the other, as you count with a paper fortune teller, and it stops open. */
+const frames = ['teller-closed', 'teller-wide', 'teller-closed', 'teller-tall', 'teller-closed', 'teller-wide']
+const last = frames.length - 1
 
 /** The schoolyard fortune teller, but with real advice: tap the problem, get the service that solves it. */
 export function PaperAdvice() {
   const reduced = useReducedMotion()
   const [chosen, setChosen] = useState<number | null>(null)
-  const [beat, setBeat] = useState(shuffle.length)
-  const timer = useRef<ReturnType<typeof setInterval>>(undefined)
+  const [shuffling, setShuffling] = useState(false)
+  const at = useMotionValue(0)
   const answerRef = useRef<HTMLDivElement>(null)
-  const shuffling = beat < shuffle.length
 
-  useEffect(() => () => clearInterval(timer.current), [])
+  useEffect(() => () => at.stop(), [at])
 
   // On a phone the answer lands below the questions, so bring it up once the paper has stopped.
   useEffect(() => {
@@ -29,21 +28,16 @@ export function PaperAdvice() {
   }, [chosen, shuffling, reduced])
 
   const ask = (index: number) => {
-    clearInterval(timer.current)
     setChosen(index)
     if (reduced) return
-    setBeat(0)
-    timer.current = setInterval(() => {
-      setBeat((now) => {
-        if (now + 1 >= shuffle.length) clearInterval(timer.current)
-        return now + 1
-      })
-    }, 130)
+    setShuffling(true)
+    // It stands open after an answer, which is also how the second photo has it.
+    if (at.get() === last) at.set(1)
+    animate(at, last, { duration: 1.3, ease: [0.3, 0, 0.3, 1], onComplete: () => setShuffling(false) })
   }
 
   const answer = chosen === null ? null : advice[chosen]
   const service = answer && allServices.find((item) => item.id === answer.service)
-  const frame = shuffling ? shuffle[beat] : chosen === null ? 0 : 1
 
   return (
     <section aria-labelledby="advice-title" className="grid-12 items-start gap-y-8 pb-[var(--section)]">
@@ -60,7 +54,7 @@ export function PaperAdvice() {
         </div>
       </div>
       <div className="col-span-4 md:col-span-6">
-        <PaperFrames frames={frames} current={frame} sizes="(min-width: 48rem) 30rem, 80vw" className="mx-auto max-w-[17rem] md:max-w-[27rem]" />
+        <PaperFrames frames={frames} at={at} sizes="(min-width: 48rem) 30rem, 80vw" className="mx-auto max-w-[17rem] md:max-w-[27rem]" />
         {/* Room for the longest answer is kept beside the questions, so the page below does not jump. */}
         <div ref={answerRef} className="mx-auto mt-4 max-w-[27rem] scroll-mb-28 text-center md:min-h-[19rem]" aria-live="polite">
           {answer && service && !shuffling && (

@@ -24,7 +24,7 @@ One sheet of orange paper is the signature of the site. It is photographed, neve
 - Services: a crane for design, a megaphone for marketing, a shop for websites, a cube for software (`PaperFold`).
 - Contact: a letter goes into its envelope (`PaperPlay`), and the plane takes the message away after sending. About: a crumpled ball becomes a plane. The footer has the plane, the 404 page the ball.
 
-It moves in stop motion: one photo replaces the next with a small jolt, without a crossfade. Under reduced motion only the finished object is shown. One paper object per screen, and none inside the concept demos.
+It moves as one sheet: a canvas bends each photo into the next, panel by panel, so a flap turns over its own crease (`PaperFold`, with the fold maps in `paper-mesh.ts`). It follows the scroll through a damped spring and rests a moment on every photo. A new object needs a fold map: the same points of the sheet in both photos. Without WebGL the photos replace each other; under reduced motion only the finished object is shown. One paper object per screen, and none inside the concept demos.
 
 Three tools give a visitor something to do, and each ends in a request: "Ask the paper" on `/services` (tap a problem, a paper fortune teller answers with a service and its price), "Add it up" on `/services` (`PriceBuilder`: choices print on a receipt, one-time and monthly totals apart, sent on WhatsApp), and "See your name on it" on the homepage (`NameStudio`: a name and a colour on a website, a post, a card and a bag). Names, prices and conditions in them come from `src/content/services.ts`. What somebody types in the name studio stays in the browser.
 

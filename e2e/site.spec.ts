@@ -238,6 +238,9 @@ test('reduced motion leaves content and galleries usable', async ({ page }) => {
       .locator('#hero-title')
       .evaluate((el) => parseFloat(getComputedStyle(el).animationDuration)),
   ).toBeLessThan(0.01)
+  // The paper stands there finished.
+  await expect(page.locator('.nx-fold img[data-paper="plane"]')).toBeVisible()
+  await expect(page.locator('.nx-fold img[data-paper="flat"]')).toBeHidden()
   await page.goto('/portfolio/indef-design')
   await page.getByRole('button', { name: /^Enlarge image 1:/ }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
@@ -284,6 +287,18 @@ test('the order slip closes with Escape and keeps the order', async ({ page }) =
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(slip).toContainText('1')
+})
+
+test('the paper follows the scroll from sheet to plane', async ({ page }) => {
+  await page.goto('/')
+  const scene = page.locator('.nx-fold')
+  const scrollInto = (part: number) =>
+    scene.evaluate((el, part) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + (el.clientHeight - window.innerHeight) * part, behavior: 'instant' }), part)
+  await scrollInto(0)
+  await expect(scene.locator('img.is-now')).toHaveAttribute('data-paper', 'flat')
+  await scrollInto(0.78)
+  await expect(scene.locator('img.is-now')).toHaveAttribute('data-paper', 'plane')
+  await expect(scene.locator('li.is-now')).toContainText('Launch')
 })
 
 test('ask the paper answers with a service and its price', async ({ page }) => {

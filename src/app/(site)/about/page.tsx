@@ -52,7 +52,7 @@ export default function AboutPage() {
           <div className="col-span-4 md:col-span-5">
             <h2 id="principles-title" className="t-h1">How we work</h2>
             {/* The first idea gets crumpled up and folded again until it flies. */}
-            <PaperFold frames={['ball', 'flat', 'half', 'plane']} className="mt-10 max-w-[30rem]" sizes="(min-width: 48rem) 36vw, 90vw" />
+            <PaperFold frames={['ball', 'flat', 'corners', 'point', 'half', 'plane']} className="mt-10 max-w-[30rem]" sizes="(min-width: 48rem) 36vw, 90vw" />
           </div>
           <ul className="col-span-4 grid gap-9 md:col-span-7 md:gap-12">
             {principles.map((item) => (

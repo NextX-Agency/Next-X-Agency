@@ -947,24 +947,24 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-fold-text > .t-lead { margin: 0; }
 .is-now > .nx-fold-text { padding-block: .35rem 1.1rem; }
 .is-now > .nx-fold-text { grid-template-rows: 1fr; opacity: 1; }
-.nx-fold-paper { order: -1; height: 32svh; transition: transform 1100ms cubic-bezier(.6, 0, .8, .4); }
+.nx-fold-paper { order: -1; height: 32svh; }
 /* Short phones: the button below the steps has to stay on the screen. */
 @media (max-height: 46rem) {
   .nx-fold-stage { padding-block: calc(var(--nav-h) + .25rem) 1rem; }
   .nx-fold-steps { margin-block: .5rem .75rem; }
   .nx-fold-paper { height: 22svh; }
 }
-/* Stop motion: no crossfade, each photo snaps in with a small jolt. */
+/* The canvas folds the sheet from photo to photo; until it can, or without WebGL, the nearest photo shows. */
 .nx-paper { position: relative; aspect-ratio: 3 / 2; pointer-events: none; }
 .nx-paper.h-full { aspect-ratio: auto; }
 .nx-paper img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
-.nx-paper img.is-now { visibility: visible; animation: nx-paper-snap 260ms steps(3) both; }
-@keyframes nx-paper-snap { from { transform: rotate(-3deg) scale(.95); } }
+.nx-paper:not([data-live]) img.is-now { visibility: visible; }
+.nx-paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.nx-paper[data-live] canvas { visibility: visible; }
 @media (prefers-reduced-motion: reduce) {
-  .nx-paper img { visibility: hidden !important; animation: none !important; }
-  .nx-paper img:last-child { visibility: visible !important; }
+  .nx-paper :is(img, canvas) { visibility: hidden !important; }
+  .nx-paper img:last-of-type { visibility: visible !important; }
 }
-.nx-fold-paper[data-frame='5'] { transform: translate(75vw, -85svh) rotate(-10deg) scale(1.25); }
 @media (min-width: 64rem) {
   .nx-fold-grid { grid-template-columns: 5fr 7fr; align-items: center; }
   .nx-fold-paper { order: 0; height: 72svh; }
@@ -1196,7 +1196,8 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-chip { position: relative; display: inline-flex; align-items: center; gap: .55rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: .9375rem; font-weight: 550; color: var(--fg-2); cursor: pointer; transition: color var(--t-base) var(--ease), border-color var(--t-base) var(--ease); }
 .nx-chip:hover { color: var(--fg); border-color: var(--line-strong); }
 .nx-chip.is-active { color: var(--bg); border-color: transparent; }
-.nx-advice { animation: nx-paper-snap 260ms steps(3) both; }
+.nx-advice { animation: nx-advice 450ms var(--ease) both; }
+@keyframes nx-advice { from { opacity: 0; translate: 0 .75rem; } }
 .nx-chip-bg { position: absolute; inset: -1px; border-radius: inherit; background: var(--fg); }
 .nx-chip-count { font-size: .75rem; opacity: .6; }
 

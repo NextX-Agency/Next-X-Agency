@@ -240,9 +240,10 @@ export function ContactForm() {
           <motion.div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10"
-            initial={{ x: "0%", y: "0%" }}
-            animate={planeReady ? { x: "110%", y: "-130%" } : undefined}
-            transition={{ duration: 1.3, ease: [0.6, 0, 0.8, 0.4] }}
+            initial={{ x: "0%", y: "0%", rotate: 0 }}
+            // Drops back a little, then climbs away in a curve.
+            animate={planeReady ? { x: ["0%", "-3%", "115%"], y: ["0%", "3%", "-130%"], rotate: [0, 4, -12] } : undefined}
+            transition={{ duration: 1.8, times: [0, 0.24, 1], ease: ["easeInOut", [0.5, 0, 0.75, 0.5]], y: { duration: 1.8, times: [0, 0.24, 1], ease: ["easeInOut", [0.7, 0, 0.85, 0.5]] } }}
           >
             <Image
               src="/paper/plane.webp"
