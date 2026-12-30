@@ -64,20 +64,17 @@ for (const example of examples) {
   })
 }
 
-test('comparison controls visibly switch the original and proposed interfaces', async ({
-  page,
-}) => {
+test('the audit shows today and the proposal on one phone, by button and by keyboard', async ({ page }) => {
   await page.goto('/examples/ux-ui-design')
-  await page.getByRole('button', { name: 'Original', exact: true }).click()
-  await expect(page.locator('[data-comparison="original"]')).toBeVisible()
-  await expect(page.locator('[data-comparison="proposed"]')).toBeHidden()
-  await page.getByRole('button', { name: 'Proposed', exact: true }).click()
-  await expect(page.locator('[data-comparison="original"]')).toBeHidden()
-  await expect(page.locator('[data-comparison="proposed"]')).toBeVisible()
-  await page.getByRole('slider').focus()
-  await page.keyboard.press('ArrowLeft')
-  await expect(page.locator('[data-comparison="original"]')).toBeVisible()
-  await expect(page.locator('[data-comparison="proposed"]')).toBeVisible()
+  const version = page.getByRole('group', { name: 'Version' })
+  const line = page.getByRole('slider', { name: 'Share of the proposal shown' })
+  await version.getByRole('button', { name: 'Proposal' }).click()
+  await expect(line).toHaveValue('100')
+  await version.getByRole('button', { name: 'Today' }).click()
+  await expect(line).toHaveValue('0')
+  await line.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(line).toHaveValue('1')
 })
 
 test('service inquiry links select a valid service and section anchors resolve', async ({
@@ -128,7 +125,7 @@ test('homepage content and primary inquiry link work without JavaScript', async 
   const page = await context.newPage()
   await page.goto('/')
   await expect(page.locator('main h1')).toBeVisible()
-  await expect(page.locator('main a[href="/portfolio"]').first()).toBeVisible()
+  await expect(page.locator('main a[href="/portfolio"]').filter({ visible: true }).first()).toBeVisible()
   const inquiry = page.locator('main a[href="/contact"]').first()
   await expect(inquiry).toBeVisible()
   await inquiry.click()
@@ -146,7 +143,11 @@ test('every portfolio project has its own page and the back button returns to th
   page,
 }) => {
   await page.goto('/examples/portfolio-website')
-  await page.locator('main a[href="#/nanga"]').click()
+  // The sheets lie over each other: the mouse pulls one out by its name, a click opens it.
+  const nanga = page.locator('main a[href="#/nanga"]')
+  await nanga.getByRole('heading').hover()
+  await expect(nanga).toHaveAttribute('data-open', 'true')
+  await nanga.getByRole('heading').click()
   await expect(page.locator('main h1')).toHaveText('Nanga')
   await page.locator('main a', { hasText: 'Next project' }).click()
   await expect(page.locator('main h1')).toHaveText('Mara')
@@ -159,18 +160,23 @@ test('the large webshop answers a search, respects stock and keeps the order', a
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/examples/larger-webshop')
   await page.getByRole('navigation', { name: 'Departments' }).getByText('Laptops').click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 products in Laptops')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('3 products in Laptops')
   await expect(page.getByRole('heading', { name: 'Orion 14 laptop' })).toBeInViewport()
 
   await page.getByRole('searchbox').fill('vector')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('1 product')
-  for (let i = 0; i < 4; i++) {
-    await page.getByRole('button', { name: /^Add Vector/ }).click()
-    await expect(page.getByRole('dialog').getByRole('combobox')).toHaveValue(String(Math.min(i + 1, 2)))
-    if (i < 3) await page.keyboard.press('Escape')
-  }
-  await page.getByRole('button', { name: /^Order, pay/ }).click()
-  await page.getByRole('link', { name: 'Follow my orders' }).click()
+  // The button becomes a counter that stops at what is in the shop.
+  await page.getByRole('button', { name: /^Add Vector/ }).click()
+  const counter = page.getByRole('group', { name: 'Vector 34 monitor in your cart' })
+  await counter.getByRole('button', { name: 'One more' }).click()
+  await expect(counter).toContainText('2')
+  await expect(counter.getByRole('button', { name: 'One more' })).toBeDisabled()
+  await page.getByRole('link', { name: /^Cart/ }).click()
+  await page.getByRole('link', { name: 'Check out' }).click()
+  await page.getByLabel('Your name').fill('Test')
+  await page.getByLabel('Phone number').fill('000')
+  await page.getByRole('button', { name: 'Place my order' }).click()
+  await page.getByRole('link', { name: 'Follow my order' }).click()
   await expect(page.locator('main article').first()).toContainText('2 × Vector 34 monitor')
 
   // Typing in the search on another page brings the products back.
@@ -179,11 +185,12 @@ test('the large webshop answers a search, respects stock and keeps the order', a
 })
 
 test('demo pages open at the top and going back returns to the same place', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/examples/portfolio-website')
   await page.locator('main a[href="#/mara"]').scrollIntoViewIfNeeded()
   const place = await page.evaluate(() => scrollY)
   expect(place).toBeGreaterThan(100)
-  await page.locator('main a[href="#/mara"]').click()
+  await page.locator('main a[href="#/mara"]').getByRole('heading').click()
   await expect(page.locator('main h1')).toHaveText('Mara')
   expect(await page.evaluate(() => scrollY)).toBe(0)
   await page.goBack()
@@ -195,13 +202,14 @@ test('demo pages open at the top and going back returns to the same place', asyn
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
 })
 
-test('the dentist confirms a booking where you can see it', async ({ page }) => {
+test('the dentist confirms a request where you can see it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/examples/service-website#/contact')
-  await page.getByRole('button', { name: 'Tue 14:30' }).click()
   await page.getByRole('combobox').selectOption('Filling')
-  await page.getByLabel('Name').fill('Test')
+  await page.getByLabel('First name').fill('Test')
   await page.getByLabel('Phone or WhatsApp').fill('000')
-  await page.getByRole('button', { name: 'Book Tue 14:30' }).click()
-  await expect(page.getByRole('heading', { name: 'Tue 14:30 is set aside for you' })).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Pick a time first' })).toBeDisabled()
+  await page.getByRole('group', { name: 'Pick a free time' }).getByRole('button').first().click()
+  await page.getByRole('button', { name: /^Ask for / }).click()
+  await expect(page.getByRole('heading', { name: 'Thank you, Test' })).toBeInViewport()
 })

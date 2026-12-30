@@ -31,7 +31,7 @@ Playwright needs Chromium: `pnpm exec playwright install chromium`. Set `TEST_BA
 
 The social image is a static JPEG, `public/social/nextx-share-v11.jpg` (1200×630), showing the NextX site itself; it is made in NextX Studio (`posters/nextx/2026-12-19-a3-wall-poster/share-cover/`). Bump the file name when it changes so WhatsApp and Facebook fetch the new one.
 
-Pages under `src/app/(site)` share the header and footer. Demos under `src/app/examples` retain their independent designs. Design decisions are in [DESIGN.md](DESIGN.md).
+Pages under `src/app/(site)` share the header and footer. The Concept Lab demos under `src/app/examples` each have their own design and one thing to do (dye a dress, build a house by scrolling, break a website and put it back). They share only `_components` (the closing price block, dialogs, `useStored`) and `demo.css`; the closing block reads its price from `services.ts` and points at each part of the package through `seen` in `examples.ts`. Card pictures are 1280×800 captures in `public/demo-previews`; give a new capture a new file name. Design decisions are in [DESIGN.md](DESIGN.md).
 
 ## Blog
 
