@@ -10,7 +10,8 @@ import { canvasColumns, canvasPieces, type CanvasPiece } from './canvasLayout'
 const COLS = 8
 // shortcut: two copies down and three across cover screens up to about 1900px tall and 4000px wide; add copies if larger ones matter.
 const DOWN = [0, 1]
-const ACROSS = [0, 1, 2]
+// One set of columns is 2080px at its widest, so only a wider screen needs a third.
+const WIDE = '(min-width: 2080px)'
 
 const byMouse = (event: Event) => (event as PointerEvent).pointerType === 'mouse'
 
@@ -52,9 +53,18 @@ export function WorkCanvas({ projects }: { projects: Project[] }) {
   const dragged = useRef(false)
   const held = useRef(false)
   const [moved, setMoved] = useState(false)
+  const [across, setAcross] = useState([0, 1])
   const reduced = useReducedMotion()
   const x = useMotionValue(0)
   const y = useMotionValue(0)
+
+  useEffect(() => {
+    const wide = window.matchMedia(WIDE)
+    const fit = () => setAcross(wide.matches ? [0, 1, 2] : [0, 1])
+    fit()
+    wide.addEventListener('change', fit)
+    return () => wide.removeEventListener('change', fit)
+  }, [])
 
   useEffect(() => {
     const row = board.current
@@ -63,7 +73,7 @@ export function WorkCanvas({ projects }: { projects: Project[] }) {
     let width = 0
     let heights: number[] = []
     // Written straight to the elements: motion would also rewrite --shift every frame, which restyles every piece in the column.
-    const placeRow = () => { row.style.transform = `translate3d(${loop(x.get(), width / ACROSS.length)}px, 0, 0)` }
+    const placeRow = () => { row.style.transform = `translate3d(${loop(x.get(), width / across.length)}px, 0, 0)` }
     const placeColumns = () => columns.forEach((column, i) => {
       column.style.transform = `translate3d(0, ${loop(y.get(), (heights[i] ?? 0) / DOWN.length)}px, 0)`
     })
@@ -100,7 +110,7 @@ export function WorkCanvas({ projects }: { projects: Project[] }) {
       stopX()
       stopY()
     }
-  }, [x, y, reduced])
+  }, [x, y, reduced, across])
 
   const pieces = canvasPieces(projects)
   const columns = canvasColumns(pieces, pieces.map(({ image }) => image.height / image.width), COLS)
@@ -141,7 +151,7 @@ export function WorkCanvas({ projects }: { projects: Project[] }) {
       onClickCapture={(event) => { if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false } }}
     >
       <div ref={board} className="nx-canvas-board" aria-hidden="true">
-        {ACROSS.map((copy) => columns.map((column, i) => (
+        {across.map((copy) => columns.map((column, i) => (
           <Column key={`${copy}-${i}`} pieces={column} shift={(i * 0.37) % 1} first={copy === 0} />
         )))}
       </div>
