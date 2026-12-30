@@ -161,8 +161,8 @@ export const examples: Example[] = [
     kind: 'UX case',
     serviceId: 'ux-audit',
     summary: 'An audit of a webshop on the phone: five findings, what to do about them and the result.',
-    image: '/demo-previews/ux-ui-design-2026.webp',
-    demonstrates: 'Drag the line between the original and the proposal.',
+    image: '/demo-previews/ux-ui-design-2026-12.webp',
+    demonstrates: 'Try to buy the headphones, then try our proposal.',
     seen: {
       'Report as a PDF': '#findings',
       'Priority list': '#plan',
@@ -176,8 +176,8 @@ export const examples: Example[] = [
     kind: 'SEO dashboard',
     serviceId: 'seo-monthly',
     summary: 'What a restaurant sees every month: positions in Google, what to write next and what needs fixing.',
-    image: '/demo-previews/seo-2026.webp',
-    demonstrates: 'Rewrite the search result and see where Google cuts it off.',
+    image: '/demo-previews/seo-2026-12.webp',
+    demonstrates: 'Watch the restaurant climb to place 4 in Google.',
     seen: {
       'Monthly report': '#report',
       'Keyword tracking': '#keywords',
@@ -192,8 +192,8 @@ export const examples: Example[] = [
     kind: 'Control panel',
     serviceId: 'hosting-basic',
     summary: 'Three websites in one panel: uptime, storage, bandwidth and seven days of backups.',
-    image: '/demo-previews/hosting-2026.webp',
-    demonstrates: 'Restore the website to yesterday.',
+    image: '/demo-previews/hosting-2026-12.webp',
+    demonstrates: 'Break the website and put it back.',
     seen: {
       '10 GB storage': '#usage',
       '100 GB bandwidth': '#usage',
