@@ -274,18 +274,16 @@ test('internal links, demo routes, sitemap and missing projects', async ({
     expect(entry).toContain('/blog/')
 })
 
-test('demo dialogs close with Escape', async ({ page }) => {
-  for (const [route, button] of [
-    ['/examples/starter-webshop', 'View Linen overshirt'],
-    ['/examples/larger-webshop', /^Add AeroPad 11/],
-    ['/examples/hosting', 'Restore Yesterday'],
-  ] as const) {
-    await page.goto(route)
-    await page.getByRole('button', { name: button }).first().click()
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog')).toHaveCount(0)
-  }
+test('the order slip closes with Escape and keeps the order', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/examples/restaurant-menu-site')
+  await page.getByRole('button', { name: /^Add / }).first().click()
+  const slip = page.getByRole('button', { name: /Your slip/ })
+  await slip.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(slip).toContainText('1')
 })
 
 test('ask the paper answers with a service and its price', async ({ page }) => {
