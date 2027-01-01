@@ -94,6 +94,7 @@ export const dutchPages: DutchPage[] = [
     heading: 'Logo laten maken in Suriname',
     lead: 'Een logo dat klopt op je gevel, je flyer en je Instagram.',
     contact: 'logo',
+    article: { href: '/nl/blog/logo-en-website-laten-maken-suriname', label: 'Wat kosten een logo en website samen?' },
     offers: [
       { service: 'logo', name: 'Logo-ontwerp', summary: 'Eén logoconcept met huisstijldocument, moodboard en mockups.', includes: ['Logo als PNG en SVG', 'Tot 3 correctierondes', 'Huisstijldocument', 'Moodboard', 'Mockups'] },
       { service: 'flyer', name: 'Flyer of poster', summary: 'Drukklaar ontwerp in A4, A5 of een ander formaat.', includes: ['Twee correctierondes', 'Drukklare pdf'] },
