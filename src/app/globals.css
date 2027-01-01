@@ -1054,6 +1054,8 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-action:hover { transform: translateY(-.25rem); }
 .nx-action strong { display: block; font-size: clamp(1.75rem, 3vw, 2.75rem); }
 .nx-action-brand { position: relative; overflow: clip; }
+/* On a phone the two cards need the room above the words. */
+@media (max-width: 47.99rem) { .nx-action-brand { min-height: 25rem; } .nx-action-brand .nx-action-cards { bottom: 7rem; } }
 .nx-action-cards { position: absolute; inset: 0; }
 .nx-action-cards img { position: absolute; width: min(52%, 19rem); height: auto; padding: 2.75rem 2rem; border-radius: var(--r-md); background: var(--paper); box-shadow: 0 1.5rem 3rem -1.25rem rgba(14, 13, 12, .55); transform: rotate(-7deg); left: 9%; top: 9%; transition: transform 500ms var(--ease); }
 .nx-action-cards img + img { left: auto; right: 8%; top: 20%; background: var(--ink); transform: rotate(6deg); }
@@ -1288,10 +1290,14 @@ body:has(> #nexa) .nx-to-top { bottom: calc(clamp(1rem, 2.5vw, 2rem) + 4.25rem);
    work that is on both pages travels to its new place (<ViewTransition> in SiteHeader and WorkMorph).
    Only between pages of the site itself: the concept demos have their own. */
 @media (prefers-reduced-motion: no-preference) {
+  :root:has(main#main)::view-transition { background: var(--ink); }
   :root:has(main#main)::view-transition-old(root) { animation: nx-sheet-under 560ms var(--ease) both; }
   :root:has(main#main)::view-transition-new(root) { animation: nx-sheet-over 560ms var(--ease) both; mix-blend-mode: normal; }
   :root:has(main#main)::view-transition-group(.nx-work) { animation-duration: 620ms; animation-timing-function: var(--ease); z-index: 1; }
-  :root:has(main#main)::view-transition-group(nx-header) { z-index: 2; }
+  /* The header never doubles: it is live at once, so an open menu rolls up over the new page. */
+  :root:has(main#main)::view-transition-group(nx-header) { z-index: 2; animation: none; }
+  :root:has(main#main)::view-transition-old(nx-header) { display: none; }
+  :root:has(main#main)::view-transition-new(nx-header) { animation: none; }
 }
 @keyframes nx-sheet-under { to { opacity: .45; translate: 0 -4vh; } }
 @keyframes nx-sheet-over { from { translate: 0 100vh; } }

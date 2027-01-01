@@ -27,9 +27,6 @@
 /* ---------- Total that travels along on small screens ---------- */
 .nx-receipt-bar { position: sticky; bottom: clamp(1rem, 2.5vw, 2rem); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: .5rem; max-width: 24rem; min-height: 3.5rem; margin: 1.5rem 4.5rem 0 0; padding: .4rem .5rem .4rem 1.1rem; border-radius: var(--r-md); background: var(--ink); color: var(--paper); box-shadow: var(--shadow-lift); }
 .nx-receipt-bar, .nx-receipt-actions { animation: nx-advice 450ms var(--ease) both; }
-.nx-rolling { display: flex; white-space: pre; }
-.nx-rolling > [aria-hidden] { position: relative; display: inline-block; overflow: clip; }
-.nx-rolling > [aria-hidden] > span { display: inline-block; }
 .nx-receipt-bar p { display: grid; font-size: .875rem; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .nx-receipt-bar a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .6rem; border-radius: var(--r-sm); font-size: .9375rem; font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
 .nx-receipt-bar a:focus-visible { outline-color: var(--paper); outline-offset: -4px; }

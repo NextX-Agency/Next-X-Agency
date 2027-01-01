@@ -260,9 +260,9 @@
   @keyframes unfold { from { clip-path: inset(0 60% 0 0 round 8px); } to { clip-path: inset(0 0 0 0 round 8px); } }
   :is(.add, .primary)[data-back='true'] { animation: release 0.35s; }
   @keyframes release { from { background: var(--ink); color: #fff; } }
-  .offer[data-turned='true'] > :not(.boardPrice) { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.1, 1) 0.15s backwards; }
-  .offer[data-turned='true'] > .saved { animation-delay: 0.25s; }
-  .offer[data-turned='true'] > .offerButtons { animation-delay: 0.3s; }
+  .offer[data-turned='true'] > :not(.boardPrice) { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
+  .offer[data-turned='true'] > .saved { animation-delay: 0.05s; }
+  .offer[data-turned='true'] > .offerButtons { animation-delay: 0.1s; }
   .product, .compare, .account, .desk > *, .empty, .sheetHead > div, .fields > fieldset, .fields > label:nth-child(4) { animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
   @keyframes rise { from { transform: translateY(0.9rem); opacity: 0; } }
   .primary, .second, .add, .kinds a, .stepper button, .dealTabs button, .tray a, .others button, .versus a { transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, scale 0.2s; }

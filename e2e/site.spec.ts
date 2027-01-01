@@ -364,3 +364,20 @@ test('a price tile unfolds and folds away again', async ({ page }) => {
   await tile.locator('summary').click()
   await expect(body).toBeHidden()
 })
+
+test('the next page slides over the last one while the header stays put', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const seen = new Set<string>()
+    Object.assign(window, { seen })
+    const look = () => {
+      for (const animation of document.getAnimations()) if (animation instanceof CSSAnimation) seen.add(animation.animationName)
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  await page.getByRole('link', { name: 'Services', exact: true }).first().click()
+  await expect(page).toHaveURL(/services$/)
+  await expect.poll(() => page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen])).toContain('nx-sheet-over')
+  await expect(page.locator('header').first()).toBeInViewport()
+})

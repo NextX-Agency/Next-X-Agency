@@ -1,8 +1,8 @@
 'use client'
 
-import { useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { animate, AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { addUp, countable, maxCount, pick, priceGroups, receiptMessage, totals, type Picks, type PriceGroup } from '@/content/price-builder'
 import { findService, formatAmount, formatPrice } from '@/content/services'
 import { whatsappHref } from '@/content/site'
@@ -27,23 +27,24 @@ function Printed({ as = 'div', children }: { as?: 'div' | 'li'; children: ReactN
   )
 }
 
-/** A total whose figures roll to the new amount, like a counter. */
-function Rolling({ text }: { text: string }) {
-  return (
-    <span className="nx-rolling">
-      <span className="sr-only">{text}</span>
-      {[...text].map((character, i) => (
-        // Counted from the end, so the ones stay the ones when a figure is added in front.
-        <span key={text.length - i} aria-hidden="true">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={character} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '-100%' }} transition={{ duration: 0.4, ease: [0.3, 0.6, 0.1, 1] }}>
-              {character}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-      ))}
-    </span>
-  )
+/** A total that counts to its new amount. */
+function Counting({ text }: { text: string }) {
+  const reduced = useReducedMotion()
+  const ref = useRef<HTMLSpanElement>(null)
+  const shown = useRef(0)
+  useLayoutEffect(() => {
+    const amount = Number(/\$([\d,.]*\d)/.exec(text)?.[1].replaceAll(',', ''))
+    if (!amount || reduced) return
+    const show = (value: number) => {
+      shown.current = value
+      if (ref.current) ref.current.textContent = value === amount ? text : text.replace(/\$[\d,.]*\d/, `$$${formatAmount(Math.round(value))}`)
+    }
+    // Before the paint, so the new total is not seen ahead of the count.
+    show(shown.current || amount)
+    const run = animate(shown.current, amount, { duration: 0.5, ease: [0.3, 0.6, 0.1, 1], onUpdate: show })
+    return () => run.stop()
+  }, [text, reduced])
+  return <span ref={ref}>{text}</span>
 }
 
 function Option({ id, single, count, onPick }: { id: string; single: boolean; count: number; onPick: (id: string, count: number) => void }) {
@@ -64,14 +65,18 @@ function Option({ id, single, count, onPick }: { id: string; single: boolean; co
         </span>
         <span className="nx-receipt-about t-small">{summary}</span>
       </label>
-      {id === countable && count > 0 && (
-        <label className="nx-receipt-count">
-          How many?
-          <select className="field" value={count} onChange={(event) => onPick(id, Number(event.target.value))}>
-            {counts.map((number) => <option key={number}>{number}</option>)}
-          </select>
-        </label>
-      )}
+      <AnimatePresence initial={false}>
+        {id === countable && count > 0 && (
+          <Printed>
+            <label className="nx-receipt-count">
+              How many?
+              <select className="field" value={count} onChange={(event) => onPick(id, Number(event.target.value))}>
+                {counts.map((number) => <option key={number}>{number}</option>)}
+              </select>
+            </label>
+          </Printed>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
@@ -120,7 +125,7 @@ export function PriceBuilder() {
             {/* Phones and tablets: the receipt is further down, so the total travels along. */}
             {lines.length > 0 && (
               <div className="nx-receipt-bar">
-                <p>{total.map((part, i) => <Rolling key={i} text={part} />)}</p>
+                <p>{total.map((part) => <Counting key={part.replace(/[\d,.]+/, '')} text={part} />)}</p>
                 <a href="#nx-receipt">Receipt</a>
               </div>
             )}

@@ -115,9 +115,11 @@ export default async function ProjectPage({ params }: Props) {
             </Parallax>
             {screens && project.mobile && (
               <Parallax className="nx-stage-phone" distance={150}>
-                <PhoneFrame>
-                  <Image src={project.mobile.src} alt={project.mobile.alt} fill sizes="(min-width: 90rem) 14rem, (min-width: 48rem) 16vw, 27vw" className="object-cover object-top" />
-                </PhoneFrame>
+                <WorkMorph slug={`${project.slug}-phone`} enter>
+                  <PhoneFrame>
+                    <Image src={project.mobile.src} alt={project.mobile.alt} fill sizes="(min-width: 90rem) 14rem, (min-width: 48rem) 16vw, 27vw" className="object-cover object-top" />
+                  </PhoneFrame>
+                </WorkMorph>
               </Parallax>
             )}
           </div>

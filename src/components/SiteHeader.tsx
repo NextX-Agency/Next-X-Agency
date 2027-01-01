@@ -17,7 +17,8 @@ type Theme = 'light' | 'dark'
 function useThemeBelow(ref: React.RefObject<HTMLElement | null>, darkPaths: readonly string[]) {
   const pathname = usePathname()
   // The server already knows which pages open on a dark section, so the first paint is right instead of flashing light.
-  const [theme, setTheme] = useState<Theme>(darkPaths.includes(pathname) ? 'dark' : 'light')
+  const opensDark = darkPaths.includes(pathname)
+  const [theme, setTheme] = useState<Theme>(opensDark ? 'dark' : 'light')
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -30,7 +31,12 @@ function useThemeBelow(ref: React.RefObject<HTMLElement | null>, darkPaths: read
       const hit = document
         .elementsFromPoint(window.innerWidth / 2, y)
         .find((el) => !bar.contains(el))
-      const section = hit?.closest<HTMLElement>('[data-theme]')
+      // While one page slides over the other there is nothing under the bar to read: go by the address, and look again.
+      if (!hit || hit === document.documentElement) {
+        setTheme(opensDark ? 'dark' : 'light')
+        return schedule()
+      }
+      const section = hit.closest<HTMLElement>('[data-theme]')
       setTheme(section?.dataset.theme === 'dark' ? 'dark' : 'light')
       setScrolled(window.scrollY > 8)
     }
@@ -45,7 +51,7 @@ function useThemeBelow(ref: React.RefObject<HTMLElement | null>, darkPaths: read
       window.removeEventListener('resize', schedule)
       cancelAnimationFrame(frame)
     }
-  }, [ref, pathname])
+  }, [ref, pathname, opensDark])
 
   return { theme, scrolled }
 }
@@ -76,6 +82,11 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
     setOpen(false)
     menuButton.current?.focus()
   }, [setOpen])
+
+  // A link to another page leaves the menu open until that page is there; the menu then closes over it.
+  const leave = (href: string) => {
+    if (href === pathname) setOpen(false)
+  }
 
   // While the menu is open: Escape closes it, Tab stays inside the header,
   // the page behind is inert and does not scroll, and widening the window
@@ -121,9 +132,9 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
   }, [open, close, setOpen])
 
   return (
-    // Every link to another page changes the menu, so this is also what starts the transition between pages.
+    // data-path changes with every page, and that is what starts the transition between pages.
     <ViewTransition name="nx-header">
-    <header ref={headerRef} className="fixed inset-x-0 top-0 z-50">
+    <header ref={headerRef} data-path={pathname} className="fixed inset-x-0 top-0 z-50">
       <div
         ref={barRef}
         data-theme={shownTheme}
@@ -228,7 +239,7 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
                       aria-current={(item.href === '/' ? pathname === '/' : isActive(pathname, item.href)) ? 'page' : undefined}
                       className="enter-rise flex min-h-[clamp(2.25rem,6.6svh,3.6rem)] items-center justify-between"
                       style={{ animationDelay: `${60 + i * 35}ms`, animationDuration: '620ms' }}
-                      onClick={() => setOpen(false)}
+                      onClick={() => leave(item.href)}
                     >
                       <span className="t-h1 text-[length:clamp(1.5rem,5svh,2.5rem)]">{item.label}</span>
                       <span className="text-accent" aria-hidden="true">↗</span>
@@ -238,7 +249,7 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
               </ul>
             </nav>
             <div className="wrap pb-[clamp(0.5rem,2svh,2rem)] pt-[clamp(0.5rem,2.5svh,1.5rem)]">
-              <Link href="/contact" className="btn btn-primary mb-[clamp(0.25rem,1.5svh,1rem)] w-full justify-between" onClick={() => setOpen(false)}>
+              <Link href="/contact" className="btn btn-primary mb-[clamp(0.25rem,1.5svh,1rem)] w-full justify-between" onClick={() => leave('/contact')}>
                 Start a project
                 <span aria-hidden="true">→</span>
               </Link>
@@ -246,7 +257,7 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
                 <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="t-small flex min-h-11 items-center text-fg">
                   WhatsApp {site.phone.display}
                 </a>
-                <Link href="/nl" lang="nl" className="t-small flex min-h-11 items-center" onClick={() => setOpen(false)}>
+                <Link href="/nl" lang="nl" className="t-small flex min-h-11 items-center" onClick={() => leave('/nl')}>
                   Nederlands
                 </Link>
               </div>

@@ -159,6 +159,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="en"
       // Lets Next jump to the top of a new page instead of scrolling through all of it.
       data-scroll-behavior="smooth"
+      // React leaves the page itself out of a page transition unless it carries its name.
+      style={{ viewTransitionName: 'root' }}
       className={`${archivo.variable} ${alteHaas.variable} ${plexMono.variable}`}
     >
       <body>
