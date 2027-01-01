@@ -106,6 +106,7 @@ export default async function DutchServicePage({ params }: Props) {
             {page.offers.map((offer) => <OfferTile key={offer.service} offer={offer} />)}
           </div>
           <p className="t-small mt-5">Alle bedragen in Amerikaanse dollar (USD).</p>
+          {page.article && <Link href={page.article.href} className="link-arrow link-line mt-5">{page.article.label}</Link>}
         </div>
       </section>
 

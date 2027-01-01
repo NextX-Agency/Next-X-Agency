@@ -21,6 +21,8 @@ export type DutchPage = {
   includedTitle: string
   included: string[]
   questions: { q: string; a: string }[]
+  /** Blog article that explains the prices. Publish it before you link it. */
+  article?: { href: string; label: string }
 }
 
 const domain = 'Het domein registreer je zelf, of wij doen het tegen kostprijs plus $10. Hosting kost vanaf $20 per maand, met SSL en dagelijkse back-ups.'
@@ -44,6 +46,7 @@ export const dutchPages: DutchPage[] = [
     heading: 'Website laten maken in Suriname',
     lead: 'Een website die op elke telefoon werkt en klanten direct naar je WhatsApp brengt.',
     contact: 'web',
+    article: { href: '/nl/blog/wat-kost-een-website-in-suriname', label: 'Wat betaal je in het hele eerste jaar?' },
     offers: [
       { service: 'one-page', name: 'One-page website', summary: 'Eén pagina met wie je bent, wat je doet en hoe klanten je bereiken.', includes: ['WhatsApp-knop', 'Contactformulier'] },
       { service: 'service-website', name: 'Bedrijfswebsite', summary: 'Aparte pagina’s voor je diensten, over ons en contact.', includes: ['Home, diensten, over ons en contact', 'Contactformulier'] },
@@ -68,6 +71,7 @@ export const dutchPages: DutchPage[] = [
     heading: 'Webshop laten maken in Suriname',
     lead: 'Je producten online, met een winkelwagen en een manier van betalen die hier werkt.',
     contact: 'starter-webshop',
+    article: { href: '/nl/blog/wat-kost-een-website-in-suriname', label: 'Wat betaal je in het hele eerste jaar?' },
     offers: [
       { service: 'starter-webshop', name: 'Starterswebshop', summary: 'Een eerste webshop voor een klein assortiment.', includes: ['Tot 25 producten', 'Winkelwagen en afrekenen', 'Betalen per bankoverschrijving', 'Uitleg over productbeheer'] },
       { service: 'large-webshop', name: 'Grotere webshop', summary: 'Een catalogus met categorieën, filters, zoeken en klantaccounts.', includes: ['Tot 100 producten', 'Categorieën, filters en zoeken', 'Klantaccounts en bestelstatus', 'Bankoverschrijving of je eigen betaalwijze'] },
