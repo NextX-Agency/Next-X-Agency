@@ -342,6 +342,39 @@ test('Nexa gets the list from the receipt as a question', async ({ page }) => {
   await expect.poll(() => asked.join()).toContain('Logo design, One-page website, Basic hosting')
 })
 
+test('the builder demo paints the example house and a photo of the visitor', async ({ page }) => {
+  const sent: { width: number; height: number; photo: string }[] = []
+  let status = 200
+  await page.route('https://www.shop-nextx.com/api/paint', (route) => {
+    if (route.request().method() === 'POST') sent.push(route.request().postDataJSON())
+    return route.fulfill({
+      status,
+      json: { walls: [[[20, 20], [600, 20], [600, 400], [20, 400]]], skip: [] },
+      headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+    })
+  })
+  await page.goto('/examples/business-card-site')
+  const tool = page.getByRole('region', { name: 'Try a colour before you buy the paint' })
+  await tool.scrollIntoViewIfNeeded()
+  await tool.getByRole('button', { name: 'blue', exact: true }).click()
+  await expect(tool.getByRole('img', { name: 'House in Kwatta with blue walls' })).toBeVisible()
+  expect(sent).toHaveLength(0)
+
+  const photo = tool.locator('input[type=file]')
+  await photo.setInputFiles('public/demo-assets/kader-wood.webp')
+  await expect(tool.getByRole('img', { name: 'Your house with yellow walls' })).toBeVisible()
+  expect(sent[0].photo.startsWith('/9j/')).toBe(true)
+  expect(Math.max(sent[0].width, sent[0].height)).toBeLessThanOrEqual(1120)
+  await tool.getByRole('button', { name: 'mint' }).click()
+  expect(sent).toHaveLength(1)
+
+  status = 429
+  await photo.setInputFiles('public/demo-assets/kader-roof.webp')
+  await expect(tool.getByRole('status')).toContainText('You have used your photos for now')
+  await tool.getByRole('button', { name: 'Ask the price of mint walls' }).click()
+  await expect(page.getByLabel('What should happen?')).toHaveValue('Paint the outside walls of my house mint.')
+})
+
 test('the clothing demo advises a size and puts that one in the bag', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/examples/starter-webshop#/linen-dress')

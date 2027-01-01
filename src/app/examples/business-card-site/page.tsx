@@ -7,6 +7,7 @@ import { WhatsAppIcon } from '@/components/concepts/WantThis'
 import { DemoOutro } from '../_components/DemoOutro'
 import { showResult } from '../_components/showResult'
 import { House, STEPS, type Look } from './House'
+import { PaintTool } from './PaintTool'
 import s from './kader.module.css'
 
 const phases = [
@@ -82,11 +83,13 @@ export default function KaderBouwPage() {
     // Never above the point where the scene fills the screen.
     window.scrollTo({ top: Math.max(start + window.innerHeight * 0.4, start + ((from + 0.5) / STEPS.yours) * length) })
   }
-  const askForThis = () => {
-    setMessage(`A house with ${rooms} bedrooms${veranda ? ' and a veranda' : ''}. ${picked.roof.replace(/^./, (letter) => letter.toUpperCase())} zinc roof, ${picked.walls} walls and ${picked.shutters} shutters.`)
+  const ask = (question: string) => {
+    setMessage(question)
     setSent('')
     document.getElementById('quote')?.scrollIntoView()
   }
+  const askForThis = () =>
+    ask(`A house with ${rooms} bedrooms${veranda ? ' and a veranda' : ''}. ${picked.roof.replace(/^./, (letter) => letter.toUpperCase())} zinc roof, ${picked.walls} walls and ${picked.shutters} shutters.`)
 
   return (
     <div className={s.site} id="top">
@@ -154,6 +157,8 @@ export default function KaderBouwPage() {
             </div>
           </div>
         </section>
+
+        <PaintTool onAsk={(colour) => ask(`Paint the outside walls of my house ${colour}.`)} />
 
         <section id="work" className={s.work}>
           <div>

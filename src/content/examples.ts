@@ -86,7 +86,7 @@ export const examples: Example[] = [
     serviceId: 'one-page',
     summary: 'A builder on one page: finished work, how a job runs and a quote request.',
     image: '/demo-previews/business-card-site-2026-12.webp',
-    demonstrates: 'Scroll a house together, then choose its colours.',
+    demonstrates: 'Scroll a house together, then paint your own.',
     seen: {
       'WhatsApp button': '#quote',
       'Contact form': '#quote',
