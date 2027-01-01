@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useMotionValueEvent, useScroll } from 'framer-motion'
-import { useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { WhatsAppIcon } from '@/components/concepts/WantThis'
 import { DemoOutro } from '../_components/DemoOutro'
 import { showResult } from '../_components/showResult'
@@ -23,6 +23,20 @@ function track(element: HTMLElement | null) {
   return [start, (element.offsetHeight - window.innerHeight * 0.6) * 0.8]
 }
 
+/** A box that gets another place because the text next to it grew or shrank glides there. `part` is the point that counts: 0 its top, 0.5 its middle. */
+function useGlide(part: number) {
+  const box = useRef<HTMLDivElement>(null)
+  const was = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    const now = box.current!.offsetTop + box.current!.offsetHeight * part
+    const moved = was.current === null ? 0 : was.current - now
+    was.current = now
+    if (moved && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      box.current!.animate({ transform: [`translateY(${moved}px)`, 'none'] }, { duration: 600, easing: 'cubic-bezier(0.2, 0.7, 0.1, 1)', composite: 'add' })
+  })
+  return box
+}
+
 const choices = {
   roof: { label: 'Zinc roof', options: [['red', '#a4301d'], ['green', '#2f6249'], ['grey', '#7d8b91']] },
   walls: { label: 'Walls', options: [['white', '#f6f1e6'], ['yellow', '#eabf5c'], ['blue', '#9cc3cf']] },
@@ -38,6 +52,8 @@ const projects = [
 
 export default function KaderBouwPage() {
   const build = useRef<HTMLElement>(null)
+  const copy = useGlide(0)
+  const plot = useGlide(0.5)
   const [step, setStep] = useState(0)
   const { scrollY } = useScroll()
   useMotionValueEvent(scrollY, 'change', (y) => {
@@ -56,6 +72,8 @@ export default function KaderBouwPage() {
   const look: Look = { roof: colour('roof'), walls: colour('walls'), shutters: colour('shutters'), veranda }
   const phase = phases.findLastIndex((item) => step >= item.from)
   const yours = step >= STEPS.yours
+  /** Every phase brings one shower; the first falls when the build comes into view. */
+  const shower = step && phase + 1
 
   const weeks = 12 + rooms * 5 + (veranda ? 1 : 0)
 
@@ -97,9 +115,9 @@ export default function KaderBouwPage() {
         <section id="phases" ref={build} className={s.build}>
           <div className={s.stage} data-dry={step >= STEPS.garden}>
             <div className={s.sky} aria-hidden="true" />
-            <div className={s.rain} data-off={step >= STEPS.garden} aria-hidden="true" />
-            <div className={s.buildCopy}>
-              <h2>{yours ? 'Now make it yours' : 'Seven months, sand to key'}</h2>
+            <div className={s.weather} data-off={step >= STEPS.garden} aria-hidden="true"><div key={shower} className={s.rain} /></div>
+            <div ref={copy} className={s.buildCopy}>
+              <h2 key={String(yours)}>{yours ? 'Now make it yours' : 'Seven months, sand to key'}</h2>
               <div role="group" aria-label="Building phases" className={s.phaseTabs}>
                 {phases.map((item, index) => <button key={item.name} type="button" aria-pressed={phase === index} data-done={index <= phase} onClick={() => goTo(item.from)}>{item.name}</button>)}
               </div>
@@ -115,20 +133,24 @@ export default function KaderBouwPage() {
                     <span>Bedrooms</span>
                     {[2, 3, 4].map((count) => <button key={count} type="button" className={s.count} aria-pressed={rooms === count} onClick={() => setRooms(count)}>{count}</button>)}
                   </div>
-                  <label><input type="checkbox" checked={veranda} onChange={(event) => setVeranda(event.target.checked)} />With a veranda<b>About {weeks} weeks</b></label>
+                  <label><input type="checkbox" checked={veranda} onChange={(event) => setVeranda(event.target.checked)} />With a veranda<b key={weeks}>About {weeks} weeks</b></label>
                   <button type="button" className={s.button} onClick={askForThis}>Ask the price of this house</button>
                 </div>
               ) : (
-                <div className={s.phaseText} key={phase}>
-                  <h3>{phases[phase].weeks}</h3>
-                  <p>{phases[phase].text}</p>
-                  <p>You pay per phase, after you have seen it.</p>
+                <div className={s.phaseText}>
+                  {phases.slice(0, -1).map((item, index) => (
+                    <div key={item.name} data-on={phase === index}>
+                      <h3>{item.weeks}</h3>
+                      <p>{item.text}</p>
+                      <p>You pay per phase, after you have seen it.</p>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
-            <div className={s.plot}>
+            <div ref={plot} className={s.plot}>
               <House step={step} look={look} label={yours ? `Your house: ${picked.roof} roof, ${picked.walls} walls, ${picked.shutters} shutters${veranda ? ', with a veranda' : ''}` : `Drawing of a house in the ${phases[phase].name.toLowerCase()} phase`} />
-              <div className={s.rain} data-off={step >= STEPS.zinc + 4} aria-hidden="true" />
+              <div className={s.weather} data-off={step >= STEPS.zinc + 4} aria-hidden="true"><div key={shower} className={s.rain} /></div>
             </div>
           </div>
         </section>

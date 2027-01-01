@@ -6,6 +6,7 @@ import { Parallax } from '@/components/Parallax'
 import { Reveal } from '@/components/Reveal'
 import { BrowserFrame, PhoneFrame } from './DeviceFrames'
 import { PosterFan } from './PosterFan'
+import { WorkMorph } from './WorkMorph'
 import { cn } from '@/lib/utils'
 
 /** Our own product, or the client relation, for the small caption above a title. */
@@ -76,14 +77,18 @@ export function ProjectShowcase({
 
         {isPrintWork(project) ? (
           <Link href={href} className="nx-stage-posters" tabIndex={-1} aria-hidden="true">
-            <PosterFan images={project.fan!} priority={priority} depth={110} sizes="(min-width: 48rem) 26vw, 42vw" />
+            <WorkMorph slug={project.slug}>
+              <PosterFan images={project.fan!} priority={priority} depth={110} sizes="(min-width: 48rem) 26vw, 42vw" />
+            </WorkMorph>
           </Link>
         ) : (
         <Link href={href} className="nx-stage-devices" tabIndex={-1} aria-hidden="true">
           <Parallax className="nx-stage-browser" distance={70}>
-            <BrowserFrame label={project.host}>
-              <Image src={project.cover.src} alt={project.cover.alt} fill priority={priority} sizes="(min-width: 90rem) 66rem, (min-width: 48rem) 74vw, 88vw" className="object-cover object-top" />
-            </BrowserFrame>
+            <WorkMorph slug={project.slug}>
+              <BrowserFrame label={project.host}>
+                <Image src={project.cover.src} alt={project.cover.alt} fill priority={priority} sizes="(min-width: 90rem) 66rem, (min-width: 48rem) 74vw, 88vw" className="object-cover object-top" />
+              </BrowserFrame>
+            </WorkMorph>
           </Parallax>
           {project.mobile && (
             <Parallax className="nx-stage-phone" distance={190}>
@@ -113,13 +118,15 @@ export function ProjectMini({ project, className }: { project: Project; classNam
         <span className="mb-2 block text-[0.8125rem] font-semibold opacity-75">{project.type}</span>
         <strong>{project.name}</strong>
       </span>
-      {isPrintWork(project) ? (
-        <PosterFan images={pickMiddle(project.fan!, 3)} className="nx-fan-mini" sizes="(min-width: 48rem) 14vw, 36vw" />
-      ) : (
-        <BrowserFrame label={project.host}>
-          <Image src={project.cover.src} alt="" fill sizes="(min-width: 48rem) 30vw, 90vw" className="object-cover object-top" />
-        </BrowserFrame>
-      )}
+      <WorkMorph slug={project.slug}>
+        {isPrintWork(project) ? (
+          <PosterFan images={pickMiddle(project.fan!, 3)} className="nx-fan-mini" sizes="(min-width: 48rem) 14vw, 36vw" />
+        ) : (
+          <BrowserFrame label={project.host}>
+            <Image src={project.cover.src} alt="" fill sizes="(min-width: 48rem) 30vw, 90vw" className="object-cover object-top" />
+          </BrowserFrame>
+        )}
+      </WorkMorph>
     </Link>
   )
 }

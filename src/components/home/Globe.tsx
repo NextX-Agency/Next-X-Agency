@@ -68,7 +68,7 @@ export function Globe({ className }: { className?: string }) {
     // Phones get a lighter backing store: the globe is soft-lit, so 1.5x is enough.
     const coarse = window.matchMedia('(pointer: coarse)').matches
     const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 2)
-    // Phones draw every other frame: the globe turns slowly, so 30fps looks the same.
+    // Phones draw every other frame while the globe drifts; under a finger it gets every frame.
     const minFrame = coarse ? 30 : 0
     let lastDraw = 0
 
@@ -80,22 +80,26 @@ export function Globe({ className }: { className?: string }) {
     const tick = (now: number) => {
       frame = 0
       if (!globe || !visible || disposed) return
-      if (now - lastDraw < minFrame) {
+      const turning = dragging || Math.abs(offset) > 1e-3 || Math.abs(velocity) > 1e-3
+      if (!turning && now - lastDraw < minFrame) {
         frame = requestAnimationFrame(tick)
         return
       }
+      // Counted in frames of 1/60 s, so the globe eases equally fast on every screen.
+      const frames = Math.min((now - lastDraw) / (1000 / 60), 4)
       lastDraw = now
       if (!dragging) {
         // Carry the flick a little, then spring back to Paramaribo.
-        offset += velocity
-        velocity *= 0.9
-        offset *= 0.96
+        offset += velocity * frames
+        velocity *= 0.9 ** frames
+        offset *= 0.96 ** frames
       }
       const settled = !dragging && Math.abs(offset) < 1e-4 && Math.abs(velocity) < 1e-4
       const t = (now - start) / 1000
       const drift = reduced ? 0 : Math.sin(t * 0.18) * 0.28
-      lean.x += (lean.tx - lean.x) * 0.04
-      lean.y += (lean.ty - lean.y) * 0.04
+      const follow = 1 - 0.96 ** frames
+      lean.x += (lean.tx - lean.x) * follow
+      lean.y += (lean.ty - lean.y) * follow
       // Paramaribo breathes: the marker swells and settles every few seconds.
       const pulse = reduced ? 0 : (Math.sin(t * 1.6) + 1) / 2
       globe.update({

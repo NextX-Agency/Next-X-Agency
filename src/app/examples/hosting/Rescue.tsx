@@ -1,12 +1,21 @@
 'use client'
 
 import Image from 'next/image'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { copies, lookOf, type Look, type Site } from './data'
 import s from './hosting.module.css'
 
 const steps = ['Saving how it is now', 'Putting pages and photos back', 'Checking that everything opens']
 type Live = { look: number; broken: boolean }
+
+/** How a page leaves the browser: it comes loose and falls out, or it waits until the next one covers it and fades. */
+const leave = {
+  gone: ({ falls, wait, fade }: { falls: boolean; wait: number; fade: number }) => falls
+    ? { y: '115%', rotate: 7, transition: { duration: 0.75, ease: [0.55, 0, 0.9, 0.5] as const } }
+    : { opacity: 0, transition: { delay: wait, duration: fade } },
+}
+const flat = { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', y: '0%', rotate: 0 }
 
 function Page({ site, look }: { site: Site; look: Look }) {
   const [ground, ink, accent, onAccent] = site.colours
@@ -42,6 +51,7 @@ export function Rescue({ site }: { site: Site }) {
   const [step, setStep] = useState<number | null>(null)
   const [seconds, setSeconds] = useState(0)
   const busy = step !== null
+  const still = useReducedMotion()
 
   useEffect(() => {
     if (!live.broken) return
@@ -69,6 +79,8 @@ export function Rescue({ site }: { site: Site }) {
   const mood = live.broken && !busy ? 'broken' : 'good'
   const look = site.looks[copy === null ? live.look : lookOf[copy]]
   const wreck = copy === null && live.broken
+  /** Only right after the blow; who looks at a copy and comes back sees a normal change. */
+  const falls = wreck && seconds === 0 && !still
   const title = busy ? 'comes back' : live.broken ? 'is broken' : restored !== null ? 'is back' : 'is online'
   const day = (index: number) => copies[index].toLowerCase()
 
@@ -76,10 +88,17 @@ export function Rescue({ site }: { site: Site }) {
     <section className={s.rescue} data-mood={mood}>
       <h1>{site.name} <span key={title}>{title}</span></h1>
 
-      <div id="backups" className={s.browser} key={String(live.broken)} data-shake={live.broken}>
+      <div id="backups" className={s.browser} data-shake={live.broken}>
         <p className={s.address}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3 7h10v7H3z" /></svg>{site.domain}<span>{copy === null ? 'Now' : copies[copy]}</span></p>
         <div className={s.screen} role="img" aria-label={wreck ? `${site.domain} without its design and photos` : `${site.domain}: ${look.headline}`}>
-          <div key={`${wreck}-${look.photo}`}>{wreck ? <BrokenPage site={site} look={look} /> : <Page site={site} look={look} />}</div>
+          <AnimatePresence initial={false} custom={{ falls, wait: still || wreck ? 0 : busy ? 2.5 : 0.25, fade: still ? 0 : 0.35 }}>
+            {/* A whole page lies over a broken one, so it can fall off it and be rolled out over it again. */}
+            <motion.div key={`${wreck}-${look.photo}`} style={{ zIndex: wreck ? 0 : 1, transformOrigin: '0% 0%' }} variants={leave} exit="gone"
+              initial={busy ? { ...flat, clipPath: 'inset(0% 0% 100% 0%)' } : { ...flat, opacity: wreck ? 1 : 0 }} animate={flat}
+              transition={{ duration: still ? 0 : busy ? 2.5 : 0.4, ease: busy ? 'linear' : 'easeOut' }}>
+              {wreck ? <BrokenPage site={site} look={look} /> : <Page site={site} look={look} />}
+            </motion.div>
+          </AnimatePresence>
           {busy && <i className={s.scan} />}
         </div>
       </div>

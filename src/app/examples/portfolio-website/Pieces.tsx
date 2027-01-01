@@ -47,6 +47,8 @@ function Beat() {
   const [now, setNow] = useState(-1)
   const audio = useRef<AudioContext | null>(null)
   const playing = now >= 0
+  /** The beat that sounds at this moment. */
+  const sounding = playing ? (now + 7) % 8 : -1
 
   const strike = (drum: number) => {
     const context = (audio.current ??= new AudioContext())
@@ -79,16 +81,16 @@ function Beat() {
         {rows.map((row, drum) => (
           <div key={drums[drum][0]} className={s.steps} role="group" aria-label={drums[drum][0]}>
             <span>{drums[drum][0]}</span>
-            {row.map((hit, i) => <button key={i} type="button" aria-label={`${drums[drum][0]}, beat ${i + 1}`} aria-pressed={hit} data-now={(now + 7) % 8 === i && playing ? '' : undefined} style={{ '--c': drums[drum][2] } as CSSProperties} onClick={() => { setRows(rows.map((old, r) => (r === drum ? old.map((value, n) => (n === i ? !value : value)) : old))); if (!hit) strike(drum) }} />)}
+            {row.map((hit, i) => <button key={i} type="button" aria-label={`${drums[drum][0]}, beat ${i + 1}`} aria-pressed={hit} data-now={sounding === i ? '' : undefined} style={{ '--c': drums[drum][2] } as CSSProperties} onClick={() => { setRows(rows.map((old, r) => (r === drum ? old.map((value, n) => (n === i ? !value : value)) : old))); if (!hit) strike(drum) }} />)}
           </div>
         ))}
         <button type="button" className={s.play} onClick={() => setNow(playing ? -1 : 0)}>{playing ? 'Stop' : 'Play the beat'}</button>
       </div>
       <svg viewBox="0 0 400 560" role="img" aria-label="Your Nanga poster">
         <rect width="400" height="560" fill="#0d1c8c" />
-        {rows[2].map((hit, i) => <rect key={i} x={i * 50} y="0" width="50" height="560" fill="#ffc400" className={s.mark} data-on={hit} />)}
-        {rows[0].map((hit, i) => <path key={i} d={`M${i * 50 - 60} 440L${i * 50 + 25} ${150 + (i % 3) * 46}L${i * 50 + 110} 440Z`} fill="#ff5a2e" className={s.mark} data-on={hit} />)}
-        {rows[1].map((hit, i) => <circle key={i} cx={i * 50 + 25} cy={250 + (i % 4) * 52} r="44" fill="#fff" className={s.mark} data-on={hit} />)}
+        {rows[2].map((hit, i) => <rect key={i} x={i * 50} y="0" width="50" height="560" fill="#ffc400" className={s.mark} data-on={hit} data-hit={(hit && sounding === i) || undefined} />)}
+        {rows[0].map((hit, i) => <path key={i} d={`M${i * 50 - 60} 440L${i * 50 + 25} ${150 + (i % 3) * 46}L${i * 50 + 110} 440Z`} fill="#ff5a2e" className={s.mark} data-on={hit} data-hit={(hit && sounding === i) || undefined} />)}
+        {rows[1].map((hit, i) => <circle key={i} cx={i * 50 + 25} cy={250 + (i % 4) * 52} r="44" fill="#fff" className={s.mark} data-on={hit} data-hit={(hit && sounding === i) || undefined} />)}
         <rect y="440" width="400" height="120" fill="#0d1c8c" />
         <text x="22" y="528" fontSize="104" fontWeight="700" letterSpacing="-6" fill="#fff" textLength="356" lengthAdjust="spacingAndGlyphs">NANGA</text>
       </svg>

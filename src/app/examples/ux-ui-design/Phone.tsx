@@ -12,6 +12,8 @@ const fields: Record<string, { label: string; value: string }> = {
 const colours = ['Black', 'Blue', 'Sand'] as const
 type Props = { shop: Shop; act?: (action: Tap) => void }
 const still = () => {}
+/** What we fill in for the visitor is written, not pasted. */
+const Typed = ({ id }: { id: string }) => <i className={s.typed}>{fields[id].value}</i>
 
 /** The shop as it is: deliberately poor, it is the subject of the audit. */
 export function OldShop({ shop, act = still }: Props) {
@@ -42,7 +44,7 @@ export function OldShop({ shop, act = still }: Props) {
       </div>}
       {screen === 'form' && <div className={s.oldPage}>
         <p className={s.oldTitle}>REGISTRATION FORM</p>
-        {oldFields.map((id) => <button key={id} type="button" className={s.oldInput} data-filled={shop.filled.includes(id)} onClick={() => act({ do: 'fill', field: id })}>{shop.filled.includes(id) ? fields[id].value : `${fields[id].label} *`}</button>)}
+        {oldFields.map((id) => <button key={id} type="button" className={s.oldInput} data-filled={shop.filled.includes(id)} onClick={() => act({ do: 'fill', field: id })}>{shop.filled.includes(id) ? <Typed id={id} /> : `${fields[id].label} *`}</button>)}
         <p className={s.oldSmallPrint}>* = required field. By registering you accept the general terms and the newsletter.</p>
         <button type="button" className={s.oldSubmit} onClick={() => act({ do: 'next' })}>SUBMIT</button>
       </div>}
@@ -90,7 +92,7 @@ export function NewShop({ shop, act = still }: Props) {
         <div className={s.newFields} data-spot="form">
           {newFields.map((id) => {
             const empty = !shop.filled.includes(id)
-            return <button key={id} type="button" className={s.newInput} data-missing={empty && shop.notice === 'empty'} onClick={() => act({ do: 'fill', field: id })}><span>{fields[id].label}</span>{empty ? shop.notice === 'empty' ? 'Still needed' : 'Tap to fill in' : fields[id].value}</button>
+            return <button key={id} type="button" className={s.newInput} data-missing={empty && shop.notice === 'empty'} onClick={() => act({ do: 'fill', field: id })}><span>{fields[id].label}</span>{empty ? shop.notice === 'empty' ? 'Still needed' : 'Tap to fill in' : <Typed id={id} />}</button>
           })}
         </div>
         <button type="button" className={s.newBuy} onClick={() => act({ do: 'order' })}>Order, pay at the door<span>{srd(total)} in all</span></button>

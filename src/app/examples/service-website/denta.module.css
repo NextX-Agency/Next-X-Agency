@@ -13,12 +13,12 @@
 
 .header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2.5rem; padding: 1rem var(--gutter); }
 .header nav { display: flex; margin-left: auto; gap: 0.25rem; }
-.header nav a { padding: 0.6rem 0.9rem; border-radius: 99px; font-weight: 700; }
+.header nav a { padding: 0.6rem 0.9rem; border-radius: 99px; font-weight: 700; transition: background 0.25s, color 0.25s; }
 .header nav a:hover { background: var(--pale); }
 .header nav a[aria-current] { background: var(--ink); color: #fff; }
 .logo { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1.5rem; font-weight: 900; letter-spacing: -0.03em; }
 .logo svg { width: 1.6rem; }
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0 1.75rem; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 800; transition: background 0.2s; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0 1.75rem; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 800; transition: background 0.2s, color 0.2s; }
 .button:hover { background: #0a5966; }
 .button:disabled { background: #cfe0e0; color: #3f6066; cursor: not-allowed; }
 .textLink { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 1.5rem; font-weight: 800; text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--gum); text-underline-offset: 0.35em; }
@@ -31,26 +31,29 @@
 /* The smile. Every treatment is shown on the same mouth. */
 .smile { display: block; width: 100%; height: 100%; overflow: hidden; }
 .skin { fill: var(--ground); }
-.tooth { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.tooth { --side: 1; transform: translateY(calc(var(--push, 0px) * var(--side))); transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.tooth[data-top='false'] { --side: -1; }
 .smile * { pointer-events: none; }
 .tooth[role] { cursor: pointer; }
 .tooth[role] .enamel { pointer-events: auto; }
 .site .tooth:focus { outline: none; }
 .tooth:focus-visible .enamel { stroke: #d8402f; stroke-width: 7; }
-.tooth[data-on][data-top='true'] { transform: translateY(16px); }
-.tooth[data-on][data-top='false'] { transform: translateY(-16px); }
+/* The gum gives: a tooth that moves takes its neighbours along a little, so the row follows the pointer as a wave. */
+.tooth[data-on] { --push: 16px; }
+.tooth:has(+ .tooth[data-on]), .tooth[data-on] + .tooth { --push: 6px; }
 .stain, .sore { opacity: 0; transition: opacity 0.35s; }
 .tooth[data-on] .sore { opacity: 1; }
 .smile[data-show] .tooth[data-on] .sore { opacity: 0; }
 .hole { opacity: 0; }
 @media (hover: hover) {
-  .tooth[role][data-top='true']:not([data-on]):hover { transform: translateY(9px); }
-  .tooth[role][data-top='false']:not([data-on]):hover { transform: translateY(-9px); }
+  .tooth[role]:not([data-on]):is(:has(+ .tooth + .tooth:hover), .tooth:hover + .tooth + .tooth) { --push: 2px; }
+  .tooth[role]:not([data-on]):is(:has(+ .tooth:hover), .tooth:hover + .tooth) { --push: 5px; }
+  .tooth[role]:not([data-on]):hover { --push: 10px; }
 }
 
 .ask { position: relative; display: grid; align-content: start; gap: 1.25rem; margin: 0 0.75rem 1.5rem; padding: 1.25rem; border-radius: 28px; background: #fff; }
 .reasons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
-.reasons button, .complaints button, .soon button, .team li button { min-height: 3rem; border-radius: 14px; background: var(--pale); font-weight: 800; transition: background 0.2s, transform 0.2s; }
+.reasons button, .complaints button, .soon button, .team li button { min-height: 3rem; border-radius: 14px; background: var(--pale); font-weight: 800; transition: background 0.2s, color 0.2s, transform 0.2s; }
 .reasons button:hover, .complaints button:hover, .soon button:hover, .team li button:hover { background: var(--aqua); }
 .reasons button:active, .complaints button:active, .soon button:active { transform: scale(0.97); }
 .reasons button[aria-pressed='true'] { background: var(--ink); color: #fff; }
@@ -73,7 +76,7 @@
 .board > div { display: grid; align-content: start; gap: 0.4rem; text-align: center; }
 .board b { font-weight: 900; line-height: 1.2; }
 .board b span { display: block; font-weight: 500; font-size: 0.875rem; white-space: nowrap; }
-.board button { min-height: 3rem; border-radius: 12px; background: var(--pale); font-weight: 700; font-size: clamp(0.875rem, 3.6vw, 1.0625rem); font-variant-numeric: tabular-nums; }
+.board button { min-height: 3rem; border-radius: 12px; background: var(--pale); font-weight: 700; font-size: clamp(0.875rem, 3.6vw, 1.0625rem); font-variant-numeric: tabular-nums; transition: background 0.2s, box-shadow 0.2s; }
 .board button:hover { background: var(--aqua); }
 .board button[aria-pressed='true'] { background: var(--gum); box-shadow: inset 0 0 0 2px var(--ink); }
 .with { margin-top: 0.75rem; }
@@ -99,7 +102,7 @@
 .page { padding: clamp(3rem, 6vw, 5rem) var(--gutter) clamp(4rem, 8vw, 7rem); }
 .page > .lead { max-width: 52ch; }
 .treatments { margin-top: 3rem; display: grid; gap: 0.75rem; }
-.treatments details { border-radius: 24px; background: var(--pale); }
+.treatments details { border-radius: 24px; background: var(--pale); transition: background 0.45s; }
 .treatments details[open] { background: var(--aqua); }
 .treatments summary { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 2rem; align-items: baseline; padding: 1.4rem clamp(1.25rem, 3vw, 2.25rem); cursor: pointer; list-style: none; }
 .treatments summary::-webkit-details-marker { display: none; }
@@ -194,25 +197,37 @@
 @media (prefers-reduced-motion: no-preference) {
   .smile[data-open] .lip { animation: grin 1.1s 0.15s cubic-bezier(0.3, 0.8, 0.1, 1) backwards; }
   @keyframes grin { from { transform: translateY(-245px); } }
-  .smile[data-pain] .tooth[data-on] .sore { animation: throb 1.3s ease-in-out infinite; }
+  .smile[data-pain] .tooth[data-on] .sore { animation: throb 1.3s 0.35s ease-in-out 4; }
   @keyframes throb { 50% { opacity: 0.35; } }
-  .smile[data-show='polish'] .stain { animation: polish 0.7s calc(0.35s + var(--i) * 0.13s) backwards; }
-  @keyframes polish { from { opacity: 0.6; } }
+  /* First the coffee shows, then it is wiped away from the middle outwards. */
+  .smile[data-show='polish'] .stain { animation: stain 0.35s both, polish 0.7s calc(0.5s + var(--i) * 0.13s) forwards; }
+  @keyframes stain { from { opacity: 0; } to { opacity: 0.6; } }
+  @keyframes polish { from { opacity: 0.6; } to { opacity: 0; } }
   .spark { animation: spark 0.7s calc(0.5s + var(--i) * 0.22s) cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
   @keyframes spark { from { transform: scale(0) rotate(-60deg); } }
-  .hole { animation: drill 1.5s linear both; }
-  @keyframes drill { 0%, 55% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.1); } }
+  .hole { animation: drill 1.6s cubic-bezier(0.45, 0, 0.3, 1) both; }
+  @keyframes drill { 0% { opacity: 0; transform: scale(0.3); } 30%, 65% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.1); } }
   .patch { animation: patch 0.6s 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
   @keyframes patch { from { opacity: 0; transform: scale(0.2); } }
-  .xray { animation: fade 0.6s backwards; }
-  .nerve { animation: throb 1.6s ease-in-out infinite; }
-  @keyframes fade { from { opacity: 0; } }
+  /* The X-ray opens from the tooth it is about. */
+  .xray { animation: expose 1.1s cubic-bezier(0.5, 0, 0.15, 1) backwards; }
+  @keyframes expose { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(1300px at var(--x) var(--y)); } }
+  .nerve { animation: throb 1.5s 0.8s ease-in-out 3; }
   .bracket { animation: clip 0.45s calc(0.15s + var(--i) * 0.09s) cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
   @keyframes clip { from { opacity: 0; transform: scale(0.3); } }
   .mirror { animation: look 1.9s cubic-bezier(0.45, 0, 0.15, 1) backwards; }
   @keyframes look { from { transform: translate(520px, 300px); } 45% { transform: translate(-330px, -10px); } }
-  .answer > div { animation: say 0.45s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
-  @keyframes say { from { transform: translateY(0.75rem); } }
+  /* Home is drawn by the server and stands there at once; the other pages come in over the white. */
+  .answer > div, .done, .page, .practice, .practice + .team, .contact { animation: say 0.45s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
+  @keyframes say { from { opacity: 0; transform: translateY(0.75rem); } }
+  .board button, .about { animation: appear 0.35s backwards; }
+  @keyframes appear { from { opacity: 0; } }
+  @supports selector(::details-content) {
+    .treatments details::details-content { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.7, 0.1, 1), opacity 0.35s, content-visibility 0.5s allow-discrete; }
+    .treatments details[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
+    .treatments details > div { min-height: 0; overflow: clip; transition: padding 0.5s cubic-bezier(0.2, 0.7, 0.1, 1); }
+    .treatments details:not([open]) > div { padding-block: 0; }
+  }
   @supports (animation-timeline: view()) {
     /* The first visit fills up minute by minute as it scrolls in. */
     .visit li b { position: relative; isolation: isolate; overflow: clip; }

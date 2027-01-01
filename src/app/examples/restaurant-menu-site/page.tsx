@@ -1,7 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import { useState, useSyncExternalStore } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { DemoDialog } from '../_components/DemoDialog'
 import { DemoMap } from '../_components/DemoMap'
 import { DemoOutro } from '../_components/DemoOutro'
@@ -19,6 +20,9 @@ const paramariboMinute = () => Math.floor((Date.now() - 3 * 3_600_000) / 60_000)
 const sambal = ['No sambal', 'A little sambal', 'Sambal like grandmother']
 const photos = menu.flatMap((group) => group.dishes).filter((dish) => dish[3])
 
+/** What is added to the paper opens a place for itself, and closes it again when it goes. */
+const fold = { initial: { gridTemplateRows: '0fr', opacity: 0 }, animate: { gridTemplateRows: '1fr', opacity: 1 }, exit: { gridTemplateRows: '0fr', opacity: 0 } }
+
 function Stepper({ dish, count, onChange }: { dish: string; count: number; onChange: (by: number) => void }) {
   return (
     <span className={s.stepper}>
@@ -34,7 +38,7 @@ export default function WarungIndahPage() {
   const [lifted, setLifted] = useState(false)
   const [order, setOrder] = useState<Order>({})
   const [heat, setHeat] = useState(1)
-  const [reading, setReading] = useState(false)
+  const [reading, setReading] = useState<'open' | 'closing' | false>(false)
   const [guests, setGuests] = useState(2)
   const [day, setDay] = useState('Friday')
   const [time, setTime] = useState('19:00')
@@ -46,22 +50,33 @@ export default function WarungIndahPage() {
   const times = tableTimes(day)
   const down = status !== null && !status.open && !lifted
 
+  // The slip on a phone drops away before its dialog is gone.
+  useEffect(() => {
+    if (reading !== 'closing') return
+    const timer = setTimeout(() => setReading(false), 240)
+    return () => clearTimeout(timer)
+  }, [reading])
+  const move = { duration: useReducedMotion() ? 0 : 0.4, ease: [0.2, 0.7, 0.1, 1] as const }
+
   const slip = (
-    <div className={s.slip}>
+    <div className={s.slip} data-tap={count ? count % 2 : undefined}>
       <p className={s.slipName}>Warung Indah</p>
-      {count === 0 ? <p className={s.empty}>Nothing on your slip yet. Tap + next to a dish.</p> : (
-        <>
+      <AnimatePresence initial={false}>
+        {count === 0 && <motion.div key="empty" className={s.fold} {...fold} transition={move}><div><p className={s.empty}>Nothing on your slip yet. Tap + next to a dish.</p></div></motion.div>}
+        {count > 0 && <motion.div key="order" className={s.fold} {...fold} transition={move}><div>
           <ul>
-            {Object.entries(order).map(([dish, number]) => (
-              <li key={dish}><span>{dish}</span><Stepper dish={dish} count={number} onChange={(by) => add(dish, by)} /><b>{number * priceOf(dish)}</b></li>
-            ))}
+            <AnimatePresence initial={false}>
+              {Object.entries(order).map(([dish, number]) => (
+                <motion.li key={dish} className={s.fold} {...fold} transition={move}><div><span>{dish}</span><Stepper dish={dish} count={number} onChange={(by) => add(dish, by)} /><b key={number}>{number * priceOf(dish)}</b></div></motion.li>
+              ))}
+            </AnimatePresence>
           </ul>
           <label className={s.heat}><span>{sambal[heat]}</span><input type="range" min={0} max={2} step={1} value={heat} aria-label="Sambal" aria-valuetext={sambal[heat]} onChange={(event) => setHeat(Number(event.target.value))} /></label>
-          <p className={s.total}><span>Together</span><b>SRD {totalOf(order)}</b></p>
+          <p className={s.total}><span>Together</span><b key={totalOf(order)}>SRD {totalOf(order)}</b></p>
           <a href="#book" onClick={() => setReading(false)}>Take it to a table</a>
           <p className={s.how}>You pay at the counter. For take-away, call and read out your slip.</p>
-        </>
-      )}
+        </div></motion.div>}
+      </AnimatePresence>
     </div>
   )
 
@@ -146,7 +161,7 @@ export default function WarungIndahPage() {
                 <span>We are with
                   <span className={s.guests}>
                     <button type="button" aria-label="One guest less" disabled={guests === 1} onClick={() => setGuests(guests - 1)}>−</button>
-                    <output aria-label="Guests">{guests}</output>
+                    <output key={guests} aria-label="Guests">{guests}</output>
                     <button type="button" aria-label="One guest more" disabled={guests === 12} onClick={() => setGuests(guests + 1)}>+</button>
                   </span></span>{' '}
                 <label>on <select value={day} onChange={(event) => { setDay(event.target.value); if (!tableTimes(event.target.value).includes(time)) setTime('19:00') }}>{days.filter((_, index) => hours[index]).map((item) => <option key={item}>{item}</option>)}</select></label>{' '}
@@ -160,8 +175,10 @@ export default function WarungIndahPage() {
         </section>
       </main>
 
-      {count > 0 && <button type="button" className={s.bar} onClick={() => setReading(true)}><span key={count}>{count}</span>Your slip<b>SRD {totalOf(order)}</b></button>}
-      {reading && <DemoDialog label="Your slip" className={s.dialog} onClose={() => setReading(false)}>{slip}<button type="button" className={s.close} onClick={() => setReading(false)}>Back to the menu</button></DemoDialog>}
+      <AnimatePresence>
+        {count > 0 && <motion.button type="button" className={s.bar} initial={{ y: 90 }} animate={{ y: 0 }} exit={{ y: 90 }} transition={move} onClick={() => setReading('open')}><span key={count}>{count}</span>Your slip<b key={totalOf(order)}>SRD {totalOf(order)}</b></motion.button>}
+      </AnimatePresence>
+      {reading && <DemoDialog label="Your slip" className={`${s.dialog} ${reading === 'closing' ? s.closing : ''}`} onClose={() => setReading('closing')}>{slip}<button type="button" className={s.close} onClick={() => setReading('closing')}>Back to the menu</button></DemoDialog>}
 
       <footer className={s.footer}>
         <p className={s.footName}>Warung Indah</p>

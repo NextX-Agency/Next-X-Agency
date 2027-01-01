@@ -17,7 +17,7 @@ const work = [
 type Project = (typeof work)[number]
 const paint = (item: Project, i = 0) => ({ '--bg': item.bg, '--fg': item.fg, '--i': i }) as CSSProperties
 
-/** The sheet that was tapped grows into the page it opens. Browsers without view transitions just open the page. */
+/** The sheet that was tapped grows into the page it opens, and on the way back it goes into the stack again. Browsers without view transitions just open the page. */
 const TRAVEL = `
 ::view-transition-group(vibe-sheet), ::view-transition-group(vibe-shot) { animation-duration: .65s; animation-timing-function: cubic-bezier(.6, 0, .1, 1); }
 ::view-transition-old(vibe-sheet), ::view-transition-new(vibe-sheet), ::view-transition-old(vibe-shot), ::view-transition-new(vibe-shot) { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; animation-duration: .45s; }
@@ -26,8 +26,8 @@ const TRAVEL = `
 ::view-transition-new(vibe-shot):only-child { animation: vibe-in .45s both; }
 @keyframes vibe-in { from { opacity: 0; } }
 `
-function travel(event: MouseEvent<HTMLAnchorElement>, id: string) {
-  if (event.ctrlKey || event.metaKey || event.shiftKey) return
+/** `from` and `to` are the same sheet before and after; without them the pages only fade into each other. */
+function travel(event: MouseEvent, id: string, from: HTMLElement | null, to: () => HTMLElement | null) {
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   event.preventDefault()
   const name = (sheet: HTMLElement | null, on: boolean) => {
@@ -36,16 +36,16 @@ function travel(event: MouseEvent<HTMLAnchorElement>, id: string) {
     const shot = sheet.querySelector<HTMLElement>('[data-shot]')
     if (shot) shot.style.viewTransitionName = on ? 'vibe-shot' : ''
   }
-  const from = event.currentTarget
-  const cover = () => document.querySelector<HTMLElement>('[data-cover]')
+  let landed: HTMLElement | null = null
   name(from, true)
   document.startViewTransition(async () => {
     const opened = new Promise((resolve) => window.addEventListener('hashchange', () => setTimeout(resolve, 40), { once: true }))
     window.location.hash = `#/${id}`
     await opened
     name(from, false)
-    name(cover(), true)
-  }).finished.finally(() => name(cover(), false))
+    landed = to()
+    name(landed, true)
+  }).finished.finally(() => name(landed, false))
 }
 
 const wants = ['a package', 'a poster', 'a logo', 'a magazine', 'a campaign']
@@ -54,6 +54,8 @@ const times = ['next month', 'before Keti Koti', 'before Christmas', 'when it is
 export default function StudioVibePage() {
   const page = useDemoPage('work')
   const [open, setOpen] = useState(0)
+  /** The stack is dealt once; who comes back finds it as it was. */
+  const [dealt, setDealt] = useState(false)
   const [want, setWant] = useState(wants[1])
   const [when, setWhen] = useState(times[0])
   const [ink, setInk] = useState(1)
@@ -66,8 +68,22 @@ export default function StudioVibePage() {
   const letter = `Hello Studio Vibe,\n\nWe need ${want}, ready ${when}. ${work[ink].name} is the project of yours we keep looking at.\n\nWhen can you come by for an afternoon?`
   const copy = (text: string, what: string) => { navigator.clipboard?.writeText(text).then(() => setCopied(what), () => setCopied('failed')) }
 
+  const go = (event: MouseEvent) => {
+    const link = event.target instanceof Element && event.target.closest<HTMLElement>('a[href^="#/"]')
+    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return
+    const id = link.getAttribute('href')!.slice(2)
+    if (id === page) return
+    setDealt(true)
+    const cover = () => document.querySelector<HTMLElement>('[data-cover]')
+    if (project && id === 'work') {
+      setOpen(index)
+      travel(event, id, cover(), () => document.querySelector(`main a[href="#/${project.id}"]`))
+    } else if (work.some((item) => item.id === id)) travel(event, id, link, cover)
+    else travel(event, id, null, () => null)
+  }
+
   return (
-    <div className={s.site} style={colours}>
+    <div className={s.site} style={colours} onClick={go}>
       <style>{TRAVEL}</style>
       <header className={s.header}>
         <a href="#/work" className={s.logo}>Studio Vibe</a>
@@ -92,7 +108,7 @@ export default function StudioVibePage() {
             </div>
             <Piece id={project.id} />
             <a href="#/work" data-return className={s.back}>All work</a>
-            <a href={`#/${next.id}`} className={s.next} style={paint(next)} onClick={(event) => travel(event, next.id)}><span>Next project</span><b>{next.name}</b></a>
+            <a href={`#/${next.id}`} className={s.next} style={paint(next)}><span>Next project</span><b>{next.name}</b></a>
           </article>
         ) : page === 'studio' ? (
           <section className={s.studio}>
@@ -114,13 +130,13 @@ export default function StudioVibePage() {
             </div>
             <div className={s.letter}>
               <p>To: hello@<wbr />studiovibe<wbr />.example</p>
-              <p aria-live="polite">{letter}</p>
+              <p aria-live="polite">{letter.split(new RegExp(`(${want}|${when}|${work[ink].name})`)).map((part, i) => (i % 2 ? <span key={part}>{part}</span> : part))}</p>
               <button type="button" className={s.copy} onClick={() => copy(letter, 'letter')}>{copied === 'letter' ? 'Letter copied' : copied === 'failed' ? 'Select the text to copy it' : 'Copy the letter'}</button>
             </div>
             <p className={s.where}>Studio: Zwartenhovenbrugstraat 00, upstairs<br />Phone 000-000 <button type="button" onClick={() => copy('hello@studiovibe.example', 'address')}>{copied === 'address' ? 'Address copied' : 'Copy the mail address'}</button></p>
           </section>
         ) : (
-          <section className={s.wall} aria-labelledby="work-title" style={{ '--open': open } as CSSProperties}>
+          <section className={s.wall} aria-labelledby="work-title" data-dealt={dealt || undefined} style={{ '--open': open } as CSSProperties}>
             <div className={s.intro}>
               <h1 id="work-title">Brands, packages and posters from Paramaribo</h1>
               <p>Pull a sheet from the stack.</p>
@@ -132,7 +148,7 @@ export default function StudioVibePage() {
                   onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) setOpen(i) }}
                   onClick={(event) => {
                     // By finger on a wide screen the first tap pulls the sheet out, the second opens it.
-                    if (open !== i && matchMedia('(min-width: 60rem)').matches) { event.preventDefault(); event.nativeEvent.stopImmediatePropagation(); setOpen(i) } else travel(event, item.id)
+                    if (open !== i && matchMedia('(min-width: 60rem)').matches) { event.preventDefault(); event.nativeEvent.stopImmediatePropagation(); setOpen(i) }
                   }}>
                   <h2>{item.name}</h2>
                   <span className={s.shot} data-shot><Image src={item.image} alt="" fill sizes="(min-width: 60rem) 60vw, 100vw" loading="eager" /></span>

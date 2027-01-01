@@ -12,11 +12,14 @@ import type { ReactNode } from 'react'
 export function Reveal({
   children,
   delay = 0,
+  tilt = 0,
   className,
   as = 'div',
 }: {
   children: ReactNode
   delay?: number
+  /** Degrees it lies askew before it is put down straight, for things that are paper. */
+  tilt?: number
   className?: string
   as?: 'div' | 'li' | 'section' | 'figure'
 }) {
@@ -26,10 +29,10 @@ export function Reveal({
     <Tag
       data-reveal=""
       className={className}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: tilt ? 56 : 24, rotate: tilt }}
+      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
       viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-      transition={{ duration: 0.7, delay, ease: [0.2, 0.7, 0.1, 1] }}
+      transition={{ duration: tilt ? 0.95 : 0.7, delay, ease: [0.2, 0.7, 0.1, 1] }}
     >
       {children}
     </Tag>

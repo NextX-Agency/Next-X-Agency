@@ -44,6 +44,7 @@
 .choose fieldset { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .choose legend { margin-bottom: 0.5rem; font-size: 1.25rem; font-weight: 700; }
 .choose button { min-height: 2.875rem; padding: 0 1.1rem; font-size: 1.125rem; font-weight: 700; box-shadow: inset 0 0 0 2px var(--fg); }
+.choose button { transition: background 0.25s, color 0.25s, box-shadow 0.25s; }
 .choose button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
 .choose .swatch { box-shadow: 0 0 0 2px var(--fg); margin: 2px; }
 .choose .swatch[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px var(--fg); z-index: 1; }
@@ -65,12 +66,13 @@
 .steps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-bottom: 0.75rem; }
 .steps span { grid-column: 1 / -1; font-weight: 700; }
 .steps button { min-height: 3rem; background: rgb(255 255 255 / 0.16); }
+.steps button { box-shadow: inset 0 0 0 0 #fff; transition: background 0.2s, box-shadow 0.35s; }
 .steps button[aria-pressed='true'] { background: var(--c); }
-.steps button[data-now] { box-shadow: inset 0 0 0 3px #fff; }
+.steps button[data-now] { box-shadow: inset 0 0 0 3px #fff; transition-duration: 0.2s, 0s; }
 .beat .steps :focus-visible, .play:focus-visible { outline-color: #fff; outline-offset: 2px; }
 .play { min-height: 3.25rem; margin-top: 0.75rem; padding: 0 1.6rem; background: #fff; color: #0d1c8c; font-size: 1.125rem; font-weight: 700; }
-.mark { opacity: 0; transition: opacity 0.15s; }
-.mark[data-on='true'] { opacity: 1; }
+.mark { opacity: 0; transform: scaleY(0.2); transform-box: fill-box; transform-origin: 50% 100%; transition: opacity 0.25s, transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.mark[data-on='true'] { opacity: 1; transform: none; }
 .contents { display: grid; gap: 1.5rem 5rem; align-items: center; padding: 0 var(--gutter) clamp(3rem, 7vw, 6rem); }
 .contents > p { font-size: clamp(14rem, 44vw, 40rem); font-weight: 700; line-height: 0.74; letter-spacing: -0.08em; margin-left: -0.05em; padding: 0.04em 0; }
 .contents li { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: 0.75rem 0; font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.15; }
@@ -119,11 +121,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sheet { transition: transform 0.7s cubic-bezier(0.3, 0.8, 0.1, 1); }
+  /* The sheet you pull moves first; the ones it drags along follow a moment later, the further the later. */
+  .sheet { --far: max(var(--i) - var(--open), var(--open) - var(--i)); transition: transform 0.75s calc(var(--far) * 0.025s) cubic-bezier(0.3, 0.8, 0.1, 1); }
+  /* A drum that is struck jumps at once and then rings out. */
+  .mark[data-hit] { transform: scale(1.14); transition-duration: 0.05s; }
+  .letter span { animation: ink 0.5s; }
+  @keyframes ink { from { opacity: 0; } }
   .carton { transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.1, 1); }
   .carton:hover { transform: translateY(-14px); }
   @media (min-width: 60rem) {
     .sheet { animation: deal 0.9s calc(var(--i) * 0.06s) cubic-bezier(0.2, 0.8, 0.1, 1) backwards; }
+    .wall[data-dealt] .sheet { animation: none; }
     @keyframes deal { from { transform: translate3d(100cqw, 0, 0); } }
     .shot img { scale: 1.12; transition: scale 1.1s cubic-bezier(0.2, 0.7, 0.1, 1); }
     .sheet[data-open] .shot img { scale: 1; }

@@ -62,7 +62,7 @@ export function SpecialtyTiles({ base = '/services' }: { base?: string }) {
         // The design tile takes the colours of the work it shows, so the posts sit on their own backdrop.
         const tone = specialty.id === 'branding-design' && designProject ? designProject.tone : tones[specialty.id]
         return (
-          <Reveal key={specialty.id} delay={i * 0.08}>
+          <Reveal key={specialty.id} delay={i * 0.08} tilt={i % 2 ? 3 : -3}>
           <Link
             href={`${base}#${specialty.id}`}
             className="nx-tile"

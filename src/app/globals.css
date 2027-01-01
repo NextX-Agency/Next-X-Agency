@@ -185,7 +185,7 @@ p {
   margin-top: 2rem;
 }
 
-/* A linked section lands with its own colour under the bar; its padding keeps the title clear of the section bar. */
+/* A linked section lands with its own colour right under the header. */
 @media (min-width: 48rem) {
   .nx-anchor {
     scroll-margin-top: -2rem;
@@ -891,7 +891,7 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-identity-chips span { height: clamp(2.25rem, 4.5vw, 3.75rem); border-radius: var(--r-pill); }
 
 /* ---------- Design & marketing band ---------- */
-.nx-campaigns { overflow: hidden; padding-block: var(--section); background: var(--bg); }
+.nx-campaigns { overflow: clip; padding-block: var(--section); background: var(--bg); }
 .nx-campaigns-title { max-width: 12ch; }
 .nx-campaigns-kinds { display: flex; flex-wrap: wrap; gap: .35rem .75rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
 /* A list of what we make, not controls: plain words, so they are not mistaken for the filter chips. */
@@ -915,7 +915,8 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 /* ---------- Conceptlab strip ---------- */
 .nx-marquee { overflow: hidden; }
 .nx-marquee-track { display: flex; gap: .75rem; width: max-content; animation: nx-marquee 70s linear infinite; }
-.nx-marquee:hover .nx-marquee-track, .nx-marquee:focus-within .nx-marquee-track, .nx-marquee[data-paused='true'] .nx-marquee-track { animation-play-state: paused; }
+/* useStrip slows a strip down instead of stopping it dead; this is the page without it. */
+.nx-marquee:not([data-live]):is(:hover, :focus-within) .nx-marquee-track { animation-play-state: paused; }
 .nx-marquee-item { position: relative; display: block; flex: none; width: clamp(17rem, 31vw, 28rem); }
 .nx-marquee-media { position: relative; display: block; overflow: hidden; border-radius: var(--r-md); aspect-ratio: 16 / 10; background: var(--bg-2); }
 .nx-marquee-media .nx-label { left: auto; right: .75rem; }
@@ -977,15 +978,6 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
   .nx-fold-paper { transform: none !important; }
 }
 
-/* ---------- Bar that follows a long page ---------- */
-.nx-section-nav { position: sticky; top: calc(var(--nav-h) + .5rem); z-index: 40; display: flex; justify-content: center; height: 0; padding-inline: var(--gutter); }
-.nx-section-nav ul { position: relative; display: flex; align-self: flex-start; max-width: 100%; padding: .25rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: var(--r-pill); background: var(--ink-2); box-shadow: 0 0 0 1px rgba(242, 240, 235, .16), 0 16px 34px -14px rgba(14, 13, 12, .6); }
-.nx-section-nav ul::-webkit-scrollbar { display: none; }
-.nx-section-nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: var(--r-pill); color: #cbc5bc; font-size: .9375rem; font-weight: 600; white-space: nowrap; transition: background-color var(--t-base) var(--ease), color var(--t-base) var(--ease); }
-.nx-section-nav a:hover { color: #fff; }
-.nx-section-nav a:focus-visible { outline-color: var(--paper); outline-offset: -4px; }
-.nx-section-nav a.is-active { background: var(--paper); color: var(--ink); }
-
 /* ---------- Names of the businesses we worked for ---------- */
 .nx-clients { padding-block: 1.25rem 2.5rem; overflow: clip; }
 .nx-clients .nx-marquee-track { gap: clamp(2rem, 4vw, 4rem); animation: nx-clients 60s linear infinite; }
@@ -1038,6 +1030,16 @@ main > [data-theme='dark']:not(.nx-stage) { box-shadow: 0 1px 0 var(--bg), 0 -1p
 .nx-price-more::after { content: '+'; font-size: 1.2em; line-height: 1; transition: transform var(--t-base) var(--ease); }
 .nx-price[open] .nx-price-more::after { transform: rotate(45deg); }
 .nx-price-body { padding: 0 1.5rem 1.5rem; }
+/* Details unfold: the row grows from nothing and the text comes up with it. Browsers without ::details-content open at once. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(::details-content) {
+    :is(.nx-price, .nx-fine)::details-content { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 520ms var(--ease), opacity 380ms var(--ease), content-visibility 520ms allow-discrete; }
+    :is(.nx-price, .nx-fine)[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
+    :is(.nx-price, .nx-fine) > :not(summary) { min-height: 0; overflow: clip; transition: padding 520ms var(--ease), margin 520ms var(--ease); }
+    /* Grid rows cannot shrink below padding and margins, so those go to nothing too. */
+    :is(.nx-price, .nx-fine):not([open]) > :not(summary) { padding-block: 0; margin-block: 0; }
+  }
+}
 .nx-dots { display: grid; gap: .6rem; font-size: clamp(1rem, .95rem + .2vw, 1.0625rem); }
 .nx-dots li { display: flex; gap: .7rem; }
 .nx-dots li::before { content: ''; flex: none; width: .45rem; height: .45rem; border-radius: var(--r-pill); margin-top: .55em; background: var(--accent); }
@@ -1260,9 +1262,39 @@ body:has(> #nexa) .nx-to-top { bottom: calc(clamp(1rem, 2.5vw, 2rem) + 4.25rem);
     @keyframes nx-fan-open { from { translate: calc(var(--o) * var(--step) * -.86) calc(var(--d) * 5%); } }
     .nx-fan:not(.nx-fan-hero) .nx-fan-pose { animation: nx-fan-open linear both; animation-timeline: view(); animation-range: entry 10% cover 38%; }
 
+    /* Posts and screens start on one pile and are dealt out, on every screen: a phone has no hover to do it. */
+    @keyframes nx-deal { from { translate: var(--deal, 0 0); rotate: var(--deal-turn, 0deg); } }
+    :is(.nx-tile-post, .nx-tile-shot, .nx-tile-brand-a, .nx-tile-brand-b, .nx-feed > *, .nx-action-cards img, .nx-stage-phone > *) { animation: nx-deal linear both; animation-timeline: view(); animation-range: entry 10% cover 42%; }
+    .nx-tile-post-a { --deal: 52% -4%; --deal-turn: 11deg; }
+    .nx-tile-post-b { --deal: -34% 8%; --deal-turn: -8deg; }
+    .nx-tile-shot-a, .nx-tile-brand-a { --deal: 22% 10%; --deal-turn: 7deg; }
+    .nx-tile-shot-b, .nx-tile-brand-b { --deal: -46% -10%; --deal-turn: -9deg; }
+    .nx-feed-a { --deal: 92% -6%; --deal-turn: 7deg; }
+    .nx-feed-c { --deal: -88% -10%; --deal-turn: -7deg; }
+    .nx-action-cards img { --deal: 34% 12%; --deal-turn: 9deg; }
+    .nx-action-cards img + img { --deal: -34% -12%; --deal-turn: -8deg; }
+    /* The phone slides out from behind the site it belongs to. */
+    .nx-stage-phone > * { --deal: -70% 8%; --deal-turn: -7deg; }
+    .nx-stage-flip .nx-stage-phone > * { --deal: 70% 8%; --deal-turn: 7deg; }
+
     /* Small layers in front travel further than what is behind them. */
     @keyframes nx-near { from { translate: 0 2.5rem; } to { translate: 0 -2.5rem; } }
     .nx-tile-visual, .nx-subscriptions-price { animation: nx-near linear both; animation-timeline: view(); }
   }
 }
 
+/* ---------- From page to page ----------
+   The next page comes up as a sheet over the last one. The header stays where it is, and a piece of
+   work that is on both pages travels to its new place (<ViewTransition> in SiteHeader and WorkMorph).
+   Only between pages of the site itself: the concept demos have their own. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(main#main)::view-transition-old(root) { animation: nx-sheet-under 560ms var(--ease) both; }
+  :root:has(main#main)::view-transition-new(root) { animation: nx-sheet-over 560ms var(--ease) both; mix-blend-mode: normal; }
+  :root:has(main#main)::view-transition-group(.nx-work) { animation-duration: 620ms; animation-timing-function: var(--ease); z-index: 1; }
+  :root:has(main#main)::view-transition-group(nx-header) { z-index: 2; }
+}
+@keyframes nx-sheet-under { to { opacity: .45; translate: 0 -4vh; } }
+@keyframes nx-sheet-over { from { translate: 0 100vh; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

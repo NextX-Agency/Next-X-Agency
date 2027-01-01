@@ -1,10 +1,12 @@
 'use client'
 
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import Image from 'next/image'
 import { useState } from 'react'
 import { DemoOutro } from '../_components/DemoOutro'
 import { SavanaMark } from '../_components/SavanaMark'
 import { Construction } from './Construction'
+import { Sign } from './Sign'
 import s from './savana.module.css'
 
 const colours = [
@@ -46,7 +48,10 @@ export default function SavanaBrandPage() {
   const [copied, setCopied] = useState('')
   const [failed, setFailed] = useState(false)
   const [words, setWords] = useState(line)
-  const [stamps, setStamps] = useState(6)
+  // The stamps that were already there, so new ones land one after the other.
+  const [card, setCard] = useState({ had: 6, stamps: 6 })
+  const { had, stamps } = card
+  const stamp = (to: number) => setCard({ had: stamps, stamps: to })
   const colour = colours[ground]
   const count = words.trim().split(/\s+/).filter(Boolean).length
 
@@ -75,8 +80,12 @@ export default function SavanaBrandPage() {
 
         <section id="logo" className={s.logoLab} style={{ background: colour.hex, color: colour.fg }}>
           <div className={s.stage}>
-            {lockup !== 'Name' && <SavanaMark />}
-            {lockup !== 'Mark' && <b>Savana</b>}
+            <MotionConfig reducedMotion="user" transition={{ duration: 0.5, ease: [0.3, 0.7, 0.1, 1] }}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                {lockup !== 'Name' && <motion.span key="mark" layout="position" layoutDependency={lockup} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><SavanaMark /></motion.span>}
+                {lockup !== 'Mark' && <motion.b key="name" layout="position" layoutDependency={lockup} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Savana</motion.b>}
+              </AnimatePresence>
+            </MotionConfig>
           </div>
           <div className={s.controls}>
             <h2>Try it on every colour</h2>
@@ -120,7 +129,7 @@ export default function SavanaBrandPage() {
             <button key={item.name} type="button" style={{ background: item.hex, color: item.fg, flexGrow: item.share }} aria-label={`Copy ${item.name}, ${item.hex}`}
               onClick={() => { navigator.clipboard?.writeText(item.hex).then(() => setCopied(item.hex), () => setCopied('')) }}>
               <b>{item.name}</b>
-              <span>{copied === item.hex ? 'Copied' : item.hex}</span>
+              <span key={String(copied === item.hex)}>{copied === item.hex ? 'Copied' : item.hex}</span>
               <span>{item.share}% of the brand. {item.use}.</span>
             </button>
           ))}
@@ -166,15 +175,15 @@ export default function SavanaBrandPage() {
               <div className={s.controls}><h2>To go</h2>{grounds('Colour of the cup')}</div>
             </div>
             <div className={s.street}>
-              <div className={s.sign}><i /><i /><div><SavanaMark /><b>Savana</b><span>Coffee, roasted here</span></div></div>
+              <Sign />
             </div>
             <div className={s.loyalty}>
               <div className={s.stamps} role="group" aria-label="Loyalty card, ten coffees">
                 {Array.from({ length: 10 }, (_, index) => (
-                  <button key={index} type="button" aria-label={`Coffee ${index + 1}`} aria-pressed={index < stamps} onClick={() => setStamps(index + 1 === stamps ? index : index + 1)}><SavanaMark /></button>
+                  <button key={index} type="button" aria-label={`Coffee ${index + 1}`} aria-pressed={index < stamps} style={{ '--wait': Math.max(0, index - had) } as React.CSSProperties} onClick={() => stamp(index + 1 === stamps ? index : index + 1)}><SavanaMark /></button>
                 ))}
               </div>
-              <p aria-live="polite"><b>{stamps === 10 ? 'This one is ours.' : stamps === 9 ? 'The next one is free.' : 'The tenth is ours.'}</b>{stamps === 10 ? <button type="button" onClick={() => setStamps(0)}>Take a new card</button> : 'Tap a cup to stamp the card.'}</p>
+              <p aria-live="polite"><b>{stamps === 10 ? 'This one is ours.' : stamps === 9 ? 'The next one is free.' : 'The tenth is ours.'}</b>{stamps === 10 ? <button type="button" onClick={() => stamp(0)}>Take a new card</button> : 'Tap a cup to stamp the card.'}</p>
             </div>
             <div className={s.invite}><SavanaMark /><p><b>Sip, guess, win a bag</b>Saturday tasting, 10:00<br />Saramaccastraat 00</p></div>
           </div>

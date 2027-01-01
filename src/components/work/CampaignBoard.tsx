@@ -41,7 +41,7 @@ export function CampaignBoard({ sets }: { sets: ProjectSet[] }) {
                 {/* Rows of three or four, whichever leaves no gap in the last row. */}
                 <div className="nx-wall" data-cols={set.images.length % 4 === 0 ? 4 : 3}>
                   {set.images.map((image, i) => (
-                    <Reveal key={image.src} delay={(i % 4) * 0.06}>
+                    <Reveal key={image.src} delay={(i % 4) * 0.06} tilt={i % 2 ? 4 : -4}>
                       {piece(image, offsets[s] + i, '(min-width: 64rem) 22vw, (min-width: 40rem) 30vw, 46vw')}
                     </Reveal>
                   ))}
@@ -50,7 +50,7 @@ export function CampaignBoard({ sets }: { sets: ProjectSet[] }) {
             ) : (
               <>
                 <div className="nx-spread">
-                  <Reveal className="nx-spread-lead">
+                  <Reveal className="nx-spread-lead" tilt={-2}>
                     {piece(lead, offsets[s], '(min-width: 48rem) 62vw, 100vw')}
                   </Reveal>
                   <Reveal className="nx-spread-copy" delay={0.08}>
@@ -61,7 +61,7 @@ export function CampaignBoard({ sets }: { sets: ProjectSet[] }) {
                 {rest.length > 0 && (
                   <div className="nx-spread-row">
                     {rest.map((image, i) => (
-                      <Reveal key={image.src} delay={i * 0.06}>
+                      <Reveal key={image.src} delay={i * 0.06} tilt={i % 2 ? 3 : -3}>
                         {piece(image, offsets[s] + 1 + i, '(min-width: 48rem) 30vw, 100vw')}
                       </Reveal>
                     ))}

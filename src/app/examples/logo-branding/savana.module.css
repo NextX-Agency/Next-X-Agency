@@ -34,7 +34,8 @@
 .steps li b { display: block; font-size: 1.1875rem; font-weight: 800; }
 
 .logoLab { overflow: hidden; }
-.stage { display: flex; align-items: center; justify-content: center; gap: 0.18em; min-height: clamp(16rem, 40vw, 34rem); font-size: clamp(4rem, 15vw, 14rem); }
+.stage { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.18em; min-height: clamp(16rem, 40vw, 34rem); font-size: clamp(4rem, 15vw, 14rem); }
+.stage span { display: flex; }
 .stage svg { width: 0.72em; }
 .stage b { line-height: 1; letter-spacing: -0.04em; }
 .controls { display: grid; gap: 1rem 3rem; align-content: start; padding: 0 var(--gutter) 2.5rem; }
@@ -164,13 +165,24 @@
 @media (prefers-reduced-motion: no-preference) {
   .sun { animation: sunrise 1.8s cubic-bezier(0.2, 0.6, 0.15, 1) backwards; }
   @keyframes sunrise { from { transform: translateY(72%); } }
-  .stamps button[aria-pressed='true'] svg { animation: stamp 0.25s cubic-bezier(0.3, 0, 0.2, 1); }
-  @keyframes stamp { from { transform: scale(1.7) rotate(var(--tilt, -5deg)); opacity: 0; } }
-  .sign:hover { animation: swing 2.6s ease-in-out; }
-  @keyframes swing { 15% { transform: rotate(3deg); } 40% { transform: rotate(-2.1deg); } 65% { transform: rotate(1.1deg); } 85% { transform: rotate(-0.4deg); } }
+  .logoLab { transition: background-color 0.6s, color 0.6s; }
+  .takeaway > svg > :is(path, text) { transition: fill 0.6s; }
+  .takeaway > svg > g { transition: color 0.6s; }
+  .controls button, .steps li button { transition: background-color 0.25s, border-color 0.25s; }
+  .colours span:nth-child(2) { animation: swap 0.35s cubic-bezier(0.2, 0.7, 0.1, 1); }
+  @keyframes swap { from { transform: translateY(0.5rem); opacity: 0; } }
+  /* The stamp comes down fast and lifts off slowly; several land one after the other, each on its own faint cup. */
+  .stamps svg { transition: opacity 0.3s, color 0.3s, transform 0.3s; }
+  .stamps button[aria-pressed='true'] svg { transition: none; animation: stamp 0.42s calc(var(--wait) * 110ms) backwards; }
+  @keyframes stamp {
+    from { transform: none; opacity: 0.16; color: var(--forest); animation-timing-function: step-end; }
+    1% { transform: scale(1.8) rotate(calc(var(--tilt, -5deg) * 2.5)); opacity: 0; color: var(--cherry); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+    45% { transform: scale(0.95) rotate(var(--tilt, -5deg)); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1); }
+  }
   @supports (animation-timeline: view()) {
-    .sign { animation: sway linear both; animation-timeline: view(); }
-    @keyframes sway { from { transform: rotate(-5deg); } 50% { transform: rotate(2.5deg); } to { transform: rotate(-2deg); } }
+    /* rotate, because a push swings the same sign through transform. */
+    .sign { animation: sway ease-in-out both; animation-timeline: view(); }
+    @keyframes sway { from { rotate: -5deg; } 50% { rotate: 2.5deg; } to { rotate: -2deg; } }
     .mood img { animation: open linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
     @keyframes open { from { transform: scale(1.18); } }
   }

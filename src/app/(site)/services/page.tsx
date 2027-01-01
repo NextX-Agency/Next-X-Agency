@@ -9,7 +9,6 @@ import { softwareKinds } from '@/content/software'
 import { PaperAdvice } from '@/components/PaperAdvice'
 import { PaperFold } from '@/components/PaperFold'
 import { PriceBuilder } from '@/components/PriceBuilder'
-import { SectionNav } from '@/components/SectionNav'
 import { SpecialtyTiles } from '@/components/SpecialtyTiles'
 import { questions } from '@/content/questions'
 import { ProjectMini } from '@/components/work/ProjectShowcase'
@@ -47,13 +46,6 @@ const designProjects = projects.filter((project) => project.fan?.length)
 /** Client posts for the marketing section: the strip above it already shows the event campaign. */
 const marketingFeed = projects.filter((project) => project.presentation === 'marketing' && project.fan?.length).slice(0, 3).map((project) => project.fan![2])
 const designKinds = ['Logos', 'Brand identities', 'Social posts', 'Event campaigns', 'Flyers & posters', 'Tickets', 'Merch']
-
-const sections = [
-  ...specialties.map(({ id, word }) => ({ id, label: word })),
-  { id: 'more-services', label: 'Add-ons' },
-  { id: 'add-it-up', label: 'Your price' },
-  { id: 'questions', label: 'Questions' },
-]
 
 const questionsLd = {
   '@context': 'https://schema.org',
@@ -100,7 +92,7 @@ function PriceTile({ service }: { service: Service }) {
 
 function PriceGroup({ group, columns = 3, titled = true }: { group: ServiceCategory; columns?: 3 | 4; titled?: boolean }) {
   return (
-    <section id={group.id} aria-labelledby={`${group.id}-title`} className="scroll-mt-14">
+    <section id={group.id} aria-labelledby={`${group.id}-title`}>
       <h3 id={`${group.id}-title`} className={titled ? 't-h2 mb-8' : 'sr-only'}>{group.title}</h3>
       <div className={`nx-prices nx-prices-${columns}`}>{group.services.map((service) => <PriceTile key={service.id} service={service} />)}</div>
       {group.terms && (
@@ -125,8 +117,6 @@ export default function ServicesPage() {
         </div>
         <div className="wrap"><PaperAdvice /></div>
       </header>
-
-      <SectionNav sections={sections} label="On this page" />
 
       {/* Design */}
       <section id={design.id} className="section nx-anchor" aria-labelledby="design-title">
@@ -233,7 +223,7 @@ export default function ServicesPage() {
             <div>
               <PriceGroup group={subscriptions} columns={4} />
             </div>
-            <div id="one-off-projects" className="scroll-mt-14"><PriceGroup group={websites} columns={4} /></div>
+            <div id="one-off-projects"><PriceGroup group={websites} columns={4} /></div>
             <PriceGroup group={webshops} />
             <div className="grid-12 items-center gap-y-8">
               <div className="col-span-4 md:col-span-5">

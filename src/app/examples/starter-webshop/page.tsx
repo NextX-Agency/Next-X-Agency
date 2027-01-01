@@ -1,6 +1,8 @@
 'use client'
 
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { DemoOutro } from '../_components/DemoOutro'
 import { openDemoPage, useDemoPage } from '../_components/useDemoPage'
 import { Dyed, Paint, useDip } from './Dyed'
@@ -11,6 +13,8 @@ import s from './bloom.module.css'
 const kinds = ['Everything', 'Dresses', 'Tops and trousers', 'Extras']
 const measures = [['S', '84 to 88', '66 to 70', '92 to 96'], ['M', '89 to 94', '71 to 76', '97 to 102'], ['L', '95 to 101', '77 to 83', '103 to 109'], ['XL', '102 to 109', '84 to 91', '110 to 117']]
 const emptyBag: Line[] = []
+/** The pieces that stay walk to their new place on the wall. */
+const WALK = '::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .7, .1, 1); }'
 type Order = { lines: Line[]; deliver: boolean; name: string }
 const noOrder: Order | null = null
 
@@ -34,25 +38,25 @@ function Thumb({ line }: { line: Line }) {
 /** She stands in front of the headline; a new colour rises through the dress and the letters together. */
 function Hero({ colour, onPick }: { colour: Colour; onPick: (colour: Colour) => void }) {
   const dress = products[0]
-  const { now, before, wet } = useDip(colour)
+  const { dry, wet } = useDip(colour)
   const [ready, setReady] = useState(false)
   const stand = useCallback(() => setReady(true), [])
   const words = <><span>Dressed for</span> <span><span>thirty</span> <span>degrees</span></span></>
   return (
     <section className={s.hero}>
-      <div className={s.scene} style={{ color: before.ink }}>
+      <div className={s.scene} style={{ color: dry.ink }}>
         <h1>{words}</h1>
         <div className={s.model} data-ready={ready}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the same file the canvas reads, so it is fetched once */}
           <img src={dress.image} alt="Woman in a wide linen dress with her hands in the pockets" width="428" height="428" fetchPriority="high" />
-          <Paint key={before.hex} product={dress} colour={before} cut onReady={stand} />
+          <Paint key={dry.hex} product={dress} colour={dry} cut onReady={stand} />
         </div>
       </div>
-      {wet && (
-        <div key={now.hex} className={s.dip} style={{ color: now.ink }} aria-hidden="true">
-          <div><div className={s.scene}><p>{words}</p><div className={s.model} data-ready="true"><Paint product={dress} colour={now} cut /></div></div></div>
+      {wet.map((dye, i) => (
+        <div key={`${i} ${dye.hex}`} className={s.dip} style={{ color: dye.ink }} aria-hidden="true">
+          <div><div className={s.scene}><p>{words}</p><div className={s.model} data-ready="true"><Paint product={dress} colour={dye} cut /></div></div></div>
         </div>
-      )}
+      ))}
       <Swatches product={dress} value={colour} onPick={onPick} named />
       <div className={s.heroBuy}>
         <p>{dress.name} <b>{srd(dress.price)}</b></p>
@@ -74,6 +78,7 @@ export default function BloomPage() {
   const [form, setForm] = useState({ name: '', phone: '', address: '', deliver: false })
   const sizesRef = useRef<HTMLDivElement>(null)
   const jump = useRef('')
+  const move = { duration: useReducedMotion() ? 0 : 0.4, ease: [0.2, 0.7, 0.1, 1] as const }
 
   const product = products.find((item) => item.id === page)
   const colourOf = (item: Product) => picked[item.id] ?? item.colours[0]
@@ -83,6 +88,14 @@ export default function BloomPage() {
   const total = bagTotal(bag)
   const count = bag.reduce((sum, line) => sum + line.count, 0)
   const field = (name: 'name' | 'phone' | 'address') => ({ value: form[name], onChange: (event: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [name]: event.target.value }) })
+
+  const filter = (item: string) => {
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return setKind(item)
+    // Named only while they walk, so leaving the demo does not pick the pieces up as well.
+    const name = (on: boolean) => document.querySelectorAll<HTMLElement>('[data-piece]').forEach((piece) => { piece.style.viewTransitionName = on ? `piece-${piece.dataset.piece}` : '' })
+    name(true)
+    document.startViewTransition(() => { flushSync(() => setKind(item)); name(true) }).finished.finally(() => name(false))
+  }
 
   // "#shop" is a place on the home page; from another page it has to exist first.
   useEffect(() => {
@@ -116,6 +129,7 @@ export default function BloomPage() {
         jump.current = href && !href.startsWith('#/') && page !== 'home' ? href.slice(1) : ''
       }}
     >
+      <style>{WALK}</style>
       <div>
         <header className={s.header}>
           <a href="#/home" className={s.logo}>Bloom</a>
@@ -150,14 +164,14 @@ export default function BloomPage() {
                   {product.sizes.length > 1 && (
                     <details>
                       <summary>Which size am I?</summary>
-                      <table>
+                      <div><table>
                         <thead><tr><th scope="col">In cm</th><th scope="col">Bust</th><th scope="col">Waist</th><th scope="col">Hips</th></tr></thead>
                         <tbody>{measures.filter(([name]) => product.sizes.includes(name)).map(([name, ...rest]) => <tr key={name}><th scope="row">{name}</th>{rest.map((value) => <td key={value}>{value}</td>)}</tr>)}</tbody>
                       </table>
-                      <p>In between? Take the smaller one, our cut is wide.</p>
+                      <p>In between? Take the smaller one, our cut is wide.</p></div>
                     </details>
                   )}
-                  <details><summary>Fabric and washing</summary><p>{product.fabric}</p></details>
+                  <details><summary>Fabric and washing</summary><div><p>{product.fabric}</p></div></details>
                 </div>
               </div>
               <section className={s.with} aria-labelledby="with">
@@ -173,10 +187,10 @@ export default function BloomPage() {
               {bag.length === 0 ? <div><p>Nothing in here yet. The linen dress is a good start.</p><a href="#/linen-dress" className={s.primary}>Look at the dress</a></div> : (
                 <>
                   <ul className={s.lines}>
-                    {bag.map((line) => {
+                    <AnimatePresence initial={false}>{bag.map((line) => {
                       const item = findProduct(line.id)
                       return (
-                        <li key={line.id + line.colour + line.size}>
+                        <motion.li key={line.id + line.colour + line.size} className={s.fold} initial={false} animate={{ gridTemplateRows: '1fr', opacity: 1 }} exit={{ gridTemplateRows: '0fr', opacity: 0 }} transition={move}><div><div className={s.line}>
                           <a href={`#/${line.id}`} aria-label={`See the ${item.name.toLowerCase()}`}><Thumb line={line} /></a>
                           <div><h2>{item.name}</h2><p>{line.colour}{item.sizes.length > 1 && `, size ${line.size}`}</p><b>{srd(item.price * line.count)}</b></div>
                           <div className={s.count}>
@@ -185,9 +199,9 @@ export default function BloomPage() {
                             <button type="button" aria-label={`One more ${item.name}`} onClick={() => setBag(changeBag(bag, line, 1))}>+</button>
                             <button type="button" className={s.back} aria-label={`Remove ${item.name}`} onClick={() => setBag(changeBag(bag, line, -line.count))}>Remove</button>
                           </div>
-                        </li>
+                        </div></div></motion.li>
                       )
-                    })}
+                    })}</AnimatePresence>
                   </ul>
                   <div className={s.sum}>
                     <p className={s.total}>Together <b>{srd(total)}</b></p>
@@ -229,7 +243,7 @@ export default function BloomPage() {
               <h1>Thank you, {order.name}</h1>
               <div>
                 <p>Your order is set aside. Transfer the amount and we {order.deliver ? 'bring it to you' : 'have it ready in the shop'} the day the money is in.</p>
-                <ul className={s.lines}>{order.lines.map((line) => <li key={line.id + line.colour + line.size}><Thumb line={line} /><div><h2>{line.count} × {findProduct(line.id).name}</h2><p>{line.colour}{line.size !== 'One size' && `, size ${line.size}`}</p></div></li>)}</ul>
+                <ul className={s.lines}>{order.lines.map((line) => <li key={line.id + line.colour + line.size} className={s.line}><Thumb line={line} /><div><h2>{line.count} × {findProduct(line.id).name}</h2><p>{line.colour}{line.size !== 'One size' && `, size ${line.size}`}</p></div></li>)}</ul>
               </div>
               <div className={s.sum}>
                 <dl>
@@ -253,7 +267,7 @@ export default function BloomPage() {
                 <div className={s.shopHead}>
                   <h2>Pick your piece, then dye it</h2>
                   <div role="group" aria-label="Filter by kind">
-                    {kinds.map((item) => <button key={item} type="button" aria-pressed={kind === item} onClick={() => setKind(item)}>{item}</button>)}
+                    {kinds.map((item) => <button key={item} type="button" aria-pressed={kind === item} onClick={() => filter(item)}>{item}</button>)}
                   </div>
                 </div>
                 <ul className={s.wall}>
@@ -294,13 +308,13 @@ export default function BloomPage() {
       <DemoOutro />
 
       <div role="status" className={s.added}>
-        {added && (product || page === 'home') && (
-          <div key={count}>
-            <Thumb line={added} />
-            <p><b>In your bag</b>{added.colour}{added.size !== 'One size' && `, ${added.size}`}</p>
+        <AnimatePresence>{added && (product || page === 'home') && (
+          <motion.div key="added" initial={false} animate={{ y: '0%' }} exit={{ y: '130%' }} transition={move}>
+            <Thumb key={added.id} line={added} />
+            <p key={count}><b>In your bag</b>{added.colour}{added.size !== 'One size' && `, ${added.size}`}</p>
             <a href="#/bag" className={s.primary}>View bag</a>
-          </div>
-        )}
+          </motion.div>
+        )}</AnimatePresence>
       </div>
     </div>
   )

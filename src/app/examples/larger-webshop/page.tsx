@@ -1,5 +1,6 @@
 'use client'
 
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import Image from 'next/image'
 import { useState } from 'react'
 import { DemoOutro } from '../_components/DemoOutro'
@@ -8,6 +9,7 @@ import { useStored } from '../_components/useStored'
 import { findProduct, kinds, matches, products, showSpec, srd, topPrice, type Product } from './catalogue'
 import { Compare } from './Compare'
 import { PriceBoard } from './PriceBoard'
+import { Roll } from './Roll'
 import s from './techmart.module.css'
 
 /** You cannot buy more than there is; what is on order has no shelf to empty. */
@@ -21,18 +23,21 @@ const noCart: Record<string, number> = {}
 const noOrders: Order[] = []
 const noCompare: string[] = []
 
-const Price = ({ amount, was }: { amount: number; was?: number }) => (
-  <p className={s.price} data-sale={Boolean(was)}><small>SRD</small>{srd(amount)}{was && <s>{srd(was)}</s>}</p>
+const Price = ({ amount, was, rolls }: { amount: number; was?: number; rolls?: boolean }) => (
+  <p className={s.price} data-sale={Boolean(was)}><small>SRD</small>{rolls ? <Roll amount={amount} /> : srd(amount)}{was && <s>{srd(was)}</s>}</p>
 )
 
 /** The button becomes the counter, so the shelf itself shows what is already in the cart. */
 function Buy({ item, count, onChange, big }: { item: Product; count: number; onChange: (count: number) => void; big?: boolean }) {
-  if (!count) return <button type="button" className={big ? s.primary : s.add} onClick={() => onChange(1)} aria-label={`Add ${item.name} to cart`}>{item.stock ? 'Add to cart' : 'Order for me'}</button>
+  // Only a tap opens or closes the counter; one that was already in the cart is simply there.
+  const [tapped, setTapped] = useState(false)
+  const change = (next: number) => { setTapped(true); onChange(next) }
+  if (!count) return <button type="button" className={big ? s.primary : s.add} data-back={tapped} onClick={() => change(1)} aria-label={`Add ${item.name} to cart`}>{item.stock ? 'Add to cart' : 'Order for me'}</button>
   return (
-    <div className={s.stepper} role="group" aria-label={`${item.name} in your cart`}>
-      <button type="button" aria-label="One less" onClick={() => onChange(count - 1)}>−</button>
-      <span aria-live="polite" key={count}>{count}</span>
-      <button type="button" aria-label="One more" disabled={count >= most(item)} onClick={() => onChange(count + 1)}>+</button>
+    <div className={s.stepper} data-new={tapped} role="group" aria-label={`${item.name} in your cart`}>
+      <button type="button" aria-label="One less" onClick={() => change(count - 1)}>−</button>
+      <span aria-live="polite"><Roll amount={count} /></span>
+      <button type="button" aria-label="One more" disabled={count >= most(item)} onClick={() => change(count + 1)}>+</button>
     </div>
   )
 }
@@ -56,6 +61,7 @@ export default function TechMartPage() {
   const list = products
     .filter((item) => (!picked.length || picked.includes(item.kind)) && (!inStock || item.stock > 0) && item.price <= max && matches(item, search))
     .sort((a, b) => (sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : 0))
+  const shelf = list.map((item) => item.id).join()
   const product = products.find((item) => page === `product/${item.id}`)
   const lines = products.filter((item) => cart[item.id])
   const count = lines.reduce((sum, item) => sum + cart[item.id], 0)
@@ -91,6 +97,7 @@ export default function TechMartPage() {
   const field = (name: 'name' | 'phone' | 'address') => ({ value: form[name], onChange: (event: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [name]: event.target.value }) })
 
   return (
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.45, ease: [0.3, 0.7, 0.1, 1] }}>
     <div className={s.site}>
       <div>
         <header className={s.header}>
@@ -134,23 +141,23 @@ export default function TechMartPage() {
           ) : page === 'compare' ? (
             <Compare items={compared} onToggle={toggleCompare} onAdd={add} onClear={() => setCompare(noCompare)} />
           ) : page === 'cart' ? (
-            <section className={s.desk}>
+            <section className={s.desk} key="cart">
               <h1>{count ? 'Your cart' : 'Your cart is empty'}</h1>
               {count === 0 ? <div><p>{orders.length ? 'Your last order is safe, you can follow it under My orders.' : 'The price drops of this week are a good place to start.'}</p><a href="#/shop" className={s.primary} onClick={home}>To the products</a></div> : (
                 <>
-                  <ul className={s.lines}>{lines.map((item) => (
-                    <li key={item.id}>
+                  <ul className={s.lines}><AnimatePresence mode="popLayout" initial={false}>{lines.map((item) => (
+                    <motion.li key={item.id} layout="position" layoutDependency={lines.length} exit={{ opacity: 0 }}>
                       <a href={`#/product/${item.id}`} className={s.thumb} aria-label={`See ${item.name}`}><Image src={item.image} alt="" fill sizes="6rem" /></a>
                       <div><h2>{item.name}</h2><p className={s.stock} data-out={item.stock === 0}>{item.stock > 0 && cart[item.id] === item.stock ? 'That is all we have in the shop' : stockText(item.stock)}</p></div>
-                      <Price amount={item.price * cart[item.id]} />
+                      <Price amount={item.price * cart[item.id]} rolls />
                       <div className={s.lineEdit}>
                         <Buy item={item} count={cart[item.id]} onChange={(amount) => put(item.id, amount)} />
                         <button type="button" className={s.link} aria-label={`Remove ${item.name}`} onClick={() => put(item.id, 0)}>Remove</button>
                       </div>
-                    </li>
-                  ))}</ul>
+                    </motion.li>
+                  ))}</AnimatePresence></ul>
                   <div className={s.sum}>
-                    <p className={s.total}>Total <b>SRD {srd(total)}</b></p>
+                    <p className={s.total}>Total <b>SRD <Roll amount={total} /></b></p>
                     <p>Collecting on the Hermitageweg is free. Delivery starts at SRD {areas[0].fee}.</p>
                     <a href="#/checkout" className={s.primary}>Check out</a>
                     <a href="#/shop" data-return className={s.link}>Keep shopping</a>
@@ -179,15 +186,15 @@ export default function TechMartPage() {
               <div className={s.sum}>
                 {lines.map((item) => <p key={item.id} className={s.item}>{cart[item.id]} × {item.name}<span>{srd(item.price * cart[item.id])}</span></p>)}
                 {fee > 0 && <p className={s.item}>Delivery in {form.area}<span>{srd(fee)}</span></p>}
-                <p className={s.total}>To pay <b>SRD {srd(total + fee)}</b></p>
+                <p className={s.total}>To pay <b>SRD <Roll amount={total + fee} /></b></p>
                 <button type="submit" className={s.primary}>Place my order</button>
                 <a href="#/cart" className={s.link}>Change my cart</a>
               </div>
             </form>
           ) : page === 'checkout' ? (
-            <section className={s.desk}><h1>Nothing to pay</h1><div><p>Your cart is empty.</p><a href="#/shop" className={s.primary}>To the products</a></div></section>
+            <section className={s.desk} key="nothing"><h1>Nothing to pay</h1><div><p>Your cart is empty.</p><a href="#/shop" className={s.primary}>To the products</a></div></section>
           ) : page === 'ordered' && orders.length > 0 ? (
-            <section className={s.desk}>
+            <section className={s.desk} key="ordered">
               <h1>Order TM-{orders[0].number} is in</h1>
               <div>
                 <p>{orders[0].names}</p>
@@ -236,6 +243,7 @@ export default function TechMartPage() {
               <div className={s.catalogue}>
                 <button type="button" className={s.filterToggle} aria-expanded={filtersOpen} aria-controls="filters" onClick={() => setFiltersOpen(!filtersOpen)}>{filtersOpen ? 'Hide filters' : active ? `Filters (${active})` : 'Filters'}</button>
                 <form id="filters" className={s.filters} data-open={filtersOpen} aria-label="Filters" onSubmit={(event) => event.preventDefault()}>
+                  <div>
                   <fieldset><legend>Department</legend>
                     {kinds.map((kind) => <label key={kind}><input type="checkbox" checked={picked.includes(kind)} onChange={() => setPicked(picked.includes(kind) ? picked.filter((one) => one !== kind) : [...picked, kind])} />{kind}<span>{products.filter((item) => item.kind === kind).length}</span></label>)}
                   </fieldset>
@@ -246,6 +254,7 @@ export default function TechMartPage() {
                     <label><input type="checkbox" checked={inStock} onChange={() => setInStock(!inStock)} />In the shop now</label>
                   </fieldset>
                   {filtered && <button type="button" className={s.link} onClick={reset}>Clear filters</button>}
+                  </div>
                 </form>
 
                 <section aria-labelledby="count">
@@ -260,9 +269,11 @@ export default function TechMartPage() {
                       <button type="button" className={s.primary} onClick={reset}>Show all products</button>
                     </div>
                   ) : (
-                    <ul className={s.grid}>
+                    // Without the price board the shelf starts somewhere else: a new shelf, or every product would fly there.
+                    <ul className={s.grid} key={String(browsing)}>
+                      <AnimatePresence mode="popLayout" initial={false}>
                       {list.map((item) => (
-                        <li key={item.id} data-deal={Boolean(item.was)}>
+                        <motion.li key={item.id} data-deal={Boolean(item.was)} layout="position" layoutDependency={shelf} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
                           <a href={`#/product/${item.id}`} className={s.photo} tabIndex={-1} aria-hidden="true"><Image src={item.image} alt="" fill sizes="(min-width: 1100px) 25vw, 50vw" /></a>
                           <div>
                             <h3><a href={`#/product/${item.id}`}>{item.name}</a></h3>
@@ -274,20 +285,23 @@ export default function TechMartPage() {
                               <label><input type="checkbox" checked={compare.includes(item.id)} onChange={() => toggleCompare(item.id)} aria-label={`Compare ${item.name}`} />Compare</label>
                             </div>
                           </div>
-                        </li>
+                        </motion.li>
                       ))}
+                      </AnimatePresence>
                     </ul>
                   )}
                 </section>
               </div>
 
+              <AnimatePresence>
               {compare.length > 0 && (
-                <div className={s.tray}>
+                <motion.div className={s.tray} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}>
                   <div>{compared.map((item) => <Image key={item.id} src={item.image} alt="" width="96" height="96" />)}</div>
                   <p role="status">{full ? 'Three is the most. Take one out first.' : compared.length === 1 ? 'Tick another product to compare' : compared.map((item) => item.name).join(', ')}</p>
                   <a href="#/compare">{compared.length === 1 ? 'Open' : `Compare ${compared.length}`}</a>
-                </div>
+                </motion.div>
               )}
+              </AnimatePresence>
             </>
           )}
         </main>
@@ -301,5 +315,6 @@ export default function TechMartPage() {
       </div>
       <DemoOutro />
     </div>
+    </MotionConfig>
   )
 }

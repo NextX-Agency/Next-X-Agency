@@ -15,7 +15,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Inlining the stylesheet removes the render-blocking request from the first paint.
-  experimental: { inlineCss: true },
+  // viewTransition: the sheet that slides over the last page (see "From page to page" in globals.css).
+  experimental: { inlineCss: true, viewTransition: true },
   images: {
     formats: ['image/avif', 'image/webp'],
     // Blog pictures live in the CMS.

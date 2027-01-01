@@ -23,6 +23,7 @@
 .query select { width: 100%; height: 100%; padding: 0 2.75rem 0 3rem; border: 0; border-radius: 99px; background: none; font: inherit; font-size: 1.0625rem; font-weight: 600; appearance: none; cursor: pointer; }
 .window { position: relative; height: 21.25rem; margin: 0.6rem 0 0.4rem; overflow: hidden; }
 .list { position: relative; }
+.list, .ours { will-change: transform; }
 .other, .ours, .pageMark { position: absolute; inset: 0 0 auto; }
 .other, .ours { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; height: 4.25rem; padding: 0 0.75rem 0 0.25rem; }
 .window b { text-align: center; font-size: 1.0625rem; font-weight: 700; }
@@ -149,9 +150,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .list, .other, .ours { transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .ours :is(p, img), .meaning span { animation: appear 0.4s; }
+  @keyframes appear { from { opacity: 0; } }
   .plates i::before { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
-  .trend { stroke-dasharray: 1; animation: draw 1s cubic-bezier(0.4, 0, 0.1, 1) backwards; }
-  @keyframes draw { from { stroke-dashoffset: 1; } }
+  /* As long as the line takes to bend to another search, so the dot stays on it. */
+  .glide { transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.3s; }
+  .presets button, .ideas button, .keywords tbody tr, .time button { transition: background-color 0.25s, color 0.25s; }
+  /* What you plan is written into the letter. */
+  .report article > div, .report li { animation: write 0.5s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 }
 @media (max-width: 22.4rem) { .keywords :is(th, td) { padding-inline: 0.25rem; } .keywords :is(th, td):first-child { padding-left: 0.4rem; } .header nav { gap: 0 0.5rem; } }

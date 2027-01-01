@@ -25,6 +25,8 @@
 
 .device { width: 100%; max-width: 21.5rem; margin-inline: auto; padding: 0.7rem; border-radius: 2.5rem; background: #0b0620; box-shadow: 0 2rem 3rem -1.5rem rgb(30 17 71 / 0.6); }
 .glass, .wipe { height: clamp(31rem, 100svh - 10.25rem, 34rem); overflow: hidden; border-radius: 1.85rem; background: #fff; }
+.glass { position: relative; }
+.glass > div { position: absolute; inset: 0; }
 .phone { scroll-margin-top: 8.5rem; }
 .phone:focus-visible { outline-offset: 0; border-radius: 2.5rem; }
 .phone:focus:not(:focus-visible) { outline: none; }
@@ -51,8 +53,8 @@
 .tabs svg { width: 0.8rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* All five lie on top of each other, so the phone below never jumps. */
 .stack { display: grid; margin-top: 1.75rem; }
-.stack > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
-.stack > div[data-active='true'] { visibility: visible; opacity: 1; }
+.stack > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(0.75rem); }
+.stack > div[data-active='true'] { visibility: visible; opacity: 1; transform: none; }
 .stack h3 { max-width: 18ch; font-size: clamp(1.5rem, 2.5vw, 2.25rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
 .stack p { margin-top: 0.8rem; max-width: 44ch; font-size: 1.0625rem; line-height: 1.5; color: #ddd3ff; }
 .stack p + p { color: #fff; }
@@ -60,11 +62,13 @@
 .compare { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 1.5rem; padding: 2.5rem 1rem 3rem; background: #a78fff; }
 .wipe { position: relative; display: grid; }
 .wipe > div { grid-area: 1 / 1; min-width: 0; min-height: 0; }
-.wipe[data-active='chat'] [data-spot='chat'], .wipe[data-active='stock'] [data-spot='stock'], .wipe[data-active='form'] [data-spot='form'], .wipe[data-active='delivery'] [data-spot='delivery'], .wipe[data-active='account'] [data-spot='account'] > p:nth-child(2) { outline: 3px solid var(--hot); outline-offset: 4px; border-radius: 4px; }
+.wipe[data-active='chat'] [data-spot='chat'], .wipe[data-active='stock'] [data-spot='stock'], .wipe[data-active='form'] [data-spot='form'], .wipe[data-active='delivery'] [data-spot='delivery'], .wipe[data-active='account'] [data-spot='account'] > p:nth-child(2) { outline: 3px solid var(--hot); outline-offset: 4px; border-radius: 4px; animation: mark 0.5s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .wipe [data-comparison='proposed'] [data-spot][data-spot] { outline-color: #12a35d; }
 .wipe[data-active='account'] [data-comparison='proposed'] [data-spot='account'] > p:nth-child(2) { outline-color: #12a35d; }
-.line { position: absolute; inset: 0 auto 0 0; width: 4px; margin-left: -2px; background: var(--ink); pointer-events: none; }
-.line::after { content: ''; position: absolute; top: 50%; left: 50%; width: 2.75rem; height: 2.75rem; translate: -50% -50%; border-radius: 50%; background: var(--ink) linear-gradient(90deg, transparent 38%, #fff 38% 45%, transparent 45% 55%, #fff 55% 62%, transparent 62%) center / 100% 1rem no-repeat; box-shadow: 0 0 0 3px #fff; }
+/* As wide as the phone, so a share of its own width is a place on the phone. */
+.line { position: absolute; inset: 0; pointer-events: none; }
+.line::before { content: ''; position: absolute; inset: 0 auto 0 -2px; width: 4px; background: var(--ink); }
+.line::after { content: ''; position: absolute; top: 50%; left: 0; width: 2.75rem; height: 2.75rem; translate: -50% -50%; border-radius: 50%; background: var(--ink) linear-gradient(90deg, transparent 38%, #fff 38% 45%, transparent 45% 55%, #fff 55% 62%, transparent 62%) center / 100% 1rem no-repeat; box-shadow: 0 0 0 3px #fff; }
 .wipe input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 .wipe:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 4px; }
 
@@ -82,7 +86,8 @@
 .plan label input { grid-row: 1 / 3; width: 1.6rem; height: 1.6rem; accent-color: var(--ink); }
 .plan label span:nth-of-type(1) { grid-column: 2 / 4; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
 .plan label span:nth-of-type(3) { font-weight: 700; }
-.plan label:has(:checked) span:nth-of-type(1) { text-decoration: line-through; opacity: 0.6; }
+.plan label span:nth-of-type(1) { text-decoration: line-through transparent; }
+.plan label:has(:checked) span:nth-of-type(1) { text-decoration-color: currentColor; opacity: 0.6; }
 .small { max-width: 62ch; }
 
 .call { display: grid; gap: 2.5rem 5rem; align-items: center; padding: clamp(3rem, 6vw, 5.5rem) var(--gutter); background: var(--mint); }
@@ -125,10 +130,17 @@
 }
 @media (prefers-reduced-motion: reduce) { .header::before, .try::before, .strip i::before, .device .glass { transition: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .jolt[data-jolt='true'] { animation: jolt 0.32s linear; }
   .says span { animation: say 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .score i { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .stack > div[data-active='true'] { transition: opacity 0.25s; }
-  @keyframes jolt { 20% { transform: translateX(-7px) rotate(-0.6deg); } 45% { transform: translateX(6px) rotate(0.5deg); } 70% { transform: translateX(-3px); } }
+  /* The old reason leaves first, then the new one comes up in its place. */
+  .stack > div { transition: opacity 0.15s, visibility 0.15s, transform 0s 0.15s; }
+  .stack > div[data-active='true'] { transition: opacity 0.35s 0.12s, visibility 0s 0.12s, transform 0.45s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes mark { from { outline-color: transparent; outline-offset: 1.5rem; } }
+  /* The handle gives a little under your finger. */
+  .line::after { transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .wipe:has(input:active) .line::after { scale: 0.86; }
+  .tabs button, .next button, .slots button { transition: background-color 0.25s, color 0.25s, box-shadow 0.25s; }
+  .next button { animation: say 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .plan label span:nth-of-type(1) { transition: text-decoration-color 0.3s, opacity 0.3s; }
   @keyframes say { from { transform: translateY(0.4rem); opacity: 0; } }
 }

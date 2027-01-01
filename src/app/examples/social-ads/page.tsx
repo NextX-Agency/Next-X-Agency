@@ -46,7 +46,7 @@ export default function SocialAdsPage() {
             {ads.map((ad, i) => (
               <button key={ad.title} type="button" data-tall={ad.tall} style={{ '--i': i } as React.CSSProperties} onClick={() => show(i)} aria-label={`${ad.title}, ${ad.day} March. Show it in the feed`}>
                 <span className={s.date}><b>{ad.day.split(' ')[1]}</b>{ad.day.startsWith('Mon') ? 'Monday' : 'Thursday'}</span>
-                <span className={s.card} style={{ transform: `rotateY(${turn.count * 180}deg)` }}>
+                <span className={s.card} data-lift={turn.count ? turn.count % 2 : undefined} style={{ transform: `rotateY(${turn.count * 180}deg)` }}>
                   {turn.sides.map((side, n) => <span key={n} className={s.art} data-back={n === 1} style={themeStyle(side)}>{ad.art}</span>)}
                 </span>
                 <span className={s.name}><b>{ad.title}</b>{ad.tall ? '1080×1350' : '1080×1080'}</span>

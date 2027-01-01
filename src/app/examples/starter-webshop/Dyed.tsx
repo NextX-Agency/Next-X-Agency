@@ -57,27 +57,26 @@ export function Paint({ product, colour, cut, onReady }: { product: Product; col
   return <canvas ref={ref} aria-hidden="true" />
 }
 
-/** The colour on show and the one it came from, until the dye has reached the top. */
+/** The colour that is dry and the ones still rising over it: who changes their mind halfway dips a dress that is half dyed. */
 export function useDip(colour: Colour) {
-  const [dip, setDip] = useState({ now: colour, before: colour })
-  if (dip.now !== colour) setDip({ now: colour, before: dip.now })
-  const wet = dip.now !== dip.before
+  const [dip, setDip] = useState({ dry: colour, wet: [] as Colour[] })
+  if ((dip.wet.at(-1) ?? dip.dry) !== colour) setDip({ dry: dip.dry, wet: [...dip.wet, colour] })
   useEffect(() => {
-    if (!wet) return
-    const timer = setTimeout(() => setDip((value) => ({ now: value.now, before: value.now })), 1000)
+    if (!dip.wet.length) return
+    const timer = setTimeout(() => setDip((value) => ({ dry: value.wet.at(-1) ?? value.dry, wet: [] })), 1250)
     return () => clearTimeout(timer)
-  }, [wet, dip.now])
-  return { ...dip, wet }
+  }, [dip.wet])
+  return dip
 }
 
 /** A product photo that is dipped in its next colour, from the hem up. */
 export function Dyed({ product, colour, sizes, priority, alt = '' }: { product: Product; colour: Colour; sizes: string; priority?: boolean; alt?: string }) {
-  const { now, before, wet } = useDip(colour)
+  const { dry, wet } = useDip(colour)
   return (
     <>
       <Image src={product.image} alt={alt} fill priority={priority} sizes={sizes} />
-      {before !== product.colours[0] && <Paint key={before.hex} product={product} colour={before} />}
-      {wet && <div key={`${now.hex} wet`} className={s.dip}><div><Paint product={product} colour={now} /></div></div>}
+      {dry !== product.colours[0] && <Paint key={dry.hex} product={product} colour={dry} />}
+      {wet.map((dye, i) => <div key={`${i} ${dye.hex}`} className={s.dip}><div><Paint product={product} colour={dye} /></div></div>)}
     </>
   )
 }

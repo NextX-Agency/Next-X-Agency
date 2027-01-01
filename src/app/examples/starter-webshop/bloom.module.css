@@ -1,7 +1,9 @@
-/* --red is the colour of the dress the visitor chose; the whole shop follows it. */
+/* --red is the colour of the dress the visitor chose; the whole shop follows it, at the pace of the dye. */
+@property --red { syntax: '<color>'; inherits: true; initial-value: #c9240c; }
 .site {
   --blue: #bcdcf0; --pale: #e6f2fa; --ink: #3a0a12;
   background: var(--blue); color: var(--ink); font-family: var(--demo-text), sans-serif; font-weight: 500; line-height: 1.5;
+  transition: --red 1s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 .site :is(h1, .logo, .big, .scene p, .shopHead h2, .order h2, .with h2) { font-family: var(--demo-display), sans-serif; font-weight: 400; text-wrap: balance; }
 .site :is(h2, h3) { font-family: inherit; font-weight: 700; letter-spacing: 0; }
@@ -24,8 +26,8 @@
 .scene > :is(h1, p) > span:last-child { display: flex; justify-content: center; gap: 1.65em; }
 .model { position: absolute; bottom: 0; left: 50%; height: min(78%, 40rem); aspect-ratio: 1; translate: -50% 0; }
 .model img, .model canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.model img { mask: radial-gradient(closest-side, #000 70%, transparent); }
-.model canvas { opacity: 0; }
+.model img { mask: radial-gradient(closest-side, #000 70%, transparent); transition: opacity 0.4s 0.25s; }
+.model canvas { opacity: 0; transition: opacity 0.4s; }
 .model[data-ready='true'] img { opacity: 0; }
 .model[data-ready='true'] canvas { opacity: 1; }
 .hero > .swatches { position: absolute; left: var(--gutter); bottom: clamp(1rem, 4vw, 2.5rem); }
@@ -35,15 +37,18 @@
 .swatches { display: flex; flex-wrap: wrap; gap: 0.15rem; margin-left: -0.5rem; }
 .swatches button { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem; border-radius: 99px; font-weight: 700; }
 .swatches i { width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px rgb(58 10 18 / 0.25); }
+.swatches i, .sizes button, .count button, .fields fieldset label { transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
 .swatches button:hover i { box-shadow: 0 0 0 2px rgb(58 10 18 / 0.45); }
 .swatches button[aria-pressed='true'] i { box-shadow: 0 0 0 3px var(--ink); }
 .swatches[data-named='true'] { flex-direction: column; align-items: flex-start; }
 .swatches[data-named='true'] button { padding-right: 1rem; }
 .swatches[data-named='true'] button[aria-pressed='true'] { background: #fff; }
 
-/* The dye: the new picture rises from the hem while its content stays in place. */
-.dip { position: absolute; inset: 0; overflow: hidden; }
-.dip > div { position: absolute; inset: 0; }
+/* The dye: the new picture rises from the hem while its content stays in place. Its edge is a
+   small wave with a paler one running ahead, the way cloth soaks up colour; the box is
+   as much larger than the picture as the wave needs to roll sideways while it climbs. */
+.dip { position: absolute; inset: -1.75rem -12rem 0; overflow: hidden; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='28'%3E%3Cpath d='M0 8C40 2 60 14 96 8S152 14 192 8V28H0Z' fill-opacity='.45'/%3E%3Cpath d='M0 20C30 26 64 12 96 18S162 14 192 20V28H0Z'/%3E%3C/svg%3E") 0 0 / 12rem 1.75rem repeat-x, linear-gradient(#000 0 0) 0 calc(1.75rem - 1px) / 100% 100% no-repeat; }
+.dip > div { position: absolute; inset: 1.75rem 12rem 0; }
 
 .primary { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0 1.75rem; border-radius: 99px; background: var(--red); color: #fff; font-weight: 800; font-size: 1.0625rem; text-align: center; }
 .primary:hover { background: var(--ink); }
@@ -115,8 +120,11 @@
 
 .desk { display: grid; gap: 2rem clamp(2rem, 6vw, 6rem); align-content: start; min-height: 70svh; padding: clamp(1.5rem, 4vw, 3.5rem) var(--gutter) clamp(3.5rem, 7vw, 6rem); background: #fff; }
 .desk > div > p { margin-bottom: 1.25rem; font-size: 1.125rem; max-width: 44ch; }
-.lines li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.75rem 1.25rem; align-items: center; padding: 1.25rem 0; border-top: 2px solid var(--pale); }
-.lines li:last-child { border-bottom: 2px solid var(--pale); }
+/* A row cannot close below its padding, so what folds has the padding inside. */
+.fold { display: grid; }
+.fold > * { min-height: 0; overflow: clip; overflow-clip-margin: 0.4rem; }
+.line { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.75rem 1.25rem; align-items: center; padding: 1.25rem 0; border-top: 2px solid var(--pale); }
+.lines > .line:last-child, .lines > :last-child .line { border-bottom: 2px solid var(--pale); }
 .lines h2 { font-size: 1.1875rem; line-height: 1.25; }
 .thumb { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 1rem; overflow: hidden; }
 .thumb :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -182,7 +190,7 @@
   .with { grid-column: 1 / -1; position: relative; }
   .desk { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .desk h1 { grid-column: 1 / -1; }
-  .lines li { grid-template-columns: 7rem 1fr auto; }
+  .line { grid-template-columns: 7rem 1fr auto; }
   .count { grid-column: auto; }
   .sum { position: sticky; top: 9rem; }
   .footer > div { grid-template-columns: repeat(3, auto); justify-content: space-between; }
@@ -198,14 +206,22 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dip { animation: rise 0.9s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
-  .dip > div { animation: hold 0.9s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
-  @keyframes rise { from { transform: translateY(100%); } }
-  @keyframes hold { from { transform: translateY(-100%); } }
+  .dip { animation: rise 1.15s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
+  .dip > div { animation: hold 1.15s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
+  @keyframes rise { from { transform: translate(-10rem, 100%); } }
+  @keyframes hold { from { transform: translate(10rem, calc(-100% - 1.75rem)); } }
   .bagLink b { animation: bump 0.4s cubic-bezier(0.2, 0.7, 0.1, 1); }
   @keyframes bump { from { transform: translateY(-60%); opacity: 0; } }
   .added > div { animation: slip 0.45s cubic-bezier(0.2, 0.7, 0.1, 1); }
   @keyframes slip { from { transform: translateY(130%); } }
+  /* Home is drawn by the server and stands there at once; the other pages come in over the white. */
+  .product, .desk, .added p, .fields > fieldset + label { animation: arrive 0.4s backwards; }
+  @keyframes arrive { from { opacity: 0; } }
+  @supports selector(::details-content) {
+    .more details::details-content { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.1, 1), opacity 0.35s, content-visibility 0.45s allow-discrete; }
+    .more details[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
+    .more details > div { min-height: 0; overflow: clip; }
+  }
   .scene h1 > span { animation: settle 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
   @keyframes settle { from { transform: translateY(18%); } }
   @supports (animation-timeline: view()) {

@@ -1,11 +1,11 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
+import { useStrip } from '@/components/work/PosterStrip'
 
 /** The businesses we made published work for, as one moving line of names. Each opens its project. */
 export function ClientStrip({ clients }: { clients: { name: string; href: string }[] }) {
-  const [paused, setPaused] = useState(false)
+  const { ref, paused, setPaused } = useStrip()
   // Two rounds per copy: the names together are narrower than a wide screen.
   const row = (copy: number) =>
     clients.map(({ name, href }) => (
@@ -22,7 +22,7 @@ export function ClientStrip({ clients }: { clients: { name: string; href: string
           {paused ? 'Play' : 'Pause'}<span className="sr-only"> the moving names</span>
         </button>
       </div>
-      <div className="nx-marquee" data-paused={paused}>
+      <div ref={ref} className="nx-marquee" data-paused={paused}>
         <div className="nx-marquee-track">{[0, 1, 2, 3].map(row)}</div>
       </div>
     </section>

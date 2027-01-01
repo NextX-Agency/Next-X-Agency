@@ -59,6 +59,8 @@
 .small { color: #cfe5e2; }
 .stepper { display: inline-flex; align-items: center; justify-content: end; }
 .stepper button { width: 2.75rem; height: 2.75rem; border-radius: 99px; background: var(--teal); color: #fff; font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.stepper button, .photos span { transition: background 0.2s, color 0.2s, transform 0.2s; }
+.columns li b { transition: color 0.3s; }
 .stepper button:hover { background: #119a96; }
 .stepper button:active { transform: scale(0.9); }
 .stepper output { min-width: 1.9rem; text-align: center; font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
@@ -67,7 +69,10 @@
 .slip { padding: 1.5rem 1.25rem 2rem; background: #fff3c4; color: #17302f; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 1rem 100%; }
 .slipName { font-family: var(--demo-display), serif; font-size: 1.75rem; line-height: 1; color: var(--red); padding-bottom: 1rem; border-bottom: 3px dotted rgb(23 48 47 / 0.35); }
 .empty { padding: 1.25rem 0 1rem; font-size: 1.125rem; }
-.slip li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3rem; align-items: center; gap: 0.5rem; padding: 0.3rem 0; font-weight: 600; font-size: 1.125rem; line-height: 1.15; }
+/* A row cannot close below its padding, so what folds has a least height inside instead. */
+.fold { display: grid; }
+.fold > * { min-height: 0; overflow: clip; overflow-clip-margin: 0.4rem; }
+.slip li > div { display: grid; grid-template-columns: minmax(0, 1fr) auto 3rem; grid-template-rows: minmax(3.35rem, auto); align-items: center; gap: 0.5rem; font-weight: 600; font-size: 1.125rem; line-height: 1.15; }
 .slip ul { padding: 0.6rem 0; }
 .slip li b { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .slip .stepper button { background: #17302f; }
@@ -165,16 +170,33 @@ body:has(.bar) :global(.nx-to-top) { bottom: 5rem; }
 @media (prefers-reduced-motion: no-preference) {
   .front .awning { transform-origin: top; animation: unroll 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
   @keyframes unroll { from { transform: scaleY(0.35); } }
-  .steam i { animation: steam 6s linear infinite; }
-  .steam i:nth-child(2) { animation-delay: -2.2s; } .steam i:nth-child(3) { animation-delay: -4s; }
+  /* The steam belongs to an open kitchen: it comes off the plate when the shutter is up. */
+  .plate:not([data-down]) .steam i { animation: steam 4.5s 0.5s linear; }
+  .plate:not([data-down]) .steam i:nth-child(2) { animation-delay: 1.3s; } .plate:not([data-down]) .steam i:nth-child(3) { animation-delay: 0.9s; }
   @keyframes steam { 0% { opacity: 0; transform: translate3d(0, 2rem, 0) scale(0.6); } 35% { opacity: 0.5; } 100% { opacity: 0; transform: translate3d(1.5rem, -11rem, 0) scale(1.5, 1.2); } }
-  /* A dish is written on the slip, and the count hops along. */
-  .slip li { animation: write 0.4s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
-  @keyframes write { from { opacity: 0; transform: translateX(-1rem); } }
-  .stepper output, .bar span { animation: tick 0.3s cubic-bezier(0.2, 0.7, 0.1, 1); }
+  /* A dish is written on the slip from left to right, the way a hand does it, and the paper gives under the pen. */
+  .slip li span:first-child { animation: write 0.55s 0.12s cubic-bezier(0.4, 0, 0.5, 1) backwards; }
+  @keyframes write { from { clip-path: inset(-0.2em 100% -0.2em 0); } to { clip-path: inset(-0.2em 0 -0.2em 0); } }
+  .slip[data-tap] { transform-origin: 50% 0; }
+  .slip[data-tap='0'] { animation: press 0.5s cubic-bezier(0.3, 0.6, 0.2, 1); }
+  .slip[data-tap='1'] { animation: pressAgain 0.5s cubic-bezier(0.3, 0.6, 0.2, 1); }
+  /* Twice the same, so that every tap starts it anew. */
+  @keyframes press { 30% { transform: translateY(3px) rotate(0.3deg); } }
+  @keyframes pressAgain { 30% { transform: translateY(3px) rotate(0.3deg); } }
+  .stepper output, .guests output, .bar :is(span, b), .slip li b, .total b { animation: tick 0.35s cubic-bezier(0.2, 0.7, 0.1, 1); }
+  .stepper button:first-child:not(:last-child) { animation: aside 0.35s cubic-bezier(0.2, 0.7, 0.1, 1); }
+  @keyframes aside { from { opacity: 0; transform: translateX(3rem) rotate(90deg); } }
   @keyframes tick { from { transform: translateY(-0.6rem); opacity: 0.2; } }
-  .bar, .dialog .slip { animation: slide 0.45s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
-  @keyframes slide { from { transform: translateY(5rem); } }
+  .dialog { animation: slide 0.45s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
+  @keyframes slide { from { opacity: 0; transform: translateY(5rem); } }
+  .dialog::backdrop { animation: dim 0.35s backwards; }
+  @keyframes dim { from { opacity: 0; } }
+  .dialog.closing { animation: drop 0.24s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
+  .dialog.closing::backdrop { animation: clear 0.24s forwards; }
+  @keyframes clear { to { opacity: 0; } }
+  @keyframes drop { to { opacity: 0; transform: translateY(6rem); } }
+  .book form, .book [role='status'] { animation: turn 0.45s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
+  @keyframes turn { from { opacity: 0; transform: translateY(1rem); } }
   @supports (animation-timeline: view()) {
     .plate img { animation: serve linear both; animation-timeline: view(); }
     @keyframes serve { from { transform: scale(1.18) rotate(-2deg); } }

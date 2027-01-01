@@ -42,7 +42,7 @@ export default async function BlogPage() {
       {older.length > 0 && (
         <section className="wrap py-[clamp(3rem,6vw,5rem)]" aria-label="Earlier articles">
           <div className="nx-story-wall">
-            {older.map((post, i) => <Reveal key={post.slug} delay={(i % 3) * 0.08}><PostCard post={post} /></Reveal>)}
+            {older.map((post, i) => <Reveal key={post.slug} delay={(i % 3) * 0.08} tilt={i % 2 ? 2 : -2}><PostCard post={post} /></Reveal>)}
           </div>
         </section>
       )}

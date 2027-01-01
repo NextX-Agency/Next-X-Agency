@@ -1,9 +1,12 @@
 'use client'
 
+import { animate, useMotionValue, useMotionValueEvent } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { DemoOutro } from '../_components/DemoOutro'
 import { Climb } from './Climb'
+import { Guests } from './Guests'
 import { RankChart } from './RankChart'
+import { Weeks } from './Weeks'
 import { allVisitors, last, meaning, onFirstPage, searches, visitors, weeks } from './data'
 import s from './seo.module.css'
 
@@ -12,7 +15,6 @@ const months = [
   { name: 'May', from: 4, to: 7, work: 'Menu page rewritten' },
   { name: 'June', from: 8, to: 11, work: 'Catering page added' },
 ]
-const plates = Math.max(...searches.flatMap((search) => weeks.map((_, week) => visitors(search, week))))
 const checks = [
   { name: 'All pages in Google', good: true, text: '14 pages on the site, 14 in Google.' },
   { name: 'Speed on a phone', good: true, text: '1.9 seconds until the menu is there.' },
@@ -29,18 +31,19 @@ const texts = {
   April: { title: 'Home - Welcome to the official website of Warung Indah Restaurant', description: 'Welcome to our website. On this website you will find all information about our restaurant. We have been a household name for years and we are always ready for you with a smile, so do not hesitate to contact us.' },
   June: { title: 'Roti, saoto and pom in Paramaribo | Warung Indah', description: 'Order roti, saoto and pom from our kitchen in Blauwgrond. Open every day except Monday, ready for pickup within 25 minutes.' },
 }
-const people = (count: number) => (count === 1 ? 'visitor' : 'visitors')
 const cut = (text: string, limit: number) => (text.length > limit ? `${text.slice(0, limit - 3).trimEnd()} ...` : text)
 
 export default function SeoDashboardPage() {
   const [selected, setSelected] = useState(0)
+  // Time runs on between the weeks; everything that counts in weeks uses the nearest one.
+  const at = useMotionValue(0)
   const [week, setWeek] = useState(0)
+  useMotionValueEvent(at, 'change', (now) => setWeek(Math.round(now)))
   const [playing, setPlaying] = useState(false)
   const [text, setText] = useState(texts.June)
   const [picked, setPicked] = useState<number[]>([])
   const search = searches[selected]
   const place = search.rank[week]
-  const guests = visitors(search, week)
 
   // Plays once, when the result page is in view. Whoever prefers no motion gets the result straight away.
   const page = useRef<HTMLDivElement>(null)
@@ -49,22 +52,23 @@ export default function SeoDashboardPage() {
     const seen = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return
       seen.disconnect()
-      if (calm) setWeek(last)
+      if (calm) at.jump(last)
       else setPlaying(true)
     }, { threshold: 0.6 })
     if (page.current) seen.observe(page.current)
     return () => seen.disconnect()
-  }, [])
+  }, [at])
   useEffect(() => {
     if (!playing) return
-    const timer = setTimeout(() => (week < last ? setWeek(week + 1) : setPlaying(false)), 620)
-    return () => clearTimeout(timer)
-  }, [playing, week])
+    const run = animate(at, last, { duration: (last - at.get()) * 0.45, ease: 'linear', onComplete: () => setPlaying(false) })
+    return () => run.stop()
+  }, [playing, at])
 
-  const goTo = (to: number) => { setPlaying(false); setWeek(to) }
+  const goTo = (to: number) => { setPlaying(false); at.jump(to) }
   const play = () => {
-    if (!playing && week === last) setWeek(0)
-    setPlaying(!playing)
+    if (playing) return goTo(week)
+    if (week === last) at.jump(0)
+    setPlaying(true)
   }
 
   const fields = [
@@ -92,10 +96,10 @@ export default function SeoDashboardPage() {
               <select aria-label="What people search for" value={selected} onChange={(event) => setSelected(Number(event.target.value))}>{searches.map((item, index) => <option key={item.word} value={index}>{item.word}</option>)}</select>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
             </label>
-            <div ref={page}><Climb search={search} week={week} /></div>
+            <div ref={page}><Climb search={search} week={week} at={at} /></div>
             <div className={s.time}>
               <button type="button" aria-label={playing ? 'Pause' : 'Play the twelve weeks'} onClick={play}><svg viewBox="0 0 20 20" aria-hidden="true"><path d={playing ? 'M5 3h3.5v14H5zM11.5 3H15v14h-3.5z' : 'M5 2.5v15L17.5 10z'} /></svg></button>
-              <input type="range" min="0" max={last} value={week} aria-label="Week" aria-valuetext={`${weeks[week]}, place ${place}`} onChange={(event) => goTo(Number(event.target.value))} />
+              <Weeks at={at} week={week} playing={playing} place={place} onPick={goTo} />
               <output>{weeks[week]}</output>
             </div>
             <div className={s.months} role="group" aria-label="Month">
@@ -104,9 +108,7 @@ export default function SeoDashboardPage() {
           </div>
 
           <div className={s.guests}>
-            <p className={s.count}><b>{guests}</b>{people(guests)} a week from this search</p>
-            <p className={s.meaning}>{meaning(place)}</p>
-            <div className={s.plates} aria-hidden="true">{Array.from({ length: plates }, (_, index) => <i key={index} data-on={index < guests} />)}</div>
+            <Guests guests={visitors(search, week)}><p className={s.meaning}><span key={meaning(place)}>{meaning(place)}</span></p></Guests>
             <p className={s.note}>One plate is one visitor. Google needs time to notice changes, so three months is the minimum.</p>
           </div>
         </section>

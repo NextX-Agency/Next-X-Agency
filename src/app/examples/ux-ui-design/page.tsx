@@ -1,5 +1,6 @@
 'use client'
 
+import { animate, AnimatePresence, motion, useMotionTemplate, useMotionValue, useReducedMotion, useTransform } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { DemoOutro } from '../_components/DemoOutro'
 import { NewShop, OldShop } from './Phone'
@@ -45,6 +46,16 @@ export default function ShopPlazaPage() {
   const [runs, setRuns] = useState<Partial<Record<Version, Run>>>({})
   const [active, setActive] = useState(0)
   const [pos, setPos] = useState(50)
+  // The slider knows at once where it is; the line on the phone follows with a little weight.
+  const edge = useMotionValue(50)
+  const today = useMotionTemplate`inset(0 0 0 ${edge}%)`
+  const rest = useTransform(edge, (now) => 100 - now)
+  const proposal = useMotionTemplate`inset(0 ${rest}% 0 0)`
+  const line = useMotionTemplate`${edge}%`
+  const [round, setRound] = useState(0)
+  const shake = useMotionValue(0)
+  const tilt = useTransform(shake, (x) => x * 0.08)
+  const calm = useReducedMotion()
   const [done, setDone] = useState<Reason[]>([])
   const [slot, setSlot] = useState('')
   const phone = useRef<HTMLDivElement>(null)
@@ -63,6 +74,7 @@ export default function ShopPlazaPage() {
   })
   const start = (version: Version) => {
     setShop(open(version))
+    setRound(round + 1)
     showScreen()
     setSeconds(0)
     setRuns({ ...runs, [version]: undefined })
@@ -70,11 +82,14 @@ export default function ShopPlazaPage() {
   const act = (action: Tap) => {
     const next = tap(shop, action)
     setShop(next)
+    if (!calm && next.felt.length > shop.felt.length) animate(shake, 0, { type: 'spring', stiffness: 900, damping: 20, velocity: -420 })
     if (next.screen === 'done') setRuns({ ...runs, [shop.version]: { taps: next.taps, seconds, left: false } })
     if (next.screen !== shop.screen) showScreen()
     // The tapped button may be gone with its screen: keep the keyboard inside the phone.
     requestAnimationFrame(() => { if (document.activeElement === document.body) phone.current?.focus({ preventScroll: true }) })
   }
+  const drag = (to: number) => { setPos(to); if (calm) edge.jump(to); else animate(edge, to, { type: 'spring', stiffness: 700, damping: 54 }) }
+  const wipe = (to: number) => { setPos(to); if (calm) edge.jump(to); else animate(edge, to, { duration: 0.75, ease: [0.5, 0, 0.1, 1] }) }
   const leave = () => setRuns({ ...runs, today: { taps: shop.taps, seconds, left: true } })
 
   const says = comment(shop, run)
@@ -101,11 +116,18 @@ export default function ShopPlazaPage() {
           <div className={s.play}>
           <p className={s.says} role="status" data-reason={says.reason}><span key={says.text}>{says.text}</span></p>
           <div className={s.phone} ref={phone} tabIndex={-1} role="group" aria-label={`Phone with ${shop.version === 'today' ? 'the shop today' : 'our proposal'}`}>
-            <div className={s.jolt} key={`${shop.version}-${shop.felt.length}`} data-jolt={shop.felt.length > 0}>
+            <motion.div style={{ x: shake, rotate: tilt }}>
               <div className={s.device} data-off={run?.left}>
-                <div className={s.glass} inert={Boolean(run?.left)}>{shop.version === 'today' ? <OldShop shop={shop} act={act} /> : <NewShop shop={shop} act={act} />}</div>
+                <div className={s.glass} inert={Boolean(run?.left)}>
+                  {/* The other shop is pulled over this one, from the side it has in the comparison below. Almost 1 keeps this one in place until it is covered. */}
+                  <AnimatePresence initial={false}>
+                    <motion.div key={round} initial={{ clipPath: shop.version === 'today' ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }} animate={{ clipPath: 'inset(0% 0% 0% 0%)' }} exit={{ opacity: 0.999, pointerEvents: 'none' }} transition={{ duration: calm ? 0 : 0.6, ease: [0.5, 0, 0.1, 1] }}>
+                      {shop.version === 'today' ? <OldShop shop={shop} act={act} /> : <NewShop shop={shop} act={act} />}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
               </div>
-            </div>
+            </motion.div>
           </div>
           </div>
 
@@ -154,15 +176,15 @@ export default function ShopPlazaPage() {
           <div className={s.compare}>
             <div className={s.device}>
               <div className={s.wipe} data-active={finding.id}>
-                <div data-comparison="original" inert style={{ clipPath: `inset(0 0 0 ${pos}%)` }}><OldShop shop={{ ...open('today'), ...finding.old }} /></div>
-                <div data-comparison="proposed" inert style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}><NewShop shop={{ ...open('repaired'), ...finding.new }} /></div>
-                <span className={s.line} style={{ left: `${pos}%` }} aria-hidden="true" />
-                <input type="range" min="0" max="100" value={pos} aria-label="Share of the proposal shown" onChange={(event) => setPos(Number(event.target.value))} />
+                <motion.div data-comparison="original" inert style={{ clipPath: today }}><OldShop shop={{ ...open('today'), ...finding.old }} /></motion.div>
+                <motion.div data-comparison="proposed" inert style={{ clipPath: proposal }}><NewShop shop={{ ...open('repaired'), ...finding.new }} /></motion.div>
+                <motion.span className={s.line} style={{ x: line }} aria-hidden="true" />
+                <input type="range" min="0" max="100" value={pos} aria-label="Share of the proposal shown" onChange={(event) => drag(Number(event.target.value))} />
               </div>
             </div>
             <div className={s.switch} role="group" aria-label="Version">
-              <button type="button" aria-pressed={pos === 100} onClick={() => setPos(100)}>Proposal</button>
-              <button type="button" aria-pressed={pos === 0} onClick={() => setPos(0)}>Today</button>
+              <button type="button" aria-pressed={pos === 100} onClick={() => wipe(100)}>Proposal</button>
+              <button type="button" aria-pressed={pos === 0} onClick={() => wipe(0)}>Today</button>
             </div>
           </div>
         </section>

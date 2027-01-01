@@ -329,3 +329,38 @@ test('a half-written message is still there after leaving the page', async ({ pa
   await page.goBack()
   await expect(page.locator('#message')).toHaveValue('We are opening a bakery and need a logo.')
 })
+
+test('a moving strip slows to a stop with its button and sets off again', async ({ page }) => {
+  await page.goto('/')
+  const strip = page.locator('.nx-clients .nx-marquee')
+  await strip.scrollIntoViewIfNeeded()
+  const rate = () => strip.evaluate((el) => el.firstElementChild!.getAnimations()[0].playbackRate)
+  const button = page.locator('.nx-clients button')
+  await button.click()
+  await expect.poll(rate).toBe(0)
+  await button.click()
+  await expect.poll(rate).toBeGreaterThan(0.9)
+})
+
+test('a link halfway down a page opens the next page at its top', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/projects')
+  await page.getByRole('link', { name: 'View project: Bhaggoes Car Palace' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Bhaggoes Car Palace' })).toBeInViewport()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  await page.goBack()
+  await expect(page).toHaveURL(/projects$/)
+  expect(errors).toEqual([])
+})
+
+test('a price tile unfolds and folds away again', async ({ page }) => {
+  await page.goto('/services')
+  const tile = page.locator('details.nx-price').first()
+  const body = tile.locator('.nx-price-body')
+  await tile.locator('summary').click()
+  await expect(body).toBeVisible()
+  await tile.locator('summary').click()
+  await expect(body).toBeHidden()
+})

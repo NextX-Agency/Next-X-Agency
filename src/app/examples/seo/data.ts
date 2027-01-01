@@ -11,6 +11,12 @@ export const searches: Search[] = [
   { word: 'pom catering', page: 'catering', title: 'Pom for ten to a hundred guests', photo: 'warung-pom', searches: 390, rank: [40, 38, 38, 35, 33, 33, 29, 27, 24, 23, 21, 19] },
 ]
 
+/** The place on the way from one week to the next. */
+export function rankAt(search: Search, at: number) {
+  const from = Math.min(last - 1, Math.floor(at))
+  return search.rank[from] + (search.rank[from + 1] - search.rank[from]) * (at - from)
+}
+
 /** Of every hundred people who search, how many click the result in this place. Sample figures. */
 const clicks = [28, 15, 11, 8, 6.5, 5, 4, 3.4, 2.9, 2.5]
 

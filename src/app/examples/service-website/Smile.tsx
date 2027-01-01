@@ -1,5 +1,6 @@
 'use client'
 
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import { useId, type CSSProperties, type KeyboardEvent } from 'react'
 import { toothName, type Show } from './practice'
 import s from './denta.module.css'
@@ -36,6 +37,8 @@ const lower = row(false)
 const all = [...upper, ...lower]
 const wire = upper.slice(1, -1).map((item) => ({ x: item.x + item.w / 2, y: item.y + item.h * 0.5 }))
 const MOUTH = 'M20 70Q600 150 1180 70C1130 330 880 540 600 540C320 540 70 330 20 70Z'
+/** What a treatment put on the teeth fades before the next one starts. */
+const leave = { initial: false, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.35 } }
 const CAVITY = 'M-20-6C-16-24 14-24 19-8 24 10 8 21-6 19-20 17-24 8-20-6Z'
 
 /**
@@ -58,6 +61,7 @@ export function Smile({ show, tooth, onPick, open }: { show?: Show; tooth?: numb
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" className={s.smile} data-show={show} data-open={open || undefined} data-pain={tooth && !show ? '' : undefined} {...(onPick ? { role: 'radiogroup', 'aria-label': 'Which tooth is it?' } : { 'aria-hidden': true })}>
       <defs>
         <clipPath id={`${id}m`}><path d={MOUTH} /></clipPath>
@@ -95,8 +99,9 @@ export function Smile({ show, tooth, onPick, open }: { show?: Show; tooth?: numb
             </g>
           ))}
         </g>
+        <AnimatePresence>
         {show === 'xray' && (
-          <g className={s.xray}>
+          <motion.g key="xray" {...leave}><g className={s.xray} style={{ '--x': `${target.x + target.w / 2}px`, '--y': `${spot}px` } as CSSProperties}>
             <rect width="1200" height="560" fill="#03202a" />
             {all.map((item) => {
               const cx = item.x + item.w / 2
@@ -108,22 +113,23 @@ export function Smile({ show, tooth, onPick, open }: { show?: Show; tooth?: numb
                 </g>
               )
             })}
-          </g>
+          </g></motion.g>
         )}
         {show === 'filling' && (
-          <g transform={`translate(${target.x + target.w / 2} ${spot})`}>
+          <motion.g key="filling" {...leave}><g transform={`translate(${target.x + target.w / 2} ${spot})`}>
             <path d={CAVITY} fill="#4b2a20" className={s.hole} />
             <path d={CAVITY} fill="#fff" stroke="#8ee4dc" strokeWidth="4" className={s.patch} />
-          </g>
+          </g></motion.g>
         )}
-        {show === 'braces' && wire.map((item, index) => (
+        {show === 'braces' && <motion.g key="braces" {...leave}>{wire.map((item, index) => (
           <g key={item.x} transform={`translate(${item.x} ${item.y})`}>
             <g className={s.bracket} style={{ '--i': index } as CSSProperties}>
               {wire[index + 1] && <path d={`M0 0L${wire[index + 1].x - item.x} ${wire[index + 1].y - item.y}`} stroke="#5f7f86" strokeWidth="6" />}
               <rect x="-15" y="-15" width="30" height="30" rx="7" fill="#7d9ba1" /><rect x="-15" y="-15" width="30" height="13" rx="6" fill="#b9ced1" /><rect x="-15" y="-3" width="30" height="6" fill="#ff958f" />
             </g>
           </g>
-        ))}
+        ))}</motion.g>}
+        </AnimatePresence>
       </g>
       {/* The lower lip: it slides down when the page opens, and the smile opens with it. */}
       <g className={s.lip}>
@@ -131,15 +137,18 @@ export function Smile({ show, tooth, onPick, open }: { show?: Show; tooth?: numb
         <path d="M20 70C70 330 320 540 600 540S1130 330 1180 70" fill="none" stroke="#ff958f" strokeWidth="20" strokeLinecap="round" />
       </g>
       <path d="M20 70Q600 150 1180 70" fill="none" stroke="#ff958f" strokeWidth="20" strokeLinecap="round" />
-      {show === 'polish' && [[402, 172, 30], [662, 150, 44], [838, 176, 26], [548, 262, 22]].map(([x, y, r], index) => (
+      <AnimatePresence>
+      {show === 'polish' && <motion.g key="polish" {...leave}>{[[402, 172, 30], [662, 150, 44], [838, 176, 26], [548, 262, 22]].map(([x, y, r], index) => (
         <g key={x} transform={`translate(${x} ${y}) scale(${r})`}><path className={s.spark} style={{ '--i': index } as CSSProperties} d="M0-1Q.14-.14 1 0 .14 .14 0 1-.14 .14-1 0-.14-.14 0-1Z" fill="#8ee4dc" /></g>
-      ))}
+      ))}</motion.g>}
       {show === 'mirror' && (
-        <g className={s.mirror}>
+        <motion.g key="mirror" initial={false} animate={{ x: 0, y: 0 }} exit={{ x: 520, y: 300 }} transition={{ duration: 0.45, ease: 'easeIn' }}><g className={s.mirror}>
           <path d="M790 300 1130 620" stroke="#04333b" strokeWidth="16" strokeLinecap="round" />
           <circle cx="730" cy="244" r="82" fill="#04333b" /><circle cx="730" cy="244" r="71" fill={`url(#${id}g)`} />
-        </g>
+        </g></motion.g>
       )}
+      </AnimatePresence>
     </svg>
+    </MotionConfig>
   )
 }

@@ -157,6 +157,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
+      // Lets Next jump to the top of a new page instead of scrolling through all of it.
+      data-scroll-behavior="smooth"
       className={`${archivo.variable} ${alteHaas.variable} ${plexMono.variable}`}
     >
       <body>

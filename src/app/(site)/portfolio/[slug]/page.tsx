@@ -8,6 +8,7 @@ import { Parallax } from '@/components/Parallax'
 import { ProjectGallery } from '@/components/work/ProjectGallery'
 import { ProjectMini, isPrintWork, projectRelation, toneStyle, toneTheme } from '@/components/work/ProjectShowcase'
 import { PosterFan } from '@/components/work/PosterFan'
+import { WorkMorph } from '@/components/work/WorkMorph'
 import { CampaignBoard } from '@/components/work/CampaignBoard'
 import { BrowserFrame, PhoneFrame } from '@/components/work/DeviceFrames'
 import { site } from '@/content/site'
@@ -99,14 +100,18 @@ export default async function ProjectPage({ params }: Props) {
           </div>
           {print ? (
             <div className="nx-stage-posters nx-stage-posters-lg">
-              <PosterFan images={project.fan!} priority depth={120} decorative={false} sizes="(min-width: 48rem) 28vw, 44vw" />
+              <WorkMorph slug={project.slug}>
+                <PosterFan images={project.fan!} priority depth={120} decorative={false} sizes="(min-width: 48rem) 28vw, 44vw" />
+              </WorkMorph>
             </div>
           ) : (
           <div className="nx-stage-devices">
             <Parallax className="nx-stage-browser" distance={50}>
-              <BrowserFrame label={project.host}>
-                <Image src={project.cover.src} alt={project.cover.alt} fill priority sizes="(min-width: 90rem) 66rem, (min-width: 48rem) 74vw, 88vw" className="object-cover object-top" />
-              </BrowserFrame>
+              <WorkMorph slug={project.slug}>
+                <BrowserFrame label={project.host}>
+                  <Image src={project.cover.src} alt={project.cover.alt} fill priority sizes="(min-width: 90rem) 66rem, (min-width: 48rem) 74vw, 88vw" className="object-cover object-top" />
+                </BrowserFrame>
+              </WorkMorph>
             </Parallax>
             {screens && project.mobile && (
               <Parallax className="nx-stage-phone" distance={150}>

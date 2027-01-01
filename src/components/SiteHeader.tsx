@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, ViewTransition } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -121,6 +121,8 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
   }, [open, close, setOpen])
 
   return (
+    // Every link to another page changes the menu, so this is also what starts the transition between pages.
+    <ViewTransition name="nx-header">
     <header ref={headerRef} className="fixed inset-x-0 top-0 z-50">
       <div
         ref={barRef}
@@ -219,12 +221,13 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
             <nav aria-label="Mobile menu" className="wrap flex-1 pt-[clamp(0rem,2svh,1.5rem)]">
               {/* Type and rows follow the screen height, so all eight fit from 560px up; below that the menu scrolls. */}
               <ul>
-                {[{ href: '/', label: 'Home' }, ...navigation].map((item) => (
-                  <li key={item.href}>
+                {[{ href: '/', label: 'Home' }, ...navigation].map((item, i) => (
+                  <li key={item.href} className="overflow-clip [overflow-clip-margin:4px]">
                     <Link
                       href={item.href}
                       aria-current={(item.href === '/' ? pathname === '/' : isActive(pathname, item.href)) ? 'page' : undefined}
-                      className="flex min-h-[clamp(2.25rem,6.6svh,3.6rem)] items-center justify-between"
+                      className="enter-rise flex min-h-[clamp(2.25rem,6.6svh,3.6rem)] items-center justify-between"
+                      style={{ animationDelay: `${60 + i * 35}ms`, animationDuration: '620ms' }}
                       onClick={() => setOpen(false)}
                     >
                       <span className="t-h1 text-[length:clamp(1.5rem,5svh,2.5rem)]">{item.label}</span>
@@ -255,5 +258,6 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
         )}
       </AnimatePresence>
     </header>
+    </ViewTransition>
   )
 }

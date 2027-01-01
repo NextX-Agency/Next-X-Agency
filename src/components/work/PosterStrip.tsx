@@ -8,9 +8,11 @@ import type { ProjectImage } from '@/content/projects'
 const speed = 30 // pixels a second
 
 /**
- * On a touch screen a strip is a native horizontal scroller, so a thumb moves
- * it. It drifts by itself until somebody swipes it; Play sets it going again.
- * With a mouse the CSS animation of .nx-marquee does the moving.
+ * Moves a strip (.nx-marquee). It slows down under the pointer, on keyboard
+ * focus and with the button instead of stopping dead, and runs a little faster
+ * while the page scrolls past. On a touch screen the strip is a native
+ * horizontal scroller: it drifts until somebody swipes it, and Play sets it
+ * going again.
  */
 export function useStrip() {
   const [paused, setPaused] = useState(false)
@@ -18,26 +20,50 @@ export function useStrip() {
 
   useEffect(() => {
     const strip = ref.current
-    const items = strip?.firstElementChild?.children
-    if (!strip || !items || paused) return
-    if (!window.matchMedia('(pointer: coarse) and (prefers-reduced-motion: no-preference)').matches) return
+    const track = strip?.firstElementChild as HTMLElement | null
+    if (!strip || !track || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    const [first, copy] = [items[0], items[items.length / 2]] as HTMLElement[]
+    const scroller = getComputedStyle(strip).overflowX === 'auto'
+    const [first, copy] = [track.children[0], track.children[track.children.length / 2]] as HTMLElement[]
+    const moving = scroller ? undefined : track.getAnimations()[0]
+    strip.dataset.live = ''
     let frame = 0
     let last = 0
     let held = false
-    // Kept apart from scrollLeft, which some browsers round to whole pixels.
+    let rate = 1
+    let push = 0
+    let pageY = window.scrollY
     let position = strip.scrollLeft
 
     const tick = (now: number) => {
-      if (!held) {
-        position += (speed * Math.min(now - last, 50)) / 1000
+      const passed = Math.min(Math.max(now - last, 1), 50)
+      last = now
+      // How hard the page is being scrolled, smoothed so that a flick swells and fades.
+      const scrolled = Math.min(Math.abs(window.scrollY - pageY) / passed, 3)
+      pageY = window.scrollY
+      push += (scrolled - push) * (1 - Math.exp(-passed / 180))
+      const rest = strip.matches(scroller ? '[data-paused="true"]' : '[data-paused="true"], :hover, :focus-within')
+      const wanted = rest ? 0 : 1 + push
+      rate += (wanted - rate) * (1 - Math.exp(-passed / 220))
+      if (Math.abs(wanted - rate) < 0.01) rate = wanted
+
+      if (moving) {
+        if (Math.abs(moving.playbackRate - rate) > 0.005 || rate === 0) moving.playbackRate = rate
+      } else if (held) {
+        rate = 0
+      } else if (rate) {
+        position += (speed * rate * passed) / 1000
         const lap = copy.offsetLeft - first.offsetLeft
         if (position >= lap) position -= lap
         strip.scrollLeft = position
+        // A phone scrolls in whole pixels, which shows at this pace; the rest is a shift of the track.
+        track.style.transform = `translateX(${strip.scrollLeft - position}px)`
       }
-      last = now
       frame = requestAnimationFrame(tick)
+    }
+    const hold = () => {
+      held = true
+      position = strip.scrollLeft
     }
     const release = () => {
       held = false
@@ -46,21 +72,29 @@ export function useStrip() {
     }
     const seen = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame)
-      if (entry.isIntersecting) frame = requestAnimationFrame(tick)
+      if (!entry.isIntersecting) return
+      last = performance.now()
+      pageY = window.scrollY
+      position = strip.scrollLeft
+      frame = requestAnimationFrame(tick)
     })
     const listeners = new AbortController()
     const options = { passive: true, signal: listeners.signal }
     seen.observe(strip)
-    strip.addEventListener('touchstart', () => (held = true), options)
-    strip.addEventListener('touchend', release, options)
-    strip.addEventListener('touchcancel', release, options)
-    strip.addEventListener('focusin', () => setPaused(true), options)
+    if (scroller) {
+      strip.addEventListener('touchstart', hold, options)
+      strip.addEventListener('touchend', release, options)
+      strip.addEventListener('touchcancel', release, options)
+      strip.addEventListener('focusin', () => setPaused(true), options)
+    }
     return () => {
       seen.disconnect()
       listeners.abort()
       cancelAnimationFrame(frame)
+      delete strip.dataset.live
+      track.style.transform = ''
     }
-  }, [paused])
+  }, [])
 
   return { ref, paused, setPaused }
 }
