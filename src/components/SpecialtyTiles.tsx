@@ -27,8 +27,8 @@ function Visual({ id }: { id: string }) {
   if (id === 'branding-design')
     return (
       <>
-        <span className="nx-tile-brand-a"><Image src="/brand/nextx-logo-colored.png" alt="" width={1745} height={749} sizes="16rem" className="h-auto w-full" /></span>
-        <span className="nx-tile-brand-b"><Image src="/brand/nextx-logo-black.png" alt="" width={1745} height={749} sizes="16rem" className="h-auto w-full" /></span>
+        <span className="nx-tile-brand-a"><Image src="/brand/nextx-agency-logo-on-dark.png" alt="" width={1745} height={749} sizes="16rem" className="h-auto w-full" /></span>
+        <span className="nx-tile-brand-b"><Image src="/brand/nextx-agency-logo-black.png" alt="" width={1745} height={749} sizes="16rem" className="h-auto w-full" /></span>
       </>
     )
   // Posts from the wall that the design fan does not already show.

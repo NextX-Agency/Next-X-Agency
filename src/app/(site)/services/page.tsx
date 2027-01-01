@@ -150,8 +150,8 @@ export default function ServicesPage() {
               {designProjects.slice(0, 3).map((project) => <ProjectMini key={project.slug} project={project} />)}
               <Link href={`/contact?service=${design.id}#form-title`} className="nx-action nx-action-brand min-h-[14rem]" style={{ '--card': 'var(--orange)', '--card-fg': 'var(--ink)' } as React.CSSProperties}>
                 <span className="nx-action-cards" aria-hidden="true">
-                  <Image src="/brand/nextx-logo-black.png" alt="" width={1745} height={749} sizes="16rem" />
-                  <Image src="/brand/nextx-logo-colored.png" alt="" width={1745} height={749} sizes="16rem" />
+                  <Image src="/brand/nextx-agency-logo-black.png" alt="" width={1745} height={749} sizes="16rem" />
+                  <Image src="/brand/nextx-agency-logo-on-dark.png" alt="" width={1745} height={749} sizes="16rem" />
                 </span>
                 <span><strong>Complete brand identity</strong><span className="mt-2 block max-w-[34ch] font-medium">Logo, colour and typography as one system. Quoted per project.</span></span>
                 <Arrow className="mb-2 h-4 w-7" />

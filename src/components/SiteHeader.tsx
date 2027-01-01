@@ -150,7 +150,7 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
             aria-label="NextX Agency, to the home page"
           >
             <Image
-              src="/brand/nextx-logo-black.png"
+              src="/brand/nextx-agency-logo-black.png"
               alt=""
               fill
               priority
@@ -158,7 +158,7 @@ export function SiteHeader({ darkPaths = [] }: { /** Routes whose first section 
               className={cn('object-contain transition-opacity duration-300', shownTheme === 'dark' && 'opacity-0')}
             />
             <Image
-              src="/brand/nextx-logo-colored.png"
+              src="/brand/nextx-agency-logo-on-dark.png"
               alt=""
               fill
               priority

@@ -90,7 +90,7 @@ const organization = {
   name: site.name,
   description,
   url: site.url,
-  logo: `${site.url}/brand/nextx-logo-black.png`,
+  logo: `${site.url}/brand/nextx-agency-logo-black.png`,
   image: `${site.url}${socialImage.url}`,
   email: site.email,
   telephone: site.phone.e164,

@@ -14,7 +14,7 @@ export function SiteFooter() {
         <div className="grid-12 gap-y-12 pb-12 pt-16 md:pb-16 md:pt-24">
           <div className="col-span-4 md:col-span-12 lg:col-span-4">
             <Link href="/" className="inline-block" aria-label="NextX, to the home page">
-              <Image src="/brand/nextx-logo-colored.png" alt="" width={1745} height={749} sizes="176px" className="h-auto w-[11rem]" />
+              <Image src="/brand/nextx-agency-logo-on-dark.png" alt="" width={1745} height={749} sizes="176px" className="h-auto w-[11rem]" />
             </Link>
             <p className="t-small mt-5 max-w-[30ch]">Design, marketing, websites and software from {site.location.city}.</p>
           </div>

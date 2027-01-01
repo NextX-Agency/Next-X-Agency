@@ -35,7 +35,7 @@ export function ContactConfirmation({ name, service_type, budget }: ContactConfi
           <br />
           {CONTACT.location}
         </Text>
-        <Img src={`${CONTACT.siteUrl}/brand/nextx-logo-black.png`} alt="NextX" width="92" height="40" />
+        <Img src={`${CONTACT.siteUrl}/brand/nextx-agency-logo-black.png`} alt="NextX Agency" width="92" height="40" />
       </Body>
     </Html>
   )

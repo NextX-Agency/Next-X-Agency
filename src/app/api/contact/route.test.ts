@@ -302,7 +302,7 @@ describe('POST /api/contact', () => {
     await POST(makeRequest(validPayload))
     for (const call of mockSend.mock.calls) {
       expect(call[0].html).toContain(
-        'https://www.nextxagency.com/brand/nextx-logo-black.png',
+        'https://www.nextxagency.com/brand/nextx-agency-logo-black.png',
       )
       expect(call[0].html).not.toContain('logo-light.png')
     }

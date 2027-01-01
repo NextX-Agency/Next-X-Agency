@@ -141,7 +141,7 @@ export function PriceBuilder() {
               <div className="nx-receipt-slot" aria-hidden="true" />
               <div className="nx-receipt-shadow">
                 <div className="nx-receipt-paper">
-                  <Image src="/brand/nextx-logo-black.png" alt="NextX" width={1745} height={749} sizes="8rem" className="nx-receipt-logo" />
+                  <Image src="/brand/nextx-agency-logo-black.png" alt="NextX Agency" width={1745} height={749} sizes="8rem" className="nx-receipt-logo" />
 
                   <AnimatePresence initial={false}>
                     {lines.length === 0 && <Printed key="empty"><p>Your list prints here.</p></Printed>}

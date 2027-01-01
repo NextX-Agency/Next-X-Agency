@@ -31,7 +31,7 @@ export function ContactNotification({ name, email, phone, service_type, budget, 
           {phone ? <><br /><Link href={`tel:${phone.replace(/\s/g, '')}`} style={letter.link}>{phone}</Link></> : null}
         </Text>
         <Text style={letter.small}>Sent from the form on nextxagency.com{receivedAt ? `, ${receivedAt}` : ''}. Reply to answer {name}.</Text>
-        <Img src={`${CONTACT.siteUrl}/brand/nextx-logo-black.png`} alt="NextX" width="92" height="40" />
+        <Img src={`${CONTACT.siteUrl}/brand/nextx-agency-logo-black.png`} alt="NextX Agency" width="92" height="40" />
       </Body>
     </Html>
   )
