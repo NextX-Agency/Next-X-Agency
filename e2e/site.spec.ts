@@ -13,6 +13,7 @@ const routes = [
   '/examples',
   '/blog',
   '/nl',
+  '/nl/blog',
   '/nl/website-laten-maken-suriname',
   '/nl/social-media-marketing-suriname',
   '/portfolio/bhaggoes-car-palace',

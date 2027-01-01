@@ -39,6 +39,7 @@ export default function DutchHomePage() {
               <Arrow className="mb-2 h-4 w-7 flex-none" />
             </Link>
           </div>
+          <Link href="/nl/blog" className="link-arrow link-line mt-10 py-1.5">Lees onze blog</Link>
         </div>
       </section>
     </div>

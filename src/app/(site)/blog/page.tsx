@@ -11,10 +11,11 @@ export const metadata: Metadata = pageMetadata({
   title: 'Blog: design, marketing and websites in Suriname',
   description: 'Practical articles from NextX Agency in Paramaribo about design, marketing, websites and software for businesses in Suriname.',
   path: '/blog',
+  languages: { en: '/blog', nl: '/nl/blog' },
 })
 
 export default async function BlogPage() {
-  const [newest, ...older] = await getPosts()
+  const [newest, ...older] = (await getPosts()).filter((post) => post.language === 'en')
 
   return (
     <>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 
 /** The parts of the article, with the one being read marked. */
-export function ArticleContents({ headings }: { headings: { id: string; text: string }[] }) {
+export function ArticleContents({ headings, label }: { headings: { id: string; text: string }[]; label: string }) {
   const [active, setActive] = useState<string>()
 
   useEffect(() => {
@@ -17,7 +17,7 @@ export function ArticleContents({ headings }: { headings: { id: string; text: st
   }, [headings])
 
   return (
-    <nav className="nx-contents" aria-label="In this article">
+    <nav className="nx-contents" aria-label={label}>
       <ul>
         {headings.map(({ id, text }) => (
           <li key={id}><a href={`#${id}`} aria-current={active === id ? 'location' : undefined}>{text}</a></li>
@@ -27,13 +27,13 @@ export function ArticleContents({ headings }: { headings: { id: string; text: st
   )
 }
 
-export function CopyLink({ url }: { url: string }) {
-  const [label, setLabel] = useState('Copy link')
+export function CopyLink({ url, labels }: { url: string; labels: { idle: string; done: string; failed: string } }) {
+  const [label, setLabel] = useState(labels.idle)
   return (
     <button
       type="button"
       className="btn btn-quiet"
-      onClick={() => navigator.clipboard.writeText(url).then(() => setLabel('Link copied'), () => setLabel('Copying failed'))}
+      onClick={() => navigator.clipboard.writeText(url).then(() => setLabel(labels.done), () => setLabel(labels.failed))}
     >
       <span aria-live="polite">{label}</span>
     </button>

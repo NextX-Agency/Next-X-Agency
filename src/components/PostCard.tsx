@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { assetUrl, formatDate, topicOf, type PostSummary } from '@/lib/blog'
+import { assetUrl, formatDate, postPath, topicOf, type PostSummary } from '@/lib/blog'
 import { cn } from '@/lib/utils'
 
 /** A blog post as a poster in its topic colour. `lead` is the newest post, at the top of the blog. */
@@ -15,11 +15,11 @@ export function PostCard({ post, lead = false }: { post: PostSummary; lead?: boo
           </div>
         )}
         <div className="nx-story-copy">
-          <h2 className="nx-story-title"><Link href={`/blog/${post.slug}`}>{post.title}</Link></h2>
+          <h2 className="nx-story-title"><Link href={postPath(post)}>{post.title}</Link></h2>
           {lead && <p className="max-w-[36ch] text-[1.0625rem] leading-snug md:text-[1.1875rem]">{post.excerpt}</p>}
           <p className="nx-story-meta">
             {topic && <span>{topic.word}</span>}
-            <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>
+            <time dateTime={post.published_at}>{formatDate(post.published_at, post.language)}</time>
           </p>
         </div>
       </div>

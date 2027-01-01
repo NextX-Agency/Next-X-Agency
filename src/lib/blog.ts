@@ -6,10 +6,16 @@ import { specialties } from '@/content/disciplines'
 /** Directus on the NextX VPS. Editors work here; visitors never do. */
 export const cmsUrl = 'https://cms.nextxagency.com'
 
+export type Language = 'en' | 'nl'
+
 type Cover = { id: string; width: number | null; height: number | null }
 
 export type PostSummary = {
+  id: string
   slug: string
+  language: Language
+  /** On a Dutch post: the id of the English article it translates. */
+  translation_of: string | null
   /** One of the four specialties; it picks the poster colour. */
   topic: string | null
   title: string
@@ -22,7 +28,7 @@ export type PostSummary = {
 
 export type Post = PostSummary & { body: string; seo_title: string | null }
 
-const summaryFields = 'slug,topic,title,excerpt,cover.id,cover.width,cover.height,cover_alt,published_at,date_updated'
+const summaryFields = 'id,slug,language,translation_of,topic,title,excerpt,cover.id,cover.width,cover.height,cover_alt,published_at,date_updated'
 
 /**
  * A failed request throws, so Next keeps serving the last good page when the
@@ -34,7 +40,7 @@ async function readPosts<T>(params: Record<string, string>): Promise<T[]> {
   if (!token) return []
   const query = new URLSearchParams({
     // The CMS key can also read drafts, so this filter is what keeps them off the site.
-    filter: JSON.stringify({ status: { _eq: 'published' }, published_at: { _lte: '$NOW' }, ...(params.slug ? { slug: { _eq: params.slug } } : {}) }),
+    filter: JSON.stringify({ status: { _eq: 'published' }, published_at: { _lte: '$NOW' }, ...(params.slug ? { slug: { _eq: params.slug }, language: { _eq: params.language } } : {}) }),
     fields: params.fields,
     sort: '-published_at',
     limit: params.limit ?? '-1',
@@ -56,11 +62,19 @@ async function readPosts<T>(params: Record<string, string>): Promise<T[]> {
   }
 }
 
+/** Every published post, in both languages. */
 export const getPosts = () => readPosts<PostSummary>({ fields: summaryFields })
 
-export async function getPost(slug: string): Promise<Post | undefined> {
-  return (await readPosts<Post>({ slug, fields: `${summaryFields},body,seo_title`, limit: '1' }))[0]
+export async function getPost(slug: string, language: Language): Promise<Post | undefined> {
+  return (await readPosts<Post>({ slug, language, fields: `${summaryFields},body,seo_title`, limit: '1' }))[0]
 }
+
+export const blogPath = (language: Language) => (language === 'nl' ? '/nl/blog' : '/blog')
+export const postPath = (post: Pick<PostSummary, 'slug' | 'language'>) => `${blogPath(post.language)}/${post.slug}`
+
+/** The same article in the other language, when that one is published too. */
+export const findTranslation = (post: PostSummary, posts: PostSummary[]) =>
+  posts.find((item) => item.language !== post.language && (item.id === post.translation_of || item.translation_of === post.id))
 
 export const assetUrl = (id: string) => `${cmsUrl}/assets/${id}`
 
@@ -68,8 +82,8 @@ export function topicOf(post: Pick<PostSummary, 'topic'>) {
   return specialties.find((specialty) => specialty.id === post.topic)
 }
 
-export function formatDate(iso: string) {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Paramaribo' }).format(new Date(iso))
+export function formatDate(iso: string, language: Language = 'en') {
+  return new Intl.DateTimeFormat(language === 'nl' ? 'nl-NL' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Paramaribo' }).format(new Date(iso))
 }
 
 /**

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { site } from '@/content/site'
 import { projects } from '@/content/projects'
-import { getPosts } from '@/lib/blog'
+import { getPosts, postPath } from '@/lib/blog'
 import { dutchPages, dutchPath } from '@/content/dutch-pages'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -10,6 +10,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency,
     priority,
   })
+
+  const posts = await getPosts()
 
   return [
     page('', 1, 'weekly'),
@@ -21,8 +23,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...projects.map((project) => page(`/portfolio/${project.slug}`, 0.7)),
     page('/examples', 0.8),
     page('/blog', 0.8, 'weekly'),
+    // An empty overview is nothing to send Google to.
+    ...(posts.some((post) => post.language === 'nl') ? [page('/nl/blog', 0.8, 'weekly')] : []),
     // Only posts have a known change date.
-    ...(await getPosts()).map((post) => ({ ...page(`/blog/${post.slug}`, 0.7), lastModified: post.date_updated ?? post.published_at })),
+    ...posts.map((post) => ({ ...page(postPath(post), 0.7), lastModified: post.date_updated ?? post.published_at })),
     page('/about', 0.7),
     page('/contact', 0.8),
   ]

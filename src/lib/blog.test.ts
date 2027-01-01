@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cmsUrl, formatDate, getPosts, renderBody, withAnchors } from './blog'
+import { cmsUrl, findTranslation, formatDate, getPost, getPosts, postPath, renderBody, withAnchors, type PostSummary } from './blog'
 
 const id = '0f0f0f0f-1111-2222-3333-444444444444'
 
@@ -34,6 +34,26 @@ describe('reading posts', () => {
     const filter = JSON.parse(new URL(fetch.mock.calls[0][0]).searchParams.get('filter')!)
     expect(filter).toEqual({ status: { _eq: 'published' }, published_at: { _lte: '$NOW' } })
   })
+  it('looks for an article only in the language of the page', async () => {
+    const fetch = vi.fn<(url: string) => Promise<Response>>(async () => Response.json({ data: [] }))
+    vi.stubGlobal('fetch', fetch)
+    vi.stubEnv('CMS_TOKEN', 'test')
+    await getPost('wie', 'nl')
+    const filter = JSON.parse(new URL(fetch.mock.calls[0][0]).searchParams.get('filter')!)
+    expect(filter).toMatchObject({ status: { _eq: 'published' }, slug: { _eq: 'wie' }, language: { _eq: 'nl' } })
+  })
+  it('pairs an article with its translation, from both sides', () => {
+    const en = { id: '1', slug: 'who', language: 'en', translation_of: null } as PostSummary
+    const nl = { id: '2', slug: 'wie', language: 'nl', translation_of: '1' } as PostSummary
+    const other = { id: '3', slug: 'prijs', language: 'nl', translation_of: null } as PostSummary
+    const posts = [other, en, nl]
+    expect(findTranslation(en, posts)).toBe(nl)
+    expect(findTranslation(nl, posts)).toBe(en)
+    expect(findTranslation(other, posts)).toBeUndefined()
+    // The translation is still a draft, so it is not in the list.
+    expect(findTranslation(en, [en, other])).toBeUndefined()
+    expect([en, nl].map(postPath)).toEqual(['/blog/who', '/nl/blog/wie'])
+  })
   it('throws when the CMS is down, except during a build', async () => {
     vi.stubGlobal('fetch', async () => new Response('', { status: 502 }))
     vi.stubEnv('CMS_TOKEN', 'test')
@@ -44,5 +64,6 @@ describe('reading posts', () => {
   })
   it('dates posts in Paramaribo time', () => {
     expect(formatDate('2026-12-25T01:00:00Z')).toBe('24 December 2026')
+    expect(formatDate('2026-12-25T01:00:00Z', 'nl')).toBe('24 december 2026')
   })
 })

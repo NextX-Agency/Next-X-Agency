@@ -35,7 +35,7 @@ Pages under `src/app/(site)` share the header and footer. The Concept Lab demos 
 
 ## Blog
 
-Posts are written in Directus at `cms.nextxagency.com` (NextX VPS, `/opt/nextx-cms`) and read by `src/lib/blog.ts`. A post appears on `/blog` and in the sitemap when its status is Published and its date has passed; changes show within about five minutes. The topic picks the colour of the article and the service it links to.
+Posts are written in Directus at `cms.nextxagency.com` (NextX VPS, `/opt/nextx-cms`) and read by `src/lib/blog.ts`. A post appears on `/blog` and in the sitemap when its status is Published and its date has passed; changes show within about five minutes. The topic picks the colour of the article and the service it links to. The language decides where it appears: English on `/blog`, Dutch on `/nl/blog`. Fill in "Translation of" on the Dutch post and the two articles link to each other, for readers and for Google (hreflang).
 
 `CMS_TOKEN` is the website's read-only key. Set it in `.env.local` and in Vercel, and never commit it. Without it the blog shows its empty state. If the CMS is down, visitors keep the last good page, and a build continues without posts. Post HTML is cleaned in `renderBody`: only the tags styled by `.nx-prose` get through, and only pictures from the CMS.
 
