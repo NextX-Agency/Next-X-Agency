@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addUp, countable, pick, priceGroups, receiptMessage, totals } from './price-builder'
+import { addUp, countable, exampleLists, maxCount, nexaQuestion, pick, priceGroups, receiptMessage, samePicks, totals } from './price-builder'
 import { findService, formatPrice } from './services'
 
 /** Expected amounts come from the price list too, so a price change never breaks this test. */
@@ -62,6 +62,29 @@ describe('price builder', () => {
     const picks = pick(pick({ logo: 1 }, first, 1), second, 1)
     expect(picks).toEqual({ logo: 1, [second]: 1 })
     expect(pick(picks, first, 0)).toEqual({ logo: 1 })
+  })
+
+  it('adds twelve months to the one-time work', () => {
+    const receipt = addUp({ 'one-page': 1, 'hosting-basic': 1 })
+    expect(receipt.firstYear).toEqual({ amount: amount('one-page') + amount('hosting-basic') * 12, from: true })
+    expect(receiptMessage(receipt)).toContain('First 12 months: ')
+    expect(addUp({ logo: 1 }).firstYear).toBeUndefined()
+  })
+
+  it('asks Nexa about everything on the list within her 600 characters', () => {
+    const all = priceGroups.flatMap(({ ids }) => ids).reduce((list, id) => pick(list, id, id === countable ? maxCount : 1), {})
+    const question = nexaQuestion(addUp(all))
+    expect(question).toContain('Logo design')
+    expect(question.length).toBeLessThanOrEqual(600)
+    expect(nexaQuestion(addUp({}))).toContain('help me choose')
+  })
+
+  it('has example lists that somebody could have picked by hand', () => {
+    for (const { picks } of exampleLists) {
+      const byHand = Object.entries(picks).reduce((list, [id, count]) => pick(list, id, count), {})
+      expect(samePicks(byHand, picks)).toBe(true)
+      expect(addUp(picks).lines).toHaveLength(Object.keys(picks).length)
+    }
   })
 
   it('writes a readable message', () => {

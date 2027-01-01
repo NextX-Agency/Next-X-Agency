@@ -101,14 +101,30 @@
 .sizes button:disabled { background: #f0eef0; color: #75575c; text-decoration: line-through; cursor: not-allowed; }
 .sizes span { margin-left: 0.25rem; font-size: 0.9375rem; }
 .choose > .primary { width: min(100%, 26rem); margin: 0.75rem 0; min-height: 3.75rem; }
-.more { width: min(100%, 32rem); }
-.more details { border-top: 2px solid var(--pale); }
-.more summary { display: flex; align-items: center; justify-content: space-between; min-height: 3.25rem; font-weight: 700; cursor: pointer; list-style: none; }
-.more summary::after { content: '+'; font-size: 1.5rem; font-weight: 500; }
-.more details[open] summary::after { content: '−'; }
-.more details p { padding-bottom: 1.25rem; }
-.more table { width: 100%; margin-bottom: 0.75rem; font-variant-numeric: tabular-nums; }
-.more :is(th, td) { padding: 0.5rem 0.5rem 0.5rem 0; text-align: left; }
+.more, .advice { width: min(100%, 32rem); }
+.more details, .advice details { border-top: 2px solid var(--pale); }
+:is(.more, .advice) summary { display: flex; align-items: center; justify-content: space-between; min-height: 3.25rem; font-weight: 700; cursor: pointer; list-style: none; }
+:is(.more, .advice) summary::after { content: '+'; font-size: 1.5rem; font-weight: 500; }
+:is(.more details, .advice, .advice details)[open] > summary::after { content: '−'; }
+:is(.more details, .advice details) p { padding-bottom: 1.25rem; }
+.advice table { width: 100%; margin-bottom: 0.75rem; font-variant-numeric: tabular-nums; }
+.advice :is(th, td) { padding: 0.5rem 0.5rem 0.5rem 0; text-align: left; }
+.advice > div { display: grid; gap: 1.25rem; }
+.advice h3, .advice label { display: block; margin-bottom: 0.5rem; font-size: 1rem; font-weight: 700; }
+.advice label b { float: right; font-variant-numeric: tabular-nums; }
+/* A tailor's tape with a clip on it. The numbers run from the middle of the clip at one end to its middle at the other. */
+.tape { --clip: 2.75rem; position: relative; height: 3.5rem; margin-bottom: 0.6rem; border-radius: 0.3rem; background: #f2cf6b; color: var(--ink); }
+.tape > div { position: absolute; inset: 0 calc(var(--clip) / 2); background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 2%) 0 0 / 100% 0.6rem no-repeat; }
+.tape span { position: absolute; inset-block: 0; display: grid; align-items: end; justify-items: center; padding-bottom: 0.35rem; translate: -50% 0; font-size: 0.875rem; font-weight: 800; }
+.tape span::before { content: ''; position: absolute; top: 0; width: 2px; height: 1.1rem; background: currentColor; }
+.tape input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: grab; }
+.tape input::-webkit-slider-thumb { appearance: none; width: var(--clip); height: 4.25rem; border: 3px solid var(--red); border-radius: 0.6rem; background: linear-gradient(90deg, transparent calc(50% - 1px), var(--red) 0 calc(50% + 1px), transparent 0), rgb(255 255 255 / 0.55); }
+.tape input::-moz-range-thumb { box-sizing: border-box; width: var(--clip); height: 4.25rem; border: 3px solid var(--red); border-radius: 0.6rem; background: linear-gradient(90deg, transparent calc(50% - 1px), var(--red) 0 calc(50% + 1px), transparent 0), rgb(255 255 255 / 0.55); }
+.tape input:active { cursor: grabbing; }
+.answer:empty { display: none; }
+.answer { padding: 1rem 1.25rem; border-radius: 1.25rem; background: var(--blue); }
+.answer span { display: block; }
+.answer b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
 .with { display: grid; grid-template-columns: 1fr 1fr; background: var(--blue); }
 .with a { padding-bottom: 1.5rem; }
 .with a:nth-of-type(even) { padding-left: 0; }
@@ -215,12 +231,12 @@
   .added > div { animation: slip 0.45s cubic-bezier(0.2, 0.7, 0.1, 1); }
   @keyframes slip { from { transform: translateY(130%); } }
   /* Home is drawn by the server and stands there at once; the other pages come in over the white. */
-  .product, .desk, .added p, .fields > fieldset + label { animation: arrive 0.4s backwards; }
+  .product, .desk, .added p, .answer span, .fields > fieldset + label { animation: arrive 0.4s backwards; }
   @keyframes arrive { from { opacity: 0; } }
   @supports selector(::details-content) {
-    .more details::details-content { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.1, 1), opacity 0.35s, content-visibility 0.45s allow-discrete; }
-    .more details[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
-    .more details > div { min-height: 0; overflow: clip; }
+    :is(.more details, .advice, .advice details)::details-content { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.1, 1), opacity 0.35s, content-visibility 0.45s allow-discrete; }
+    :is(.more details, .advice, .advice details)[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
+    :is(.more details, .advice, .advice details) > div { min-height: 0; overflow: clip; }
   }
   .scene h1 > span { animation: settle 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
   @keyframes settle { from { transform: translateY(18%); } }

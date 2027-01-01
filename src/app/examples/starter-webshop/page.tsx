@@ -8,6 +8,8 @@ import { openDemoPage, useDemoPage } from '../_components/useDemoPage'
 import { Dyed, Paint, useDip } from './Dyed'
 import { bagTotal, changeBag, delivery, findProduct, products, srd, type Colour, type Line, type Product } from './products'
 import { useStored } from '../_components/useStored'
+import { advise } from './size'
+import { SizeAdvice, type Body } from './SizeAdvice'
 import s from './bloom.module.css'
 
 const kinds = ['Everything', 'Dresses', 'Tops and trousers', 'Extras']
@@ -71,6 +73,7 @@ export default function BloomPage() {
   const [kind, setKind] = useState('Everything')
   const [picked, setPicked] = useState<Record<string, Colour>>({})
   const [size, setSize] = useState<Record<string, string>>({})
+  const [body, setBody] = useState<Body>({ usual: '', step: 0, height: 168 })
   const [bag, setBag] = useStored('bloom-bag', emptyBag)
   const [order, setOrder] = useStored<Order | null>('bloom-order', noOrder)
   const [added, setAdded] = useState<Line | null>(null)
@@ -83,7 +86,12 @@ export default function BloomPage() {
   const product = products.find((item) => item.id === page)
   const colourOf = (item: Product) => picked[item.id] ?? item.colours[0]
   const pick = (item: Product) => (colour: Colour) => setPicked({ ...picked, [item.id]: colour })
-  const sizeOf = (item: Product) => (item.sizes.length === 1 ? item.sizes[0] : size[item.id])
+  // A size somebody taps goes before the one we advise.
+  const sizeOf = (item: Product) => (item.sizes.length === 1 ? item.sizes[0] : size[item.id] ?? (body.usual ? advise(item, body.usual, body.step).size : undefined))
+  const measure = (next: Body) => {
+    setBody(next)
+    if (next.height === body.height) setSize({})
+  }
   const shown = products.filter((item) => kind === 'Everything' || item.kind === kind)
   const total = bagTotal(bag)
   const count = bag.reduce((sum, line) => sum + line.count, 0)
@@ -157,20 +165,17 @@ export default function BloomPage() {
                       })}
                       {product.soldOut && <span>{product.soldOut[0]} is sold out</span>}
                     </div>
+                    <SizeAdvice product={product} body={body} onBody={measure}>
+                      <table>
+                        <thead><tr><th scope="col">In cm</th><th scope="col">Bust</th><th scope="col">Waist</th><th scope="col">Hips</th></tr></thead>
+                        <tbody>{measures.filter(([name]) => product.sizes.includes(name)).map(([name, ...rest]) => <tr key={name}><th scope="row">{name}</th>{rest.map((value) => <td key={value}>{value}</td>)}</tr>)}</tbody>
+                      </table>
+                      <p>In between? Take the smaller one, our cut is wide.</p>
+                    </SizeAdvice>
                   </>
                 )}
                 <button type="button" className={s.primary} onClick={() => add(product)}>Put in bag</button>
                 <div className={s.more}>
-                  {product.sizes.length > 1 && (
-                    <details>
-                      <summary>Which size am I?</summary>
-                      <div><table>
-                        <thead><tr><th scope="col">In cm</th><th scope="col">Bust</th><th scope="col">Waist</th><th scope="col">Hips</th></tr></thead>
-                        <tbody>{measures.filter(([name]) => product.sizes.includes(name)).map(([name, ...rest]) => <tr key={name}><th scope="row">{name}</th>{rest.map((value) => <td key={value}>{value}</td>)}</tr>)}</tbody>
-                      </table>
-                      <p>In between? Take the smaller one, our cut is wide.</p></div>
-                    </details>
-                  )}
                   <details><summary>Fabric and washing</summary><div><p>{product.fabric}</p></div></details>
                 </div>
               </div>

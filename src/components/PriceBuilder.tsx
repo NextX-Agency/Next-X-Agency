@@ -1,11 +1,12 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import { animate, AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { addUp, countable, maxCount, pick, priceGroups, receiptMessage, totals, type Picks, type PriceGroup } from '@/content/price-builder'
+import { addUp, countable, exampleLists, maxCount, nexaQuestion, pick, priceGroups, receiptMessage, samePicks, totals, type Picks, type PriceGroup } from '@/content/price-builder'
 import { findService, formatAmount, formatPrice } from '@/content/services'
 import { whatsappHref } from '@/content/site'
+import { loadLogo, receiptPicture, sharePicture } from './receipt-picture'
 import './price-builder.css'
 
 const counts = Array.from({ length: maxCount }, (_, index) => index + 1)
@@ -100,15 +101,26 @@ function Group({ group, picks, onPick }: { group: PriceGroup; picks: Picks; onPi
   )
 }
 
+declare global {
+  interface Window {
+    /** Loaded late by the layout, and not at all behind some ad blockers. */
+    nexa?: { ask: (text: string) => void }
+  }
+}
+
 /** Pick from the price list, watch the receipt print, send it to us on WhatsApp. */
 export function PriceBuilder() {
   const [picks, setPicks] = useState<Picks>({})
   const title = useRef<HTMLHeadingElement>(null)
+  const paper = useRef<HTMLDivElement>(null)
 
   const receipt = addUp(picks)
-  const { lines, oneTime, monthly, quoted } = receipt
+  const { lines, oneTime, monthly, firstYear, quoted } = receipt
   const total = totals(receipt)
   const onPick = (id: string, count: number) => setPicks((current) => pick(current, id, count))
+  const started = lines.length > 0
+  // Ahead of the tap: a phone only opens its share sheet right after one.
+  useEffect(() => { if (started) loadLogo() }, [started])
 
   return (
     <section id="add-it-up" className="section nx-anchor" aria-labelledby="add-it-up-title">
@@ -119,6 +131,14 @@ export function PriceBuilder() {
         <div className="nx-receipt-layout">
           <div>
             <div className="grid gap-10">
+              <div role="group" aria-labelledby="nx-receipt-start">
+                <p id="nx-receipt-start" className="mb-3 font-semibold">Start with an example, then change it</p>
+                <div className="nx-receipt-start">
+                  {exampleLists.map((list) => (
+                    <button key={list.title} type="button" aria-pressed={samePicks(picks, list.picks)} onClick={() => setPicks(list.picks)}>{list.title}</button>
+                  ))}
+                </div>
+              </div>
               {priceGroups.map((group) => <Group key={group.title} group={group} picks={picks} onPick={onPick} />)}
             </div>
 
@@ -140,7 +160,7 @@ export function PriceBuilder() {
 
               <div className="nx-receipt-slot" aria-hidden="true" />
               <div className="nx-receipt-shadow">
-                <div className="nx-receipt-paper">
+                <div ref={paper} className="nx-receipt-paper">
                   <Image src="/brand/nextx-logo-black.png" alt="NextX" width={1745} height={749} sizes="8rem" className="nx-receipt-logo" />
 
                   <AnimatePresence initial={false}>
@@ -165,6 +185,7 @@ export function PriceBuilder() {
                         <dl className="nx-receipt-totals">
                           {oneTime && <div><dt>One-time</dt><dd>{formatPrice(oneTime)}</dd></div>}
                           {monthly && <div><dt>Monthly</dt><dd>{formatPrice({ ...monthly, unit: undefined })}</dd></div>}
+                          {firstYear && <div className="nx-receipt-year"><dt>First 12 months</dt><dd>{formatPrice(firstYear)}</dd></div>}
                         </dl>
                       </Printed>
                     )}
@@ -174,9 +195,27 @@ export function PriceBuilder() {
                 </div>
               </div>
 
-              {lines.length > 0 && (
-                <div className="nx-receipt-actions">
-                  <a href={whatsappHref(receiptMessage(receipt))} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Send on WhatsApp</a>
+              <div className="nx-receipt-actions">
+                {lines.length > 0 && <a href={whatsappHref(receiptMessage(receipt))} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Send on WhatsApp</a>}
+                <button
+                  type="button"
+                  className="link-arrow link-line cursor-pointer"
+                  onClick={() => {
+                    const question = nexaQuestion(receipt)
+                    if (window.nexa) window.nexa.ask(question)
+                    else window.open(whatsappHref(question), '_blank', 'noopener')
+                  }}
+                >
+                  {lines.length > 0 ? 'Ask Nexa if this is right' : 'Not sure? Ask Nexa'}
+                </button>
+                {lines.length > 0 && <>
+                  <button
+                    type="button"
+                    className="link-arrow link-line cursor-pointer"
+                    onClick={async () => sharePicture(await receiptPicture(receipt, paper.current!))}
+                  >
+                    Receipt as a picture
+                  </button>
                   <button
                     type="button"
                     className="link-arrow link-line cursor-pointer"
@@ -188,8 +227,8 @@ export function PriceBuilder() {
                   >
                     Clear list
                   </button>
-                </div>
-              )}
+                </>}
+              </div>
             </div>
           </div>
         </div>

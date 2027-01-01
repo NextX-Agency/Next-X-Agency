@@ -313,6 +313,49 @@ test('ask the paper answers with a service and its price', async ({ page }) => {
   await expect(page.locator('#service_type')).toHaveValue('Starter webshop')
 })
 
+test('an example fills the receipt, and the receipt comes out as a picture', async ({ page }) => {
+  await page.goto('/services')
+  const builder = page.getByRole('region', { name: 'Add it up' })
+  const example = builder.getByRole('button', { name: 'Selling online' })
+  await example.click()
+  await expect(example).toHaveAttribute('aria-pressed', 'true')
+  await expect(builder.getByText('First 12 months')).toBeVisible()
+  const download = page.waitForEvent('download')
+  await builder.getByRole('button', { name: 'Receipt as a picture' }).click()
+  expect((await download).suggestedFilename()).toBe('nextx-receipt.png')
+  await builder.getByRole('checkbox', { name: /^Logo design/ }).uncheck()
+  await expect(example).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('Nexa gets the list from the receipt as a question', async ({ page }) => {
+  const asked: string[] = []
+  await page.route('https://www.shop-nextx.com/api/chat', (route) => {
+    asked.push(route.request().postData() ?? '')
+    return route.fulfill({ json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } })
+  })
+  await page.goto('/services')
+  await page.waitForFunction(() => window.nexa)
+  const builder = page.getByRole('region', { name: 'Add it up' })
+  await expect(builder.getByRole('button', { name: 'Not sure? Ask Nexa' })).toBeVisible()
+  await builder.getByRole('button', { name: 'Opening a business' }).click()
+  await builder.getByRole('button', { name: 'Ask Nexa if this is right' }).click()
+  await expect.poll(() => asked.join()).toContain('Logo design, One-page website, Basic hosting')
+})
+
+test('the clothing demo advises a size and puts that one in the bag', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/examples/starter-webshop#/linen-dress')
+  await page.getByText('Which size am I?').click()
+  await page.getByRole('group', { name: 'What do you usually wear?' }).getByRole('button', { name: 'L', exact: true }).click()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByText('Take M')).toBeVisible()
+  await page.getByRole('slider', { name: /How tall are you/ }).fill('195')
+  await expect(page.getByText('At 195 cm it ends just under your knee.')).toBeVisible()
+  await page.getByRole('button', { name: 'Put in bag' }).click()
+  await page.getByRole('link', { name: 'View bag' }).click()
+  await expect(page.getByText(/, size M/)).toBeVisible()
+})
+
 test('back closes the picture viewer and stays on the project', async ({ page }) => {
   await page.goto('/projects')
   await page.goto('/portfolio/shop-nextx')

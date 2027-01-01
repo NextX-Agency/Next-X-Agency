@@ -56,7 +56,7 @@ export const examples: Example[] = [
     serviceId: 'starter-webshop',
     summary: 'A small clothing shop, from the first dress to an order paid by bank transfer.',
     image: '/demo-previews/starter-webshop-2026-12.webp',
-    demonstrates: 'Dye the dress, then put it in the bag.',
+    demonstrates: 'Dye the dress, then find your size.',
     seen: {
       'Up to 25 products': '#shop',
       'Cart and checkout': '#order',

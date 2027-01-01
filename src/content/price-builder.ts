@@ -28,6 +28,19 @@ export const priceGroups: PriceGroup[] = [
 export const countable = 'social-post'
 export const maxCount = 20
 
+/** Lists to start from, for somebody who does not know what to tick. They are examples, not packages. */
+export const exampleLists: { title: string; picks: Picks }[] = [
+  { title: 'Opening a business', picks: { logo: 1, 'one-page': 1, 'hosting-basic': 1 } },
+  { title: 'Selling online', picks: { logo: 1, [countable]: 4, 'starter-webshop': 1, 'hosting-basic': 1 } },
+  { title: 'Posting every week', picks: { logo: 1, 'monthly-design': 1 } },
+  { title: 'A website paid per month', picks: { 'subscription-starter': 1, 'hosting-basic': 1 } },
+]
+
+export const samePicks = (a: Picks, b: Picks) => {
+  const ids = Object.keys(a)
+  return ids.length === Object.keys(b).length && ids.every((id) => a[id] === b[id])
+}
+
 /** Quantity 0 takes the item off the list; in a single-choice group it clears the group. */
 export function pick(picks: Picks, id: string, quantity: number): Picks {
   const next = { ...picks }
@@ -83,7 +96,15 @@ export function addUp(picks: Picks) {
     }
   }
 
-  return { lines, oneTime: sum(oneTime), monthly: monthly && { ...monthly, unit: 'per month' as const }, quoted }
+  const once = sum(oneTime)
+  return {
+    lines,
+    oneTime: once,
+    monthly: monthly && { ...monthly, unit: 'per month' as const },
+    /** What twelve months cost together with the one-time work. Nothing per month, nothing to add. */
+    firstYear: monthly && { amount: cents((once?.amount ?? 0) + monthly.amount * 12), from: monthly.from || Boolean(once?.from) },
+    quoted,
+  }
 }
 
 export type Receipt = ReturnType<typeof addUp>
@@ -96,7 +117,7 @@ export function totals({ lines, oneTime, monthly }: Receipt) {
 }
 
 export function receiptMessage(receipt: Receipt) {
-  const { lines, oneTime, monthly, quoted } = receipt
+  const { lines, oneTime, monthly, firstYear, quoted } = receipt
   return [
     'Hi NextX! I added this up on your website:',
     '',
@@ -104,8 +125,15 @@ export function receiptMessage(receipt: Receipt) {
     '',
     oneTime && `One-time total: ${formatPrice(oneTime)}`,
     monthly && `Monthly total: ${formatPrice(monthly)}`,
+    firstYear && `First 12 months: ${formatPrice(firstYear)}`,
     quoted.length > 0 && `Quoted separately: ${quoted.join(', ')}`,
     '',
     'Can you confirm the final price?',
   ].filter((line) => typeof line === 'string').join('\n')
 }
+
+/** What we ask Nexa, our assistant, about the list. She takes 600 characters at most. */
+export const nexaQuestion = ({ lines }: Receipt) =>
+  lines.length
+    ? `I picked this from your price list: ${lines.map(({ name, detail }) => (detail ? `${name} (${detail})` : name)).join(', ')}. Is anything missing, or is there something I do not need?`
+    : 'I do not know what to pick from your price list. Can you help me choose?'
